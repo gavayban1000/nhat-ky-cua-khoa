@@ -555,7 +555,7 @@ h3.who { display: flex; justify-content: flex-start; }
 .place-card > div { flex: 1; min-width: 0; }
 .place-card .split > span { white-space: nowrap; }
 .prep-thumb { display: block; width: 96px; height: auto; flex: none; border-radius: 6px; }
-@media (max-width: 700px) { .prep-head { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .prep-head { grid-template-columns: 128px minmax(0, 1fr); gap: 10px; } .prep-head .step { font-size: 13px; padding: 6px 8px; } }
 .seen-end .ending-art { margin-bottom: 8px; border-radius: 6px; box-shadow: none; }
 .beast-art { display: block; width: 100%; height: auto; }
 .beast .beast-art { border-radius: 6px; }
@@ -804,14 +804,121 @@ body.hurt #app::after { content: ""; position: fixed; inset: 0; pointer-events: 
 }
 @keyframes sheet { from { transform: translateY(40px); opacity: 0.4; } }
 @media (max-width: 360px) {
-  .status .cells, .cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .status .cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .prep-bar.cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tab { font-size: 11.5px; }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) { .modal, .visitor, .monster { animation: none; } }
 
-</style>
+/* Người chơi mới và cảm giác khi chơi */
+.of { color: var(--faint); font-weight: 500; font-size: 0.8em; }
+.aim { margin: 0 0 12px; padding: 9px 12px; border-radius: var(--r-sm); border-left: 3px solid var(--lamp); background: rgba(224, 161, 74, 0.1); color: #f3dcb5; }
+.shell.intro-screen { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.intro-side .scene { margin-bottom: var(--gap); }
+.brief-steps { margin: 2px 0 !important; }
+.brief .aim { margin: 4px 0 0; }
+.brief .speaker { align-items: center; }
+.brief .speaker p { margin: 2px 0 0; }
+.brief-steps { margin: 12px 0; padding-left: 22px; display: grid; gap: 4px; color: var(--soft); }
+.brief-steps b { color: var(--text); }
+.brief .aim { margin: 0; }
+
+.scene-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(230px, 1fr); gap: var(--gap); align-items: stretch; }
+.scene-row .area-scene { align-self: start; }
+.mission > .panel { height: 100%; display: flex; flex-direction: column; }
+.road { margin-top: auto; padding-top: 12px; }
+.road .split span { color: var(--soft); }
+.road .bar { margin-top: 4px; }
+.night-brief li { padding-left: 14px; position: relative; }
+.night-brief li::before { content: "•"; position: absolute; left: 2px; color: var(--lamp); }
+
+button.stat { appearance: none; border: 0; background: transparent; padding: 2px 4px; margin: -2px -4px; width: calc(100% + 8px); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: help; border-radius: 6px; }
+button.cell { appearance: none; font: inherit; color: inherit; text-align: left; cursor: help; }
+button.cell.bad { color: var(--bad); }
+button.stat:hover { background-color: var(--hover); }
+button.cell:hover { background: var(--hover); }
+@media (hover: none) { button.stat:hover { background-color: transparent; } button.cell:hover { background: var(--inset); } button.cell.bad:hover { background: #2a1816; } }
+.stat.picked, .cell.picked { box-shadow: inset 0 0 0 1px var(--lamp); }
+[data-stat] { position: relative; transition: background-color 0.3s; }
+[data-stat].rose { background: rgba(79, 138, 88, 0.28); }
+[data-stat].fell { background: rgba(179, 70, 60, 0.28); }
+.stat-tip { margin: 8px 0 0; padding: 7px 10px; border-radius: var(--r-sm); background: var(--inset); border: 1px solid var(--lamp-dim); color: var(--soft); animation: fade 0.15s; }
+.stat-tip b { color: var(--lamp); }
+.stat-hint { margin: 6px 0 0; color: var(--faint); font-size: 12px; }
+.btn .note.gain { color: var(--good); }
+.btn .note.gain + .note { margin-top: 0; }
+
+.toast { z-index: 12; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; padding: 9px 12px; border-radius: 12px; font-weight: 600; }
+.toast.on { animation: toastIn 0.28s cubic-bezier(.2, 1.4, .4, 1); }
+.toast span { margin: 0; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); }
+.toast .up { background: rgba(79, 138, 88, 0.18); }
+.toast .down { background: rgba(179, 70, 60, 0.2); }
+.toast .spent { color: var(--soft); font-weight: 500; }
+.toast .gold { color: #ffd27a; background: rgba(224, 161, 74, 0.18); }
+.toast-head { flex-basis: 100%; text-align: center; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--lamp); }
+@keyframes toastIn { from { transform: translate(-50%, -16px) scale(0.9); opacity: 0; } }
+.pop { position: absolute; right: 0; top: -6px; z-index: 3; font-style: normal; font-weight: 800; font-size: 14px; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 6px #000; animation: pop 1.3s ease-out forwards; }
+.pop.up { color: var(--good); }
+.pop.down { color: #ff9d94; }
+@keyframes pop { 0% { transform: translateY(8px) scale(0.8); opacity: 0; } 15% { transform: translateY(-4px) scale(1.2); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+.fx { position: fixed; inset: 0; pointer-events: none; z-index: 11; animation: fxOut 0.85s ease-out forwards; }
+.fx-hit { background: radial-gradient(ellipse, transparent 45%, rgba(170, 30, 20, 0.55)); }
+.fx-good { box-shadow: inset 0 0 120px rgba(224, 161, 74, 0.45); }
+@keyframes fxOut { from { opacity: 1; } to { opacity: 0; } }
+.banner { position: fixed; left: 50%; top: 34%; transform: translate(-50%, -50%); z-index: 10; pointer-events: none; text-align: center; padding: 18px 48px; min-width: min(420px, 92vw); background: radial-gradient(ellipse, rgba(10, 8, 6, 0.92) 40%, rgba(10, 8, 6, 0)); animation: banner 2.4s ease forwards; }
+.banner b { display: block; font-size: 34px; line-height: 1.2; margin: 4px 0; text-shadow: 0 2px 14px #000; }
+.banner span { color: #d8c8b0; font-size: 14px; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, -44%) scale(0.96); } 15%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; } }
+.shell.enter { animation: fade 0.35s ease-out; }
+.survived { text-align: center; margin: 4px 0 14px; }
+.survived h2 { margin: 4px 0 0; font-size: 26px; }
+
+.modal-back.dread { background: radial-gradient(ellipse, rgba(20, 24, 8, 0.75), rgba(0, 0, 0, 0.94)); }
+.modal-back.knock { background: rgba(4, 5, 8, 0.82); }
+.modal.monster { animation: lunge 0.6s cubic-bezier(.2, 1.2, .4, 1) both, tremble 0.4s 0.35s; }
+.monster-art .beast-art { animation: creep 1.4s ease-out both; }
+.modal-back.still .beast-art { animation: none; }
+@keyframes lunge { 0% { transform: scale(0.8); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1); } }
+@keyframes tremble { 25% { translate: -6px 2px; } 50% { translate: 5px -2px; } 75% { translate: -3px 1px; } }
+@keyframes creep { from { filter: brightness(0.1); transform: scale(1.06); } to { filter: brightness(1); transform: none; } }
+.modal.visitor { animation: knockIn 0.6s ease-out; }
+@keyframes knockIn { 0% { transform: translateY(10px); opacity: 0; } 20% { transform: translateX(-3px); opacity: 1; } 30% { transform: none; } 45% { transform: translateX(3px); } 55% { transform: none; } 70% { transform: translateX(-2px); } 100% { transform: none; } }
+.door-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #e0a14a; margin-bottom: 4px; }
+
+.coach.right { left: auto; right: 16px; }
+.coach.docked { position: static; width: auto; margin: 0 0 12px; box-shadow: none; scroll-margin-top: 12px; }
+.coach.docked .coach-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.coach.docked.min .coach-body { display: none; }
+.coach.docked .coach-body p { flex: 1 1 260px; margin: 0; }
+
+.next-goal { display: none; }
+@media (max-width: 860px) { .shell.intro-screen { grid-template-columns: minmax(0, 1fr); max-width: 700px; } }
+@media (max-width: 960px) {
+  .scene-row, .mission { display: contents; }
+  .area-actions { order: 3; }
+  .goals, .lore { order: 4; }
+  .promises { order: 3; }
+  .next-goal { display: flex; font-size: 14px; margin-bottom: 10px; border-color: var(--lamp-dim); align-items: center; }
+  .next-goal b { color: var(--lamp); }
+  .mission > .panel { height: auto; display: block; }
+  .stat-tip { font-size: 13px; }
+}
+@media (max-width: 600px) {
+  .coach.right { right: 8px; }
+  .coach.docked { scroll-margin-top: 84px; }
+  .banner { padding: 14px 16px; }
+  .banner b { font-size: 26px; }
+  .modal-back.dread .modal.monster { animation: lunge 0.5s ease-out both; }
+  .modal.visitor { animation: knockIn 0.6s ease-out; }
+  body:has(.prep-bar) .toast:not(.low) { top: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast.on, .modal.monster, .modal.visitor, .monster-art .beast-art, .stat-tip, .shell.enter { animation: none !important; }
+  .banner { animation: bannerStill 2.4s steps(1, end) forwards; }
+}
+@keyframes bannerStill { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }</style>
 </head>
 <body>
   <div id="app"></div>
@@ -7283,7 +7390,7 @@ window.ART = {
   const KEY = "nkck_mute_v1";
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null, master = null, noise = null, rainGain = null, rainLevel = 0;
-  let windGain = null, humGain = null, air = "";
+  let windGain = null, humGain = null, air = "", tense = false;
   let muted = false;
   try { muted = localStorage.getItem(KEY) === "1"; } catch (e) {}
   const quiet = () => {};
@@ -7335,7 +7442,9 @@ window.ART = {
 
   // Tiếng lẻ tẻ của khung cảnh: chim ban ngày, dế và tiếng xa ban đêm.
   function ambience() {
-    if (muted || !ctx || ctx.state !== "running" || document.hidden || !air || Math.random() < 0.55) return;
+    if (muted || !ctx || ctx.state !== "running" || document.hidden) return;
+    if (tense) SOUNDS.heartbeat();
+    if (!air || Math.random() < 0.55) return;
     if (air === "day" && !rainLevel) [0, 0.14].forEach((t) => tone(2600 + Math.random() * 600, t, 0.1, 0.012, "sine", 3400));
     if (air === "night") {
       if (Math.random() < 0.3) tone(90, 0, 0.25, 0.08, "sine", 50);
@@ -7398,6 +7507,9 @@ window.ART = {
     level: () => [523, 784].forEach((f, i) => tone(f, i * 0.1, 0.35, 0.06, "triangle")),
     step: () => [0, 0.22, 0.44].forEach((t) => hiss(t, 0.08, 0.12, 400, 1)),
     dawn: () => [294, 370, 440].forEach((f, i) => tone(f, i * 0.15, 0.7, 0.05, "sine")),
+    hurt: () => { tone(160, 0, 0.3, 0.45, "sine", 50); hiss(0, 0.18, 0.22, 500, 0.8); },
+    clue: () => [392, 587, 784].forEach((f, i) => tone(f, i * 0.12, 0.6, 0.08, "triangle")),
+    heartbeat: () => [0, 0.22].forEach((t) => tone(70, t, 0.16, 0.35, "sine", 40)),
   };
 
   // Tắt tiếng mưa khi người chơi chuyển sang tab khác.
@@ -7408,6 +7520,7 @@ window.ART = {
   window.Sound = {
     play(name) { if (SOUNDS[name] && start()) SOUNDS[name](); },
     air(kind) { if (kind === air) return; air = kind; scene(); },
+    tense(on) { tense = !!on; },
     // Mức mưa: 0 là tắt.
     rain(mm) { const v = mm ? Math.min(0.2, 0.06 + mm * 0.02) : 0; if (v === rainLevel) return; rainLevel = v; scene(); },
     isMuted: () => muted,
@@ -7490,20 +7603,20 @@ window.ART = {
     { id: "water", at: (s) => prep(s) && ["prep_loc", "prep_map"].includes(s.screen), gone: (s) => !prep(s),
       to: (s) => s.screen === "prep_map" ? '[data-go="mart"]' : s.location === "mart" ? '[data-buy="water_15"] | [data-go="home"]' : '[data-go="map"]',
       title: "Mua nước", text: "Nước là thứ quan trọng nhất. Trong nhà đã có sẵn 1 chai. Bấm vào Chai nước 1.5L để mua thêm 3 chai.", done: () => N.totalCount("water_15") >= 4 },
-    { id: "food", at: (s) => prep(s) && (s.screen === "prep_loc" || s.screen === "prep_map"), to: (s) => s.screen === "prep_map" ? '[data-go="market"]' : '[data-buy="noodle"], [data-buy="ration"], [data-buy="rice_1kg"], [data-buy="can_meat"] | [data-go="map"]', gone: (s) => !prep(s),
+    { id: "food", at: (s) => prep(s) && ["prep_loc", "prep_map", "prep_home"].includes(s.screen), to: (s) => s.screen === "prep_home" ? '[data-go="map"]' : s.screen === "prep_map" ? '[data-go="market"]' : '[data-buy="noodle"], [data-buy="ration"], [data-buy="rice_1kg"], [data-buy="can_meat"] | [data-go="map"]', gone: (s) => !prep(s),
       title: "Mua đồ ăn", text: "Mua ít mì hoặc lương khô. Gạo ở chợ rẻ hơn và để được lâu, nhưng cần nấu.", done: (s) => food() >= Math.max(5, (s.tutorial.food0 || 0) + 4) },
     { id: "stash", at: (s) => prep(s) && (s.screen === "prep_loc" || s.screen === "prep_map"), to: '[data-go="home"] | [data-go="map"]', gone: (s) => !prep(s),
       title: "Cất đồ về nhà", text: "Túi có giới hạn. Về căn 4B là đồ tự được cất vào kho.", done: (s) => s.screen === "prep_home" },
     { id: "more", at: (s) => prep(s) && (s.screen === "prep_home" || s.screen === "prep_map"), to: (s) => s.screen === "prep_map" ? '[data-go="hardware"]' : '[data-go="map"]', gone: (s) => !prep(s), manual: true,
       title: "Mua đủ đồ cần thiết", text: "Dòng Nên làm tiếp luôn gợi ý món kế tiếp. Bạn còn cần then cửa, xô và thuốc. Mua xong thì lắp ở nhà rồi kết thúc chuẩn bị." },
     { id: "status", at: day, to: ".status .hud", title: "Theo dõi tình trạng", manual: true, gone: (s) => s.clock.day > 2,
-      text: "Năm thanh này là sức sống của bạn. Thanh nào thấp quá thì cần lo ngay, nhất là No và Nước." },
+      text: "Năm thanh này là sức sống của bạn, quan trọng nhất là No và Nước. Bấm vào bất kỳ chỉ số nào để xem tác dụng của nó." },
     { id: "drink", at: day, to: '[data-home="drink"]', title: "Ăn và uống", gone: (s) => s.clock.day > 2,
       text: "Uống nước và ăn món sẵn không tốn việc. Hãy uống một ngụm nước.", done: (s) => (s.dayNotes || []).some((x) => x.startsWith("uống nước")) },
     { id: "ap", at: day, to: '[data-home="tap"] | [data-tab="water"]', title: "Làm việc trong ngày", gone: (s) => s.clock.day > 2,
-      text: "Số nhỏ dưới mỗi nút là số việc phải tốn. Thử Lấy nước vòi trong nhóm Ăn uống.", done: () => N.usedToday("tap") },
+      text: "Mỗi ngày bạn có số việc có hạn. Chữ xanh cho biết việc đó làm gì, còn dòng “1 việc” là số lượt phải dùng. Thử Lấy nước vòi trong nhóm Ăn uống.", done: () => N.usedToday("tap") },
     { id: "goals", at: day, to: ".goals", title: "Việc nên làm hôm nay", manual: true, gone: (s) => s.clock.day > 3,
-      text: "Đây là gợi ý cho ngày hôm nay. Bấm vào một việc để mở nhanh nhóm thao tác liên quan." },
+      text: "Không biết làm gì thì cứ làm theo danh sách này. Bấm vào một việc để mở nhanh nút cần dùng. Thanh bên dưới cho biết bạn đã đi được bao xa." },
     { id: "dusk", at: day, to: '[data-act="dusk"]', title: "Kết thúc ban ngày", gone: (s) => s.clock.day > 3,
       text: "Xem ô Sáng mai bên dưới để biết mình còn đủ ăn uống không. Xong việc thì bấm Sang ban đêm.", done: (s) => N.isNight() || s.screen === "journal" },
     { id: "night", at: night, to: "[data-night]", title: "Một việc cho ban đêm", gone: (s) => s.clock.day > 4,
@@ -7586,34 +7699,67 @@ window.ART = {
   function money(n) { return n.toLocaleString("vi-VN") + "đ"; }
   function statClass(v) { return v < 30 ? "low" : v < 55 ? "mid" : ""; }
 
+  // Bấm vào một chỉ số để xem nó dùng làm gì.
+  let tipKey = "";
+  function tipText(k, s) {
+    const h = s.home;
+    return ({
+      hunger: "Độ no. Qua mỗi đêm mất khoảng 28. Dưới 30 thì thể lực khó hồi đầy, về 0 thì mất sức khỏe.",
+      thirst: "Lượng nước trong người. Qua mỗi đêm mất khoảng 31. Dưới 30 thì thể lực khó hồi đầy, về 0 thì mất sức khỏe.",
+      stamina: "Mỗi việc tốn 4 thể lực. Ngủ để hồi lại. Dưới 25 thì không ra ngoài được.",
+      morale: "Dưới 20 thì mỗi ngày làm được ít việc hơn. Xem ảnh, nói chuyện, nghe đài và ăn ngon giúp hồi lại.",
+      health: "Mất khi đói khát, bệnh, lạnh hay bị tấn công. Về 0 là kết thúc lượt chơi.",
+      ap: N.isNight() ? "Mỗi đêm bạn chọn được một việc ban đêm." : "Số việc còn làm được trong ngày. Uống nước và ăn món sẵn không tốn việc.",
+      stock: "Nước sạch đang trữ, đủ khoảng " + N.waterDays() + " ngày. Mỗi lần uống dùng 0.5L.",
+      food: "Số phần ăn trong kho, gồm cả gạo. Nên trữ từ 6 phần trở lên.",
+      door: "Độ chắc của cửa, then cấp " + h.doorLevel + "/3. Then càng cao thì cửa càng ít hư. Cửa về 0 sẽ rất nguy hiểm.",
+      window: "Độ chắc của cửa sổ. Cửa sổ về 0 thì có người lẻn vào lấy đồ ăn và làm bạn bị thương.",
+      hygiene: "Nhà bẩn dần mỗi ngày. Dưới 40 thì dễ bị đau bụng. Dọn nhà trong nhóm Nhà cửa.",
+      noise: "Ồn càng thấp càng tốt. Từ 40 bạn dễ bị để ý, từ 60 cửa bị đánh mạnh hơn và giá đổi đồ xấu đi.",
+      power: h.gridPower ? "Còn điện lưới nên thắp sáng, sạc máy và nghe đài thoải mái." : "Điện lưới đã mất. Ắc quy dùng để thắp đèn, sạc máy và nghe radio.",
+      rain: h.rainToxic ? "Nước mưa nhiễm H-17. Lọc an toàn cần vải, bông băng hoặc khẩu trang dư." : "Nước mưa chưa lọc. Lọc trong nhóm Ăn uống trước khi uống.",
+      vital: "Bệnh nhẹ hơn và bạn mau hồi sức hơn.",
+      sterile: "Nhà bớt bẩn mỗi đêm.",
+      lantern: "Đèn tự chế giúp thắp sáng khi mất điện.",
+    })[k] || "";
+  }
+  const TIP_NAME = { hunger: "No", thirst: "Nước", stamina: "Thể lực", morale: "Tinh thần", health: "Sức khỏe", ap: "Việc", stock: "Nước kho", food: "Đồ ăn", door: "Cửa", window: "Cửa sổ", hygiene: "Độ sạch", noise: "Ồn", power: "Điện", rain: "Nước mưa", vital: "Vitamin", sterile: "Khử trùng", lantern: "Đèn tự chế" };
+  const tipAttrs = (k, s) => `data-tip="${k}" aria-pressed="${tipKey === k}" title="${esc(tipText(k, s))}"`;
+
   function hudSurvive(s) {
     const keys = [["hunger", "No"], ["thirst", "Nước"], ["stamina", "Thể lực"], ["morale", "Tinh thần"], ["health", "Sức khỏe"]];
     return `<div class="hud">${keys.map(([k, label]) => `
-      <div class="stat ${statClass(s.stats[k])}"><b>${label}</b><strong>${Math.round(s.stats[k])}</strong><div class="bar"><span style="width:${s.stats[k]}%"></span></div></div>
+      <button class="stat ${statClass(s.stats[k])}${tipKey === k ? " picked" : ""}" data-stat="${k}" ${tipAttrs(k, s)}><b>${label}</b><strong>${Math.round(s.stats[k])}</strong><div class="bar"><span style="width:${s.stats[k]}%"></span></div></button>
     `).join("")}</div>`;
   }
 
   function houseHtml(s) {
-    const h = s.home, food = foodNow(), wd = N.waterDays(), cell = (label, value, bad, hint) => `<div class="cell ${bad ? "bad" : ""}"${hint ? ` title="${esc(hint)}"` : ""}><span>${label}</span><b>${value}</b></div>`;
-    return `<div class="cells">
-      ${N.isNight() ? cell("Việc đêm", (s.night.done ? 0 : 1) + "/1", false) : cell("Việc còn", s.clock.ap + "/" + (s.clock.apMax || 6), false)}
-      ${cell("Nước kho", N.waterTotal().toFixed(1) + "L", wd < 1.5, "Đủ khoảng " + wd + " ngày")}
-      ${cell("Đồ ăn", food + " phần", food < 6)}
-      ${cell("Cửa", Math.round(h.door), h.door < 20, "Then cấp " + h.doorLevel)}
-      ${cell("Cửa sổ", Math.round(h.window), h.window < 20)}
-      ${cell("Độ sạch", Math.round(h.hygiene), h.hygiene < 50)}
-      ${cell("Ồn", Math.round(h.noise), h.noise >= 60)}
-      ${cell(h.gridPower ? "Điện" : "Ắc quy", h.gridPower ? "Lưới" : h.power, false)}
-      ${h.rainWaterL ? cell(h.rainToxic ? "Mưa nhiễm" : "Nước mưa", h.rainWaterL.toFixed(1) + "L", !!h.rainToxic) : ""}
-      ${s.vitalUntil >= s.clock.day ? cell("Vitamin", "tới ngày " + s.vitalUntil, false, "Bệnh nhẹ hơn và mau hồi sức") : ""}
-      ${s.sterileUntil >= s.clock.day ? cell("Khử trùng", "tới ngày " + s.sterileUntil, false, "Nhà bớt bẩn mỗi đêm") : ""}
-      ${(s.built || []).includes("lantern") ? cell("Đèn tự chế", h.lantern > 0 ? h.lantern + " đêm" : "Hết pin", !(h.lantern > 0)) : ""}
+    const h = s.home, food = foodNow(), wd = N.waterDays(), seen = ["hunger", "thirst", "stamina", "morale", "health"];
+    const cell = (k, label, value, bad) => { seen.push(k); return `<button class="cell ${bad ? "bad" : ""}${tipKey === k ? " picked" : ""}" data-stat="${k}" ${tipAttrs(k, s)}><span>${label}</span><b>${value}</b></button>`; };
+    const cells = `<div class="cells">
+      ${N.isNight() ? cell("ap", "Việc đêm", (s.night.done ? 0 : 1) + "/1", false) : cell("ap", "Việc còn", s.clock.ap + "/" + (s.clock.apMax || 6), false)}
+      ${cell("stock", "Nước kho", N.waterTotal().toFixed(1) + "L", wd < 1.5)}
+      ${cell("food", "Đồ ăn", food + " phần", food < 6)}
+      ${cell("door", "Cửa", Math.round(h.door), h.door < 20)}
+      ${cell("window", "Cửa sổ", Math.round(h.window), h.window < 20)}
+      ${cell("hygiene", "Độ sạch", Math.round(h.hygiene), h.hygiene < 50)}
+      ${cell("noise", "Ồn", Math.round(h.noise), h.noise >= 60)}
+      ${cell("power", h.gridPower ? "Điện" : "Ắc quy", h.gridPower ? "Lưới" : h.power, false)}
+      ${h.rainWaterL ? cell("rain", h.rainToxic ? "Mưa nhiễm" : "Nước mưa", h.rainWaterL.toFixed(1) + "L", !!h.rainToxic) : ""}
+      ${s.vitalUntil >= s.clock.day ? cell("vital", "Vitamin", "tới ngày " + s.vitalUntil, false) : ""}
+      ${s.sterileUntil >= s.clock.day ? cell("sterile", "Khử trùng", "tới ngày " + s.sterileUntil, false) : ""}
+      ${(s.built || []).includes("lantern") ? cell("lantern", "Đèn tự chế", h.lantern > 0 ? h.lantern + " đêm" : "Hết pin", !(h.lantern > 0)) : ""}
     </div>`;
+    const tip = tipKey && seen.includes(tipKey) ? `<p class="stat-tip small" role="status"><b>${TIP_NAME[tipKey]}:</b> ${esc(tipText(tipKey, s))}</p>`
+      : s.clock.day <= 2 ? `<p class="stat-hint small">Bấm vào một chỉ số để xem tác dụng.</p>` : "";
+    return cells + tip;
   }
 
   function alertsHtml(s, weather, threat) {
     const out = [];
     const add = (text, kind = "red") => out.push(`<p class="alert ${kind}">${esc(text)}</p>`);
+    if (s.stats.thirst < 30) add("Bạn đang rất khát. Hãy uống nước.");
+    if (s.stats.hunger < 30) add("Bạn đang rất đói. Hãy ăn gì đó.");
     if (E.saveFailed) add("Trình duyệt không lưu được tiến độ. Hãy giải phóng bộ nhớ hoặc tắt chế độ ẩn danh.");
     if (s.illness.length) add("Đang bệnh: " + s.illness.map((x) => ILL[x] || x).join(", "));
     if (N.isNight() && (s.night.scouted || s.night.done === "listen")) {
@@ -7639,18 +7785,19 @@ window.ART = {
   const personHead = (text) => (STARTS.find(([, re]) => re.test(String(text || ""))) || [""])[0];
   const portrait = (id, cls) => window.Scene.person(id, cls);
   const withPerson = (id, body) => { const pic = portrait(id); return pic ? `<div class="speaker">${pic}<div>${body}</div></div>` : body; };
+  const SAID = { d05: "na", d19n: "hanh", c_prep_yen: "yen", ne_wall: "dieu", s_dieu_cough: "dieu", d19b: "dieu", s_photo: "khoa" };
   function speakerOf(ev) {
     const id = ev.id || "";
     const ask = /^(?:ask|pfail)_(.+)$/.exec(id), p = ask && D.promises.find((x) => x.id === ask[1]);
     if (p) return portrait(p.whoId) ? p.whoId : "";
     const arc = /^c_nb_(\w+?)(?:_|$)/.exec(id);
-    const said = (arc ? arc[1] : "") || personHead(ev.title) || personHead(ev.text) || (id === "d05" ? "na" : id === "d19n" ? "hanh" : id.startsWith("c_son") ? "dieu" : id === "c_prep_yen" ? "yen" : id.startsWith("c_prep_hanh") ? "hanh" : "");
+    const said = (arc ? arc[1] : "") || personHead(ev.title) || personHead(ev.text) || (SAID[id] || (id.startsWith("c_son") ? "dieu" : id.startsWith("c_prep_hanh") ? "hanh" : ""));
     return said && portrait(said) ? said : "";
   }
   function modalHtml(s) {
     if (!s.modal) return "";
     const body = `<h3>${esc(s.modal.title)}</h3><p>${esc(s.modal.text)}</p>`;
-    return `<div class="modal-back"><div class="modal" role="dialog" aria-label="${esc(s.modal.title)}">${withPerson(personHead(s.modal.title) || (s.modal.title === "Sau đó" ? personHead(s.modal.text) : ""), body)}<div class="row modal-foot"><button class="btn primary" data-act="close-modal">Đóng</button></div></div></div>`;
+    return `<div class="modal-back"><div class="modal" role="dialog" aria-label="${esc(s.modal.title)}">${withPerson(personHead(s.modal.title) || (s.modal.title === "Nhà cô Diệu" ? "dieu" : "") || (s.modal.title === "Sau đó" ? personHead(s.modal.text) : ""), body)}<div class="row modal-foot"><button class="btn primary" data-act="close-modal">Đóng</button></div></div></div>`;
   }
 
   function eventHtml(s) {
@@ -7659,14 +7806,15 @@ window.ART = {
     const choices = `<div class="stack">${(ev.choices || []).map((c) => { const why = N.choiceWhy(c), cost = ev.prep ? [c.money ? money(c.money) : "", c.minutes ? c.minutes + " phút" : ""].filter(Boolean).join(", ") : ""; const spend = ev.prep ? "" : choiceCost(c), tip = !why && !ev.visitor && !c.mark ? spend : "";
       const note = c.mark ? "✓ Đánh trúng điểm yếu" + (spend ? " · " + spend : "") : cost || tip; return `<button class="btn choice${c.mark ? " weak" : ""}" data-event="${c.id}" ${why ? "disabled" : ""}>${esc(c.label)}${why ? " (" + esc(why) + ")" : ""}${note ? `<span class="note">${esc(note)}</span>` : ""}</button>`; }).join("")}</div>`;
     if (ev.visitor) return visitorHtml(ev, choices);
-    if (ev.monster) return `<div class="modal-back"><div class="modal event monster${ev.boss ? " boss" : ""}" role="alertdialog" aria-label="${esc(ev.title)}">
+    if (ev.monster) return `<div class="modal-back dread"><div class="modal event monster${ev.boss ? " boss" : ""}" role="alertdialog" aria-label="${esc(ev.title)}">
       <div class="monster-art">${window.Scene.monster(ev.monster)}</div>
       <div class="monster-tag">${ev.boss ? "Đợt tấn công cuối" : "Biến dị H-17"}</div><h3>${esc(ev.title)}</h3><p>${esc(ev.text)}</p>
       ${ev.weak ? `<p class="weak-note small"><b>Điểm yếu:</b> ${esc(ev.weak)}</p>` : `<p class="small muted">Bạn chưa biết điểm yếu của nó. Radio và hồ sơ H-17 có thể cho bạn biết.</p>`}
       ${choices}</div></div>`;
     const carried = ev.prep ? `<p class="small muted">Còn ${s.clock.prepMinutes} phút và ${money(s.money)}.</p>` : ev.meet ? `<p class="small muted">Đồ mang theo: ${kitNames(s.scavenge && s.scavenge.kit)}. Nguy hiểm ${s.scavenge ? s.scavenge.danger : 0}/100.</p>` : "";
-    const first = ev.id === "d01" && window.ART, who = first ? "" : speakerOf(ev), title = esc(ev.title || (first ? "Phong tỏa bắt đầu" : who ? PEOPLE[who] : "Sự kiện"));
-    return `<div class="modal-back"><div class="modal event${first ? " has-art" : ""}" role="dialog" aria-label="${title}">${first ? window.Scene.lockdown() : ""}${withPerson(who, `<h3>${title}</h3><p>${esc(ev.text)}</p>${carried}`)}${choices}</div></div>`;
+    const lock = ev.id === "d01", first = lock && window.ART, who = first ? "" : speakerOf(ev), title = esc(ev.title || (lock ? "Phong tỏa bắt đầu" : who ? PEOPLE[who] : "Sự kiện"));
+    const aim = lock ? `<p class="aim small"><b>Mục tiêu:</b> sống qua 24 ngày trong căn 4B. Giữ đủ ăn, đủ nước và cửa luôn chắc chắn. Nếu không biết làm gì, hãy theo mục “Hôm nay nên làm”.</p>` : "";
+    return `<div class="modal-back"><div class="modal event${first ? " has-art" : ""}" role="dialog" aria-label="${title}">${first ? window.Scene.lockdown() : ""}${withPerson(who, `<h3>${title}</h3><p>${esc(ev.text)}</p>${carried}`)}${aim}${choices}</div></div>`;
   }
 
   // Những gì một lựa chọn chắc chắn phải tiêu, để người chơi khỏi đoán.
@@ -7687,8 +7835,8 @@ window.ART = {
   function visitorHtml(ev, choices) {
     const v = ev.visitor, who = N.visitorOf(v.id), keys = N.knownChecks(), limit = N.checkLimit();
     const cost = { ask: "thể lực −3", light: N.totalCount("flashlight") ? "dùng đèn pin" : "tốn 1 nến", metal: "ồn +8" };
-    return `<div class="modal-back"><div class="modal visitor" role="dialog" aria-label="${esc(who.name)}">
-      <div class="door-view">${window.Scene.peephole(v.id)}<div><h3>${esc(who.name)}</h3><p class="small muted">${esc(who.look)}</p></div></div>
+    return `<div class="modal-back knock"><div class="modal visitor" role="dialog" aria-label="${esc(who.name)}">
+      <div class="door-view">${window.Scene.peephole(v.id)}<div><div class="door-tag">Có người gõ cửa</div><h3>${esc(who.name)}</h3><p class="small muted">${esc(who.look)}</p></div></div>
       <p>“${esc(who.intro)}”</p>
       <p class="small muted">Người đó kể: “${esc(who.claim)}”</p>
       ${v.cat ? `<p class="chip">${esc(v.cat)}</p>` : ""}
@@ -7710,16 +7858,30 @@ window.ART = {
   function closeAsk(yes) {
     const go = ask.go;
     ask = null;
-    if (yes) go(); else render();
+    if (yes) go(); else { doing = null; render(); }
+    doing = null;
   }
 
+  function roadHtml(s) {
+    const d = s.clock.day, left = 22 - d;
+    return `<div class="road"><div class="split small"><span>${left > 0 ? "Còn " + left + " ngày nữa để mở kết thúc" : d < 24 ? "Đã mở hướng kết thúc" : "Ngày cuối cùng"}</span><b>${d}/24</b></div><div class="bar"><span style="width:${Math.round(d / 24 * 100)}%"></span></div></div>`;
+  }
+  const dayBrief = (s) => `<section class="panel goals"><h3>Hành trình</h3>${roadHtml(s)}</section>`;
+  function nightBrief(s, threat) {
+    const m = N.morningStats(), low = m.hunger < 30 || m.thirst < 30;
+    const tips = [];
+    if (low) tips.push("Sáng mai sẽ đói hoặc khát. Hãy ăn uống thêm trước khi ngủ.");
+    if (!s.night.done) tips.push("Chọn một việc cho đêm nay.");
+    tips.push(threat ? "Đêm nay có báo động. Canh đêm giúp cửa bớt hư, nhưng bạn sẽ mệt hơn." : "Chưa thấy báo động. Bấm Ngủ để sang ngày mới.");
+    return `<section class="panel goals night-brief"><h3>Trước khi ngủ</h3><ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${roadHtml(s)}</section>`;
+  }
   function goalsHtml() {
     const list = goalsNow();
     return list.length ? `<section class="panel goals"><h3>Hôm nay nên làm<span class="count">${list.filter((g) => g.done).length}/${list.length}</span></h3><ul>${list.map((g) => {
       const body = `<span class="tick" aria-hidden="true">${g.done ? "✓" : ""}</span><span>${esc(g.text)}${g.done ? '<span class="sr"> (đã xong)</span>' : ""}</span>`;
       const to = !g.done && goalTab(g);
       return `<li class="${g.done ? "done" : ""}">${to ? `<button class="goal" data-goto="${to}" title="Mở nhóm việc liên quan">${body}</button>` : body}</li>`;
-    }).join("")}</ul></section>` : "";
+    }).join("")}</ul>${roadHtml(E.state)}</section>` : "";
   }
 
   function promisesHtml(s) {
@@ -7823,30 +7985,36 @@ window.ART = {
     return c ? c.desc + " Sống sót được thưởng thêm 2 Mảnh Nhớ." : "Đã hoàn thành " + (E.meta.trials || []).length + "/" + D.challenges.length + " thử thách.";
   }
 
+  const newbie = () => !(E.meta.runs || []).length;
   function create() {
+    const fresh = newbie();
+    const trial = `<div><label>Thử thách (không bắt buộc)<select id="challenge" data-challenge><option value="">Không dùng thử thách</option>${D.challenges.map((c) => `<option value="${c.id}" ${createState.challenge === c.id ? "selected" : ""}>${(E.meta.trials || []).includes(c.id) ? "✓ " : ""}${esc(c.name)}</option>`).join("")}</select></label>
+        <p class="small muted hint" id="challenge-desc">${esc(trialDesc())}</p></div>`;
     return `<div class="shell narrow"><div class="topbar"><h2>Chơi mới</h2><button class="btn ghost" data-act="menu">Quay lại</button></div>
       <div class="panel form">
         ${E.meta.lesson ? `<p class="alert gold">Bài học từ lượt trước: ${esc(D.lessons.find((l) => l.id === E.meta.lesson).text)}</p>` : ""}
         ${nameField()}
         <div><div class="label">Xuất thân</div>
         <div class="grid-3 origins">${D.origins.map((o) => `<button class="btn loc origin ${o.id === createState.origin ? "on" : ""}" data-origin="${o.id}" aria-pressed="${o.id === createState.origin}"><div class="origin-head">${window.Scene.face(o.id)}<div><b>${o.name}</b><div class="price">${money(o.money)}</div></div></div><div class="small muted">${esc(o.blurb)}</div></button>`).join("")}</div></div>
-        <div><label>Thử thách (không bắt buộc)<select id="challenge" data-challenge><option value="">Không dùng thử thách</option>${D.challenges.map((c) => `<option value="${c.id}" ${createState.challenge === c.id ? "selected" : ""}>${(E.meta.trials || []).includes(c.id) ? "✓ " : ""}${esc(c.name)}</option>`).join("")}</select></label>
-        <p class="small muted hint" id="challenge-desc">${esc(trialDesc())}</p></div>
+        ${fresh && !createState.challenge ? fold("trial", "Tăng độ khó bằng thử thách", trial) : trial}
         <label class="toggle"><input type="checkbox" id="tutorial" ${createState.tutorial ? "checked" : ""} /><span><b>Bật hướng dẫn từng bước</b><span class="small muted">Gợi ý việc cần làm từ lúc mua đồ tới khi ra ngoài. Tắt được bất cứ lúc nào.</span></span></label>
         <div><div class="label">Chọn độ khó để bắt đầu</div>
         <div class="actions">
-          <button class="btn" data-diff="easy">Dễ<span class="note">Thêm thời gian và tiền</span></button>
-          <button class="btn primary" data-diff="normal">Thường<span class="note">Độ khó chuẩn</span></button>
+          <button class="btn${fresh ? " primary" : ""}" data-diff="easy">Dễ<span class="note">${fresh ? "Nên chọn cho lần chơi đầu" : "Thêm thời gian và tiền"}</span></button>
+          <button class="btn${fresh ? "" : " primary"}" data-diff="normal">Thường<span class="note">${fresh ? "Khó hơn, điểm thưởng +25%" : "Độ khó chuẩn"}</span></button>
         </div></div>
       </div></div>`;
   }
 
   function intro(s) {
-    return `<div class="shell read">${window.ART ? window.Scene.intro() : ""}<div class="paper journal">Hải An, 5:12 sáng.
+    return `<div class="shell intro-screen"><div class="intro-side">${window.ART ? window.Scene.intro() : ""}<div class="paper journal">Hải An, 5:12 sáng.
 Bạn thức vì điện thoại sáng lên.
 Minh Khoa: Đừng mở cửa. Đây không phải diễn tập.
-Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
-      <div class="panel stack" style="margin-top:12px">
+Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
+      <div class="panel brief stack">
+        ${withPerson("khoa", `<b>Minh Khoa</b><p class="small muted">Người quen của bạn, đang làm ca đêm ở nhà máy Đông Hải. Bạn sống ở căn hộ 4B tại thành phố Hải An. Theo tin nhắn này, một biến cố lớn sắp xảy ra.</p>`)}
+        <ol class="brief-steps small"><li><b>Mua đồ dự trữ</b> trước lệnh phong tỏa lúc 14:00.</li><li><b>Sống qua 24 ngày</b> trong căn 4B.</li><li><b>Tìm hiểu chuyện của Khoa</b> qua các manh mối.</li></ol>
+        <p class="aim small">Bạn sẽ phản ứng thế nào với tin nhắn này?</p>
         <button class="btn choice" data-intro="believe">Tin ngay<span class="note">Nhớ ngay những thứ cần sắm, nhưng thấy bất an</span></button>
         <button class="btn choice" data-intro="joke">Coi là đùa<span class="note">Giữ được bình tĩnh, chậm tính chuyện sắm đồ</span></button>
         <button class="btn choice" data-intro="call">Gọi lại<span class="note">Thử nghe máy từ phía Khoa</span></button>
@@ -7873,6 +8041,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       <header class="topbar"><div><div class="brand">${esc(s.playerName)} · Pha chuẩn bị${s.challenge ? " · Thử thách " + esc(D.challenges.find((c) => c.id === s.challenge).name) : ""}</div><h2>Trước lệnh phong tỏa</h2></div>
         <div class="row tools">${phoneBtn(s)}<button class="btn ghost" data-act="sound">${soundLabel()}</button><button class="btn ghost" data-act="menu">Lưu và về menu</button></div></header>
       ${prepBar(s)}
+      ${newbie() ? `<p class="aim small">Chọn một nơi trên bản đồ để mua đồ dự trữ. Ưu tiên những mục còn đỏ trong bảng Cần có.</p>` : ""}
       ${s.dayRun ? `<p class="alert gold">Mục tiêu thử thách hằng ngày: ${esc(Dy.dailyInfo(s).text)}</p>` : ""}
       ${s.lesson ? `<p class="alert gold">Bài học cũ: ${esc(D.lessons.find((l) => l.id === s.lesson).text)}</p>` : ""}
       ${prepNoteHtml()}
@@ -7975,13 +8144,16 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     return `<div class="shell game${night ? " at-night" : ""}">
       <header class="topbar">
         <div><div class="brand">${esc(s.playerName)} · Căn 4B${s.dayRun ? " · Hằng ngày" : ""}${s.challenge ? " · Thử thách " + esc(D.challenges.find((c) => c.id === s.challenge).name) : ""}</div>
-          <h2>Ngày ${s.clock.day} · <span class="slot">${night ? "☾ Ban đêm" : "☀ Ban ngày"}</span> · ${weather.today}<span class="tomorrow">${s.clock.day >= 24 ? "Ngày cuối cùng" : "Mai: " + (s.flags.missForecast ? "sóng rè, không rõ" : weather.tomorrow)}${soon && !s.flags.missForecast && s.clock.day < 23 ? " · Ngày kia: " + soon.tomorrow : ""}</span></h2></div>
+          <h2>Ngày ${s.clock.day}<span class="of">/24</span> · <span class="slot">${night ? "☾ Ban đêm" : "☀ Ban ngày"}</span> · ${weather.today}<span class="tomorrow">${s.clock.day >= 24 ? "Ngày cuối cùng" : "Mai: " + (s.flags.missForecast ? "sóng rè, không rõ" : weather.tomorrow)}${soon && !s.flags.missForecast && s.clock.day < 23 ? " · Ngày kia: " + soon.tomorrow : ""}</span></h2></div>
         <div class="row tools">${phoneBtn(s)}<button class="btn ghost" data-act="sound">${soundLabel()}</button><button class="btn ghost" data-act="menu">Lưu và về menu</button></div>
       </header>
       <div class="layout">
         <div class="col-main">
-        <div class="area-scene">${window.Scene.home(s, weather)}</div>
-        <section class="panel area-actions"><h3>${night ? "Việc ban đêm" : "Việc trong ngày"}</h3>${night ? nightHtml(s) : actionsHtml(s)}</section>
+        <div class="scene-row">
+          <div class="area-scene">${window.Scene.home(s, weather)}</div>
+          <div class="mission">${night ? nightBrief(s, threat) : (goalsHtml() || dayBrief(s))}</div>
+        </div>
+        <section class="panel area-actions"><h3>${night ? "Việc ban đêm" : "Việc trong ngày"}${night ? "" : `<span class="count">Còn ${s.clock.ap} việc</span>`}</h3>${night ? "" : nextGoalHtml(s)}${night ? nightHtml(s) : actionsHtml(s)}</section>
         </div>
         <aside class="area-side">
           <section class="panel status">
@@ -7991,22 +8163,27 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
             ${alertsHtml(s, weather, threat)}
           </section>
           ${dailyHud(s)}
-          ${night ? lore : goalsHtml()}
+          ${lore}
           ${promisesHtml(s)}
           <section class="panel area-store">${storeHtml(s)}</section>
         </aside>
       </div>
       <footer class="endbar">
-        <nav class="jump" aria-label="Chuyển nhanh">${[[".status", "Tình trạng"], [night ? ".lore" : ".goals", night ? "Biến dị" : "Nên làm"], [".area-actions", "Việc"], [".area-store", "Kho"]].filter(([to]) => to !== ".lore" || lore).map(([to, l]) => `<button data-jump="${to}">${l}</button>`).join("")}</nav>
+        <nav class="jump" aria-label="Chuyển nhanh">${[[".status", "Tình trạng"], [".area-actions", "Việc"], [".goals", night ? "Lời nhắc" : "Nên làm"], [".area-store", "Kho"]].map(([to, l]) => `<button data-jump="${to}">${l}</button>`).join("")}</nav>
         <div class="endbar-in">
         <div class="endbar-info">${morningNote()}<span class="small muted ap-left"><span class="ap-word">${night ? (s.night.done ? "Đã chọn việc đêm nay" : "Còn 1 việc ban đêm") : "Còn " + s.clock.ap + "/" + (s.clock.apMax || 6) + " việc"}</span><span class="ap-short">${night ? (s.night.done ? 0 : 1) + "/1" : s.clock.ap + "/" + (s.clock.apMax || 6)} việc</span></span></div>
         <div class="row">
           ${s.clock.day >= 21 ? `<button class="btn" data-act="endings">Bảng kết thúc</button>` : ""}
-          ${night ? `<button class="btn" data-act="watch" title="Giảm một nửa thiệt hại cho cửa nhưng rất mệt">Canh đêm</button>
+          ${night ? `<button class="btn${threat ? " on" : ""}" data-act="watch" title="Giảm một nửa thiệt hại cho cửa nhưng rất mệt">Canh đêm<span class="note">cửa đỡ hư, tốn sức</span></button>
           <button class="btn primary" data-act="sleep">Ngủ</button>` : `<button class="btn primary" data-act="dusk" title="Kết thúc ban ngày">Sang ban đêm</button>`}
         </div>
       </div></footer>
     </div>`;
+  }
+
+  function nextGoalHtml(s) {
+    const g = !s.tutorial && goalsNow().find((x) => !x.done && goalTab(x));
+    return g ? `<button class="goal next-goal" data-goto="${goalTab(g)}"><span><b>Gợi ý:</b> ${esc(g.text)}</span></button>` : "";
   }
 
   const opened = {};
@@ -8048,8 +8225,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
         const no = N.nightWhy(a.id), on = done === a.id;
         return `<button class="btn${on ? " on" : ""}" data-night="${a.id}" ${no ? "disabled" : ""}>${on ? "✓ " : ""}${esc(a.name)}<span class="note">${esc(no || a.desc)}</span></button>`;
       }).join("")}</div>
-      <h4 class="sneak-head">Lén ra ngoài</h4>
-      ${s.clock.day < D.sneakFrom ? `<p class="small muted">Mở từ ngày ${D.sneakFrom}.</p>` : `<p class="small muted lead">${why ? "Chưa đi được: " + esc(why) + "." : "Thay cho việc ngủ đêm nay. Nguy hiểm hơn và nhà bỏ trống, nhưng có thể tìm được đồ hiếm và ít bị theo dõi hơn. " + (N.totalCount("flashlight") ? "Có đèn pin: lục tối đa 4 lần." : "Không có đèn pin: chỉ lục được 2 lần.")}</p>
+      ${s.clock.day < D.sneakFrom ? "" : `<h4 class="sneak-head">Lén ra ngoài</h4><p class="small muted lead">${why ? "Chưa đi được: " + esc(why) + "." : "Thay cho việc ngủ đêm nay. Nguy hiểm hơn và nhà bỏ trống, nhưng có thể tìm được đồ hiếm và ít bị theo dõi hơn. " + (N.totalCount("flashlight") ? "Có đèn pin: lục tối đa 4 lần." : "Không có đèn pin: chỉ lục được 2 lần.")}</p>
       ${why ? "" : kitHtml()}
       <div class="actions">${D.scavengeLocations.filter((l) => !N.placeWhy(l)).map((l) => `<button class="btn risky" data-scavenge="${l.id}" ${why ? "disabled" : ""}>${l.name}<span class="note">${esc([l.id === "dieu_home" ? (s.flags.dieuAlive ? l.note : "Đồ còn sót lại") : l.supply, N.placeNote(l.id)].filter(Boolean).join("; "))}</span></button>`).join("")}</div>`}`;
   }
@@ -8112,7 +8288,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
           : list.filter(([k]) => !info(k).why).length + (more[id] || 0);
         return `<button class="tab ${id === cur[0] ? "on" : ""}" role="tab" aria-selected="${id === cur[0]}" data-tab="${id}" aria-label="${name}, ${n} việc làm được${marks.has(id) ? ", có việc nên làm" : ""}">${name}<small aria-hidden="true">${n}</small>${marks.has(id) ? `<i title="Có việc nên làm hôm nay"><span class="sr">có việc nên làm</span></i>` : ""}</button>`;
       }).join("")}</div>
-      <div role="tabpanel" aria-label="${cur[1]}">${cur[0] === "craft" ? craftHtml(s, crafts) : cur[0] === "out" ? outHtml(s) : `${cur[0] === "self" ? bodyHtml(s) : ""}<div class="actions">${cur[2].map(([k, l]) => btn(k, l)).join("")}</div>${cur[0] === "self" ? remediesHtml() : ""}${cur[0] === "water" ? kitchenHtml() + gardenHtml(s) : ""}`}</div>`;
+      <div role="tabpanel" aria-label="${cur[1]}">${cur[0] === "craft" ? craftHtml(s, crafts) : cur[0] === "out" ? outHtml(s) : `${cur[0] === "self" ? bodyHtml(s) : ""}${groupHtml(cur[0], cur[2])}${cur[0] === "self" ? remediesHtml() : ""}${cur[0] === "water" ? kitchenHtml() + gardenHtml(s) : ""}`}</div>`;
   }
 
   // Thu gọn danh sách: việc làm được hiện trước, phần còn lại nằm trong mục mở rộng.
@@ -8173,10 +8349,50 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     return `<span class="chip ${low ? "red" : ""} morning">Sáng mai: No ${m.hunger}, Nước ${m.thirst}${low ? " · nên ăn uống thêm" : ""}</span>`;
   }
 
+  // Việc làm được nằm trên; việc chưa làm được gom lại cho gọn.
+  function groupHtml(id, list) {
+    const ok = list.filter(([k]) => !info(k).why), rest = list.filter(([k]) => info(k).why);
+    const row = (l) => `<div class="actions">${l.map(([k, label]) => btn(k, label)).join("")}</div>`;
+    if (!ok.length) return row(rest);
+    return row(ok) + (rest.length ? fold("rest_" + id, "Chưa làm được (" + rest.length + ")", row(rest)) : "");
+  }
+
+  function actGain(id) {
+    const s = E.state, has = N.totalCount, built = (k) => (s.built || []).includes(k);
+    switch (id) {
+      case "drink": return "+8 nước · 0.5L";
+      case "eat": { const f = D.items[N.nextFood()]; return f && f.hunger ? "+" + f.hunger + " no" : ""; }
+      case "cook": case "porridge": {
+        const p = id === "porridge", ck = s.skills.cook || 0;
+        let n = (p ? 18 : 22) + ck + (s.flags.stove ? 3 : 0) - ((s.habits || []).includes("iron_gut") ? 2 : 0);
+        if (!p && s.illness.includes("stomach")) n = Math.round(n * 0.7);
+        return "+" + n + " no, tốn " + (p ? 0.6 : 0.3) + "L nước";
+      }
+      case "tap": return "+" + (s.clock.day <= 5 ? 4 + 2 * Math.min(2, has("can_10")) : 2) * (s.challenge === "drought" ? 0.5 : 1) + "L nước sạch";
+      case "collect": { const w = N.skyAt(s.clock.day) || {}; return w.rain ? "+" + Math.round((w.rain + (built("gutter") ? 0.8 : 0)) * 10) / 10 + "L nước mưa" : ""; }
+      case "bucket": return "để hứng nước khi mưa";
+      case "stove": return "nấu được khi mất điện";
+      case "repair": return "+" + (10 + (s.skills.repair || 0) * 2 + (has("tools") ? 2 : 0) + ((s.habits || []).includes("fixer") ? 4 : 0) + (built("workbench") ? 4 : 0)) + " cửa · dùng 1 gỗ";
+      case "lock": return "nâng then lên cấp " + N.lockPlan().level;
+      case "block": return "+20 cửa sổ · 1 vải, 1 băng keo";
+      case "clean": return "+" + (18 + (built("wash") ? 6 : 0)) + " độ sạch";
+      case "lamp": return "";
+      case "charge": return "+" + Math.min(100 - E.state.phoneBattery, E.state.home.gridPower ? 100 : E.state.home.power >= 2 ? 60 : 40) + "% pin";
+      case "read": return "luyện 1 kỹ năng";
+      case "radio": return "nghe tin, dự báo nguy hiểm";
+      case "dieu": return "+2 tinh thần, thân thiết hơn";
+      case "photo": return "+3 tinh thần";
+      case "treat": return "chữa bệnh";
+      default: return "";
+    }
+  }
+
   function btn(id, label) {
     const i = info(id);
-    const note = i.why || [i.ap ? i.ap + " việc" : "", i.extra].filter(Boolean).join(", ");
-    return `<button class="btn" data-home="${id}" ${i.why ? "disabled" : ""}>${label}${note ? `<span class="note">${note}</span>` : ""}</button>`;
+    const gain = i.why ? "" : actGain(id);
+    const extra = id === "clean" ? (N.totalCount("trash_bag") ? "dùng 1 túi rác, thêm +10" : "") : id === "tap" ? "" : i.extra;
+    const note = i.why || [i.ap ? i.ap + " việc" : "", extra].filter(Boolean).join(", ");
+    return `<button class="btn" data-home="${id}" ${i.why ? "disabled" : ""}>${label}${gain ? `<span class="note gain">${esc(gain)}</span>` : ""}${note ? `<span class="note">${note}</span>` : ""}</button>`;
   }
 
   function tradeBtn({ key, label, why }) {
@@ -8256,7 +8472,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
 
   function journal(s) {
     const j = s.journal || { text: "" };
-    return `<div class="shell read"><div class="paper journal">${esc(j.text)}</div>
+    return `<div class="shell read"><div class="survived"><div class="brand">Bạn đã qua đêm ${s.clock.day - 1}</div><h2>Sáng ngày ${s.clock.day}<span class="of">/24</span></h2></div><div class="paper journal">${esc(j.text)}</div>
       ${!j.mood && (j.moods || []).length ? `<div class="panel stack" style="margin-top:12px"><h3>Viết thêm một câu?</h3>${j.moods.map((m, i) => `<button class="btn choice line" data-mood="${i}">${esc(m.text)}</button>`).join("")}</div>` : ""}
       <div class="row modal-foot"><button class="btn primary big" data-act="close-journal">Sang ngày mới</button></div></div>`;
   }
@@ -8437,6 +8653,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       ["Mỗi ngày", "Bạn có 6 việc. Số ghi dưới mỗi nút là số việc phải tốn. Uống nước và ăn món sẵn không tốn việc. Các việc được chia theo nhóm, dấu chấm trên nhóm báo có việc nên làm hôm nay."],
       ["Chế tạo", "Trong nhóm Chế tạo, bạn dùng gỗ, vải, băng keo, túi rác hay pin để làm đồ cho căn hộ và đồ dùng. Rau tươi có thể muối để dành hoặc lấy hạt giống. Thiếu vật liệu thì có thể tháo đồ trong nhà tối đa 3 lần."],
       ["Nấu món và trồng trọt", "Trong nhóm Ăn uống có mục Nấu món với nhiều công thức. Món nấu được ăn ngay và no hơn ăn riêng từng thứ. Vườn ban công trồng được rau, cà chua, khoai và thảo mộc. Chăm cây hoặc ủ phân bón giúp cây lớn nhanh hơn. Khoai để được lâu nhưng phải nấu chín."],
+      ["Đọc chỉ số", "Bấm vào một chỉ số trong bảng Tình trạng để xem tác dụng. Chữ xanh dưới mỗi nút cho biết bạn sẽ nhận được gì."],
       ["Chăm nhà", "Trong nhóm Nhà cửa, bạn có thể đóng ván cửa sổ bằng gỗ, khử trùng nhà bằng cồn hoặc ngồi yên để giảm tiếng ồn."],
       ["Kỹ năng", "Có 7 kỹ năng. Luyện bằng cách làm việc tương ứng hoặc đọc sách. Mở thẻ Kỹ năng ở bên kho đồ và bấm vào từng kỹ năng để xem mỗi cấp mang lại gì."],
       ["Mục tiêu trong ngày", "Mỗi sáng có 3 việc nên làm. Đây là gợi ý, không làm cũng không bị phạt. Bấm vào một việc để mở nhanh nhóm thao tác liên quan."],
@@ -8475,27 +8692,114 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   toast.className = "toast";
   toast.setAttribute("role", "status");
   document.body.appendChild(toast);
-  let nums = null, toastTimer = 0, lastChange = "";
+  let nums = null, toastTimer = 0, lastChange = "", doing = "";
+  const STAT_KEYS = ["hunger", "thirst", "stamina", "morale", "health", "stock", "door", "window", "hygiene", "noise", "rain"];
   function numbers(s) {
-    return { "No": s.stats.hunger, "Nước": s.stats.thirst, "Thể lực": s.stats.stamina, "Tinh thần": s.stats.morale, "Sức khỏe": s.stats.health, "Nước kho": N.waterTotal(), "Cửa": s.home.door, "Cửa sổ": s.home.window };
+    const h = s.home, items = {};
+    (s.stash || []).concat(s.bag || []).forEach((x) => { if (x.id !== "water_15" || s.clock.phase === "prep") items[x.id] = (items[x.id] || 0) + x.qty; });
+    const v = s.clock.phase === "prep" ? { money: s.money } : Object.assign({}, s.stats, { stock: N.waterTotal(), door: h.door, window: h.window, hygiene: h.hygiene, noise: h.noise, rain: h.rainWaterL || 0 });
+    const lv = {};
+    D.skills.forEach((k) => { lv[k.id] = (s.skills || {})[k.id] || 0; });
+    return { run: s.runId, phase: s.clock.phase, v, items, lv, clues: (s.flags.clues || []).length, built: (s.built || []).slice(), sick: (s.illness || []).slice(), found: s.scavenge ? s.scavenge.found.slice() : [], lock: h.doorLevel };
   }
-  function showChanges(s) {
-    if (!s.clock || s.clock.phase !== "survive" || !s.stats) { nums = null; toast.classList.remove("on"); return; }
-    const now = numbers(s), old = nums;
-    nums = now;
-    if (!old) return;
-    const parts = Object.keys(now).map((k) => {
-      const d = Math.round((now[k] - old[k]) * 10) / 10;
-      const n = k === "Nước kho" ? d : Math.round(d);
-      return n ? `<span class="${n > 0 ? "up" : "down"}">${k} ${n > 0 ? "+" : "−"}${Math.abs(n)}${k === "Nước kho" ? "L" : ""}</span>` : "";
-    }).filter(Boolean);
-    if (!parts.length) { if (lastChange !== "home" && s.screen !== lastChange) toast.classList.remove("on"); lastChange = s.screen; return; }
-    lastChange = s.screen;
-    toast.innerHTML = (s.screen === "journal" ? "Qua đêm: " : "") + parts.join(" ");
+  const chip = (good, text) => `<span class="${good ? "up" : "down"}">${good ? "▲" : "▼"} ${esc(text)}</span>`;
+  function popOn(k, text, good) {
+    const el = app.querySelector(`[data-stat="${k}"]`);
+    if (!el) return;
+    el.classList.add(good ? "rose" : "fell");
+    if (!calm.matches) {
+      const f = document.createElement("i");
+      f.className = "pop " + (good ? "up" : "down");
+      f.setAttribute("aria-hidden", "true");
+      f.textContent = text;
+      el.appendChild(f);
+      setTimeout(() => f.remove(), 1300);
+    }
+    setTimeout(() => el.classList.remove("rose", "fell"), 900);
+  }
+  function jolt(kind) {
+    if (calm.matches) return;
+    const fx = document.createElement("div");
+    fx.className = "fx fx-" + kind;
+    fx.setAttribute("aria-hidden", "true");
+    document.body.appendChild(fx);
+    setTimeout(() => fx.remove(), 900);
+    const backs = app.querySelectorAll(".modal-back .modal"), shell = backs[backs.length - 1] || app.querySelector(".area-scene") || app.querySelector(".paper, .scout");
+    if (kind === "hit" && shell && shell.animate) shell.animate([{ transform: "translateX(0)" }, { transform: "translateX(-7px)" }, { transform: "translateX(6px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 320, easing: "ease-out" });
+  }
+  let heldBanner = null;
+  function banner(top, main, sub) {
+    const old = document.querySelector(".banner");
+    if (old) old.remove();
+    const b = document.createElement("div");
+    b.className = "banner";
+    b.setAttribute("aria-hidden", "true");
+    b.innerHTML = `<div class="brand">${esc(top)}</div><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}`;
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 2400);
+  }
+  function showToast(head, parts, s) {
+    toast.innerHTML = (head ? `<b class="toast-head">${esc(head)}</b>` : "") + parts.join("");
     toast.classList.toggle("low", s.screen === "journal"); // không che chữ nhật ký
+    toast.classList.remove("on"); void toast.offsetWidth;
     toast.classList.add("on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("on"), s.screen === "journal" ? 7000 : 3000);
+    toastTimer = setTimeout(() => toast.classList.remove("on"), s.screen === "journal" ? 7000 : parts.length > 3 ? 4000 : 2800);
+  }
+  function showChanges(s) {
+    if (ask) return;
+    if (!s.clock || !s.home || !s.flags || s.summary) { nums = null; toast.classList.remove("on"); doing = ""; return; }
+    const now = numbers(s), old = nums;
+    nums = now;
+    if (!old || old.run !== now.run || old.phase !== now.phase) return;
+    const parts = [], prepPhase = now.phase === "prep";
+    let hurt = false;
+    if (prepPhase) {
+      const d = now.v.money - old.v.money;
+      if (d) parts.push(`<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${money(Math.abs(d))}</span>`);
+    } else {
+      STAT_KEYS.forEach((k) => {
+        const liquid = k === "stock" || k === "rain", raw = Math.round((now.v[k] - old.v[k]) * 10) / 10, n = liquid ? raw : Math.round(raw);
+        if (!n || (k === "stock" && n > 0 && now.found.length > old.found.length)) return;
+        const good = k === "noise" ? n < 0 : n > 0, num = (n > 0 ? "+" : "−") + Math.abs(n) + (liquid ? "L" : "");
+        if (k === "stamina" && n === -4 && doing) parts.push(`<span class="spent">Thể lực ${num}</span>`);
+        else parts.push(chip(good, TIP_NAME[k] + " " + num));
+        popOn(k, num, good);
+        if ((k === "health" && n <= -3) || (k === "door" && n <= -5)) hurt = true;
+      });
+    }
+    Object.keys(Object.assign({}, old.items, now.items)).forEach((id) => {
+      const d = (now.items[id] || 0) - (old.items[id] || 0);
+      if (!d || !D.items[id] || (s.screen === "journal" && d < 0)) return;
+      if (now.found.length > old.found.length && d > 0) return;
+      parts.push(`<span class="${d > 0 ? "up" : "spent"}">${d > 0 ? "+" : "−"}${d < 0 ? -d : d} ${esc(D.items[id].name)}</span>`);
+    });
+    if (s.scavenge && now.found.length > old.found.length) now.found.slice(old.found.length).forEach((f) => parts.push(f === "kệ trống" ? `<span class="spent">Kệ trống</span>` : chip(true, f)));
+    now.built.filter((id) => !old.built.includes(id)).forEach((id) => { const c = D.crafts.find((x) => x.id === id); if (c) parts.push(chip(true, "Đã lắp " + c.name.toLowerCase())); });
+    if (now.lock > old.lock) parts.push(chip(true, "Then cửa cấp " + now.lock));
+    now.sick.filter((x) => !old.sick.includes(x)).forEach((x) => parts.push(chip(false, ILL[x] || x)));
+    old.sick.filter((x) => !now.sick.includes(x)).forEach((x) => parts.push(chip(true, "Khỏi " + (ILL[x] || x).toLowerCase())));
+    if (now.clues > old.clues) { parts.push(chip(true, "Manh mối mới " + now.clues + "/6")); sfx("clue"); jolt("good"); }
+    D.skills.forEach((k) => { if (now.lv[k.id] > old.lv[k.id]) parts.unshift(`<span class="gold">★ ${esc(k.name)} lên cấp ${now.lv[k.id]}</span>`); });
+    if (hurt) { sfx("hurt"); jolt("hit"); }
+    if (!parts.length) {
+      if (lastChange !== "home" && s.screen !== lastChange) toast.classList.remove("on");
+      lastChange = s.screen;
+      if (doing && doing.always && !s.modal && !s.pendingEvent) showToast(doing.text, [], s);
+      return;
+    }
+    lastChange = s.screen;
+    const rank = (x) => (x.startsWith('<span class="gold"') ? 0 : x.startsWith('<span class="up"') ? 1 : x.startsWith('<span class="down"') ? 2 : 3);
+    parts.sort((a, b) => rank(a) - rank(b));
+    const shown = parts.length > 6 ? parts.slice(0, 6).concat(`<span class="spent">+${parts.length - 6} thay đổi</span>`) : parts;
+    showToast(s.screen === "journal" ? "Qua đêm" : doing ? doing.text : "", shown, s);
+  }
+  // Nhớ tên việc vừa bấm để ghi lên thông báo.
+  function mark(text, always) { doing = text ? { text, always: !!always } : null; }
+  function labelOf(el) {
+    const b = el.querySelector("b");
+    const raw = b ? b.textContent : Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
+    return raw.replace(/^✓\s*/, "").trim();
   }
 
   // So trạng thái trước và sau mỗi lần vẽ để chọn âm thanh.
@@ -8514,7 +8818,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     void document.body.offsetWidth;
     document.body.classList.add("blackout");
   }
-  const HOME_SFX = { drink: "water", tap: "water", collect: "water", filter: "water", eat: "eat", cook: "cook", porridge: "cook", repair: "hammer", lock: "hammer", board: "hammer", block: "hammer", stove: "hammer", harvest: "rustle", tend: "water", fertilize: "rustle", clean: "rustle", sterile: "rustle", treat: "pill" };
+  const HOME_SFX = { drink: "water", tap: "water", collect: "water", filter: "water", eat: "eat", cook: "cook", porridge: "cook", repair: "hammer", lock: "hammer", board: "hammer", block: "hammer", stove: "hammer", harvest: "rustle", tend: "water", fertilize: "rustle", clean: "rustle", sterile: "rustle", treat: "pill", photo: "page", read: "page", dieu: "knock", bucket: "door" };
   function sfx(name) { if (name) window.Sound.play(name); }
   function feedback(s) {
     const S = window.Sound;
@@ -8522,16 +8826,26 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     now.run = s.runId; now.lv = s.skills ? D.skills.reduce((n, k) => n + (s.skills[k.id] || 0), 0) : 0;
     const inHouse = now.phase === "survive" && !s.summary && now.screen !== "menu";
     const sky = inHouse ? N.skyAt(s.clock.day) || {} : {};
+    if ((now.screen !== last.screen && !(now.screen === "home" && last.screen === "scavenge")) || (s.pendingEvent && now.event !== last.event) || (s.modal && inHouse)) { const stale = document.querySelector(".banner"); if (stale) stale.remove(); }
     S.rain(sky.rain || 0);
     S.air(!inHouse ? "" : now.screen === "scavenge" ? "out" : now.slot === "night" ? "night" : sky.cold ? "cold" : "day");
-    document.body.classList.toggle("hurt", inHouse && now.screen === "home" && s.stats.health < 25);
-    if (now.run && now.run === last.run && now.lv > last.lv && now.screen === last.screen) S.play("level");
-    if (now.screen === "scavenge" && last.screen === "home") S.play("step");
-    if (now.screen === "home" && last.screen === "journal") S.play("dawn");
+    const weak = inHouse && now.screen === "home" && s.stats.health < 25;
+    document.body.classList.toggle("hurt", weak);
+    S.tense(weak || !!(s.pendingEvent && s.pendingEvent.monster) || !!(s.scavenge && s.scavenge.danger >= 70));
+    if (now.run && now.run === last.run && now.lv > last.lv && now.screen === last.screen) { S.play("level"); jolt("good"); }
+    if (now.screen === "scavenge" && last.screen === "home") { S.play("step"); const l = s.scavenge && D.scavengeLocations.find((x) => x.id === s.scavenge.locId); if (l) banner(s.scavenge.night ? "Lén ra ngoài" : "Ra ngoài", l.name, l.level); }
+    if (now.screen === "home" && last.screen === "journal") { S.play("dawn"); heldBanner = { run: now.run, day: s.clock.day, args: ["Ngày mới", "Ngày " + s.clock.day + "/24", sky.today] }; }
+    if (now.phase === "prep" && last.phase === "prep" && ["prep_loc", "prep_home"].includes(now.screen) && (last.screen !== now.screen || last.loc !== s.location)) S.play(now.screen === "prep_home" ? "door" : "step");
+    now.loc = s.location;
     const moved = now.screen !== last.screen;
     if (moved) window.scrollTo(0, 0);
     const dusk = last.slot === "day" && now.slot === "night" && inHouse;
-    if (dusk) { S.play("dusk"); if (!moved) window.scrollTo(0, 0); }
+    if (dusk) { S.play("dusk"); if (!moved) window.scrollTo(0, 0); heldBanner = { run: now.run, day: s.clock.day, night: true, args: ["Trời đã tối", "Đêm thứ " + s.clock.day, N.threatAt(s.clock.day) ? "Đêm nay có nguy hiểm" : "Một đêm yên ắng"] }; }
+    if (heldBanner) {
+      if (heldBanner.run !== now.run || now.screen !== "home" || heldBanner.day !== s.clock.day || !!heldBanner.night !== N.isNight()) heldBanner = null;
+      else if (!s.pendingEvent && !s.modal && !ask) { banner(...heldBanner.args); heldBanner = null; }
+    }
+    if ((moved || dusk) && !calm.matches) { const sh = app.querySelector(".shell"); if (sh) sh.classList.add("enter"); }
     if (now.screen === "summary" && heardEnd !== s.summary) { heardEnd = s.summary; S.play(s.summary.endingId === "lights_out" ? "end" : "live"); }
     else if (last.phase === "prep" && now.phase === "survive") S.play("siren");
     else if (s.pendingEvent && s.pendingEvent !== heardEvent && ["home", "scavenge", "prep_loc"].includes(now.screen)) {
@@ -8588,9 +8902,9 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       else if (back) { back.firstElementChild.tabIndex = -1; back.firstElementChild.focus({ preventScroll: true }); }
     }
     if (s && s.screen === last.screen && window.scrollY !== y) window.scrollTo(0, y);
+    feedback(E.state || { screen: "menu" });
     if (!ask) coach();
     glideBars();
-    feedback(E.state || { screen: "menu" });
     showChanges(E.state || {});
     showFeats();
   }
@@ -8615,12 +8929,26 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   // Thẻ hướng dẫn nằm cạnh màn hình và làm nổi bật chỗ cần bấm.
   let coachSeen = "", coachMin = false, coachBox = null, coachTo = null, coachTick = 0;
   // Không để thẻ hướng dẫn che mất chỗ đang được chỉ.
+  const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   function placeCoach() {
     coachTick = 0;
-    if (!coachBox || !coachBox.isConnected || !coachTo) return;
-    coachBox.classList.remove("top");
-    const a = coachBox.getBoundingClientRect(), b = coachTo.getBoundingClientRect();
-    if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) coachBox.classList.add("top");
+    if (!coachBox || !coachBox.isConnected || !coachTo || coachBox.classList.contains("docked")) return;
+    for (const spot of ["", "right", "top", "top right"]) {
+      coachBox.classList.remove("top", "right");
+      spot.split(" ").filter(Boolean).forEach((c) => coachBox.classList.add(c));
+      if (!hits(coachBox.getBoundingClientRect(), coachTo.getBoundingClientRect())) return;
+    }
+  }
+  // Gắn thẻ hướng dẫn ngay phía trên chỗ cần bấm để không che mất nút.
+  function dockCoach(box, target) {
+    const shell = app.querySelector(".shell");
+    if (!shell || target.closest(".endbar, .topbar")) return false;
+    if (target.matches(".goals") && window.innerWidth > 960) return false;
+    const panel = target.closest(".panel"), block = target.closest(".actions, .hud, .tabs") || (panel ? panel.firstElementChild : null);
+    if (!block) return false;
+    box.classList.add("docked");
+    if (panel === target) target.prepend(box); else block.before(box);
+    return true;
   }
   const reCoach = () => { if (coachBox && !coachTick) coachTick = requestAnimationFrame(placeCoach); };
   window.addEventListener("scroll", reCoach, { passive: true });
@@ -8634,7 +8962,8 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     if (!s.tutorial || s.tutorial.i !== before) N.persist();
     if (!step || s.modal || s.pendingEvent) return;
     const box = document.createElement("aside");
-    if (coachSeen !== step.id) { coachSeen = step.id; coachMin = false; }
+    const fresh = coachSeen !== step.id;
+    if (fresh) { coachSeen = step.id; coachMin = false; }
     box.className = "coach" + (coachMin ? " min" : "");
     box.setAttribute("aria-label", "Hướng dẫn");
     box.innerHTML = `<button class="coach-head" aria-expanded="${!coachMin}"><span>${step.wait ? "Hướng dẫn" : "Bước " + step.n + "/" + step.total} · <b>${esc(step.title)}</b></span><span aria-hidden="true">${coachMin ? "▴" : "▾"}</span></button>
@@ -8647,13 +8976,17 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       e.currentTarget.lastElementChild.textContent = coachMin ? "▴" : "▾";
       placeCoach();
     });
-    app.appendChild(box);
     coachBox = box;
-    if (step.to) {
-      // target có thể là nhiều lựa chọn, cách nhau bằng " | ", thử lần lượt.
-      let target = null;
-      for (const sel of step.to.split(" | ")) { target = Array.from(app.querySelectorAll(sel)).find((el) => !el.disabled); if (target) break; }
-      if (target) { target.classList.add("coach-target"); coachTo = target; placeCoach(); }
+    let target = null;
+    // target có thể là nhiều lựa chọn, cách nhau bằng " | ", thử lần lượt.
+    if (step.to) for (const sel of step.to.split(" | ")) { target = Array.from(app.querySelectorAll(sel)).find((el) => !el.disabled); if (target) break; }
+    if (!target || !dockCoach(box, target)) app.appendChild(box);
+    if (target) {
+      target.classList.add("coach-target"); coachTo = target; placeCoach();
+      if (fresh && box.classList.contains("docked")) {
+        const r = box.getBoundingClientRect(), t = target.getBoundingClientRect(), floor = window.innerHeight - (s.screen === "home" ? (window.innerWidth <= 960 ? 150 : 80) : 0);
+        if (r.top < 0 || t.bottom > floor) box.scrollIntoView({ block: "start", behavior: glide() });
+      }
     }
   }
 
@@ -8684,7 +9017,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     }
     return name;
   }
-  function beginRun() { tab = "water"; side = "stash"; typedName = ""; Object.keys(opened).forEach((k) => delete opened[k]); }
+  function beginRun() { tab = "water"; side = "stash"; typedName = ""; tipKey = ""; coachSeen = ""; Object.keys(opened).forEach((k) => delete opened[k]); }
   function focusOn(sel) { const now = app.querySelector(sel); if (now) now.focus({ preventScroll: true }); }
   const withSfx = (name, fn) => (v) => { sfx(name); fn(v); };
   const guarded = (kind, fn, name) => (v) => guard(N.askBefore(kind, v), () => { if (name) sfx(name); fn(v); });
@@ -8714,13 +9047,14 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       });
     },
     feat: (v) => { featTab = v; render(); focusOn(`[data-feat="${v}"]`); },
+    tip: (v) => { tipKey = tipKey === v ? "" : v; render(); focusOn(`[data-tip="${v}"]`); },
     intro: N.chooseIntro,
     go: (v) => (v === "map" ? N.setScreen("prep_map") : N.travelPrep(v)),
     buy: withSfx("coin", N.buyItem),
     bundle: withSfx("coin", N.buyBundle),
-    refund: N.refundItem,
-    errand: N.doErrand,
-    install: N.installPrep,
+    refund: withSfx("coin", N.refundItem),
+    errand: withSfx("step", N.doErrand),
+    install: withSfx("hammer", N.installPrep),
     home: (v) => guard(N.askBefore("home", v), () => { sfx(HOME_SFX[v]); N.homeAction(v); }),
     dish: withSfx("cook", N.cookDish),
     sow: withSfx("rustle", N.sow),
@@ -8754,16 +9088,16 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       render();
       focusOn(`[data-mode="${v}"]`);
     },
-    night: N.nightAction,
+    night: (v) => { sfx(v === "brace" ? "hammer" : v === "listen" ? "step" : "page"); N.nightAction(v); },
     craft: withSfx("hammer", N.craft),
     salvage: () => guard(N.askBefore("salvage"), N.salvage),
     mood: (v) => N.chooseMood(Number(v)),
     event: guarded("event", N.resolveEvent),
     scavenge: guarded("scavenge", N.goScavenge),
-    task: N.doTask,
+    task: withSfx("level", N.doTask),
     search: guarded("search", N.searchLoot, "search"),
     kit: N.toggleKit,
-    trade: (v) => { const [who, kind] = v.split("-"); N.trade(who, kind); },
+    trade: (v) => { const [who, kind] = v.split("-"); sfx("coin"); N.trade(who, kind); },
     ending: guarded("ending", N.chooseEnding),
     check: (v) => { if (v === "metal") sfx("metal"); N.checkVisitor(v); },
     keep: (v) => { N.setKeepItem(v); render(); },
@@ -8777,7 +9111,18 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     const el = e.target.closest("button");
     if (!el || el.disabled || !app.contains(el)) return;
     const key = Object.keys(el.dataset).find((k) => CLICK[k]);
-    if (key) CLICK[key](el.dataset[key]);
+    if (!key) return;
+    const v = el.dataset[key], label = labelOf(el);
+    if (key === "buy") mark("Đã mua");
+    else if (key === "bundle") mark("Đã mua " + label.toLowerCase());
+    else if (key === "refund") mark("Đã trả lại");
+    else if (key === "event") mark("");
+    else if (key === "act" && v === "search" || key === "search") mark("Lục đồ");
+    else if (key === "act" && v === "return") mark("Trở về nhà");
+    else if (["home", "dish", "sow", "heal", "night", "craft", "salvage", "trade", "task", "install", "errand"].includes(key)) mark(label, ["install", "errand", "night", "craft", "task"].includes(key));
+    else if (key !== "ask") mark("");
+    CLICK[key](v);
+    if (!ask) doing = null;
   });
   app.addEventListener("input", (e) => {
     if (e.target.id !== "name") return;
