@@ -315,6 +315,8 @@ div.item, .check {
 .memory .brand { margin: 0 0 8px; }
 .memory .btn { margin-top: 10px; }
 .item.memory-on { border-left: 3px solid var(--lamp-dim); }
+.recall-art { aspect-ratio: 16 / 9; filter: sepia(0.22); }
+.memory-on .recall-art { margin: 0 0 8px; border-radius: 6px; box-shadow: none; }
 .run.won { border-left: 3px solid #6f9a58; }
 .kit { margin-bottom: 12px; padding: 10px 12px; background: var(--inset); border: 1px solid var(--edge); border-radius: var(--r-sm); }
 .kit p { margin: 0 0 8px; }
@@ -365,6 +367,18 @@ div.item, .check {
 
 /* Menu và chuẩn bị */
 .title-screen { max-width: 1040px; }
+.painting image { filter: sepia(0.22) saturate(0.95); }
+.modal.event.has-art { width: min(620px, 100%); }
+.event-art { margin-bottom: 12px; border-radius: var(--r-sm); box-shadow: none; }
+@media (min-width: 961px) {
+  .title-screen.painted { max-width: 1200px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 28px; row-gap: 18px; align-items: start; }
+  .title-screen.painted .title-body { display: contents; }
+  .title-screen.painted .title-art { grid-column: 1; grid-row: 1; margin-bottom: 0; }
+  .title-screen.painted .title-copy { grid-column: 1; grid-row: 2; padding: 0 4px; }
+  .title-screen.painted .menu-box { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .title-screen.painted { padding-top: max(20px, 6vh); }
+  .title-screen.painted .title-copy p { max-width: none; }
+}
 .title-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: center; padding: 12px 4px 0; }
 .title-copy h1 { font-size: 44px; margin: 6px 0 10px; }
 .title-copy p { margin: 0; max-width: 44ch; font-size: 16px; }
@@ -449,6 +463,7 @@ input[type="text"], select {
   font-size: 15px;
 }
 input[type="text"]:focus, select:focus { border-color: var(--lamp); outline-offset: 0; }
+input[type="text"][aria-invalid="true"] { border-color: var(--bad); }
 
 /* Hộp thoại */
 .modal-back {
@@ -484,6 +499,9 @@ input[type="text"]:focus, select:focus { border-color: var(--lamp); outline-offs
 .visitor p { margin: 6px 0; }
 .door-view { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
 .peep { width: 96px; height: 96px; flex: none; }
+.peep-art { width: 128px; height: 128px; border-radius: var(--r-sm); border: 2px solid #4c3826; filter: brightness(0.92); }
+.item.visit-row .speaker { align-items: center; }
+.item.visit-row .speaker .person { width: 40px; height: 40px; }
 .signs { border: 1px solid var(--edge); border-radius: var(--r-sm); padding: 8px 12px; margin: 10px 0; }
 .signs summary { cursor: pointer; color: #f0d2a0; }
 .observed:empty { display: none; }
@@ -512,6 +530,35 @@ body:has(.at-night) { background: #0b0e15; }
 .monster.boss { border-color: #a33b32; box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 70px rgba(163, 59, 50, 0.3), 0 24px 60px rgba(0,0,0,0.7); }
 .monster-art { border-radius: var(--r-sm); overflow: hidden; margin-bottom: 12px; background: #000; }
 .monster-art svg { display: block; width: 100%; height: auto; }
+.ending-art { filter: sepia(0.15); }
+.person { width: 72px; height: 72px; flex: none; display: block; border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--edge-2); }
+.person.mini { width: 32px; height: 32px; border-radius: 6px; }
+.speaker { display: flex; align-items: flex-start; gap: 12px; }
+.speaker > div { flex: 1; min-width: 0; }
+.item .speaker .person { width: 52px; height: 52px; }
+.modal > .speaker { margin-bottom: 12px; }
+.modal .speaker h3 { margin-top: 0; }
+.modal .speaker p:last-child { margin-bottom: 0; }
+.who { display: inline-flex; align-items: center; gap: 8px; }
+h3.who { display: flex; justify-content: flex-start; }
+.trader { display: flex; margin: 10px 0 6px; }
+.btn.bay { display: flex; align-items: center; gap: 12px; text-align: left; }
+.bay .person { width: 56px; height: 56px; }
+.bay .note { display: block; }
+.fates .speaker { gap: 8px; }
+.actions + .actions { margin-top: 8px; }
+.prep-head { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: var(--gap); align-items: start; margin-bottom: var(--gap); }
+.prep-head .prep-art { margin-bottom: 0; }
+.prep-head p { margin: 0; }
+.prep-art, .prep-thumb { filter: sepia(0.22) brightness(0.9); }
+.place-card { flex-direction: row !important; align-items: center; gap: 10px; }
+.place-card > div { flex: 1; min-width: 0; }
+.place-card .split > span { white-space: nowrap; }
+.prep-thumb { display: block; width: 96px; height: auto; flex: none; border-radius: 6px; }
+@media (max-width: 700px) { .prep-head { grid-template-columns: minmax(0, 1fr); } }
+.seen-end .ending-art { margin-bottom: 8px; border-radius: 6px; box-shadow: none; }
+.beast-art { display: block; width: 100%; height: auto; }
+.beast .beast-art { border-radius: 6px; }
 .monster-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #c3d26e; margin-bottom: 4px; }
 .boss .monster-tag { color: #ef8f86; }
 .monster p { margin: 8px 0; }
@@ -573,6 +620,8 @@ label.toggle .small { font-weight: 400; }
 /* Xuất thân */
 .origin-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .face { width: 40px; height: 40px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--edge-2); }
+.painted-face { width: 72px; height: 72px; border-radius: var(--r-sm); object-fit: cover; display: block; }
+div.item.origin-pick { display: flex; align-items: center; gap: 12px; }
 .origin.on .face { box-shadow: 0 0 0 2px var(--lamp); }
 .form .origin .price { margin: 0; }
 
@@ -728,6 +777,7 @@ body.hurt #app::after { content: ""; position: fixed; inset: 0; pointer-events: 
   .grid-3.origins { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .origin-head { flex-direction: column; align-items: flex-start; gap: 6px; }
   .origin-head b { font-size: 14px; }
+  .painted-face { width: 84px; height: 84px; }
 
   .area-actions .tabs { position: sticky; top: 4px; z-index: 2; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35); }
   .area-actions .actions:has(.loc[data-dish]), .area-actions .actions:has([data-craft]) { grid-template-columns: minmax(0, 1fr); }
@@ -743,6 +793,7 @@ body.hurt #app::after { content: ""; position: fixed; inset: 0; pointer-events: 
   .btn.choice { min-height: 50px; }
   .door-view { gap: 10px; }
   .peep { width: 80px; height: 80px; }
+  .peep-art { width: 104px; height: 104px; }
   .toast { top: max(8px, env(safe-area-inset-top)); width: max-content; font-size: 13px; text-align: center; }
   .feat-toast { left: 10px; right: 10px; width: auto; bottom: calc(146px + env(safe-area-inset-bottom)); }
   .game ~ .coach { bottom: calc(146px + env(safe-area-inset-bottom)); }
@@ -1321,13 +1372,13 @@ window.GAME_DATA.sideEvents = [
     { id: "vendor", name: "Bà bán xôi", look: "Nón lá trong tay, khăn quàng kín cổ.", intro: "Mở cho mẹ chút. Mẹ còn ít đồ, muốn đổi lấy hơi người.", claim: "Mẹ bán ở đầu hẻm. Giờ chẳng còn ai mua.", odd: { check: "metal", text: "Bà run tay làm rơi cái nón: “Tiếng đó làm mẹ nhớ nồi xôi đổ.”" }, give: { water: 2, sweet: 1 }, thanks: "Bà đưa bạn nước và ít bánh: “Còn người để nói chuyện là quý rồi.”", harm: "Cái khăn tuột ra. Những vết thâm chạy dọc cổ bà ấy trước khi bà chồm tới." },
     { id: "mechanic", name: "Chú thợ máy", look: "Quần áo dính dầu, thắt lưng đeo nhiều kìm.", intro: "Nhà có gì hỏng thì để tôi sửa. Đổi lại cho tôi nghỉ chân.", claim: "Tôi sửa máy trong khu này mười năm rồi.", odd: { check: "ask", text: "Chú nhắc tới nhà máy ngay cả khi không được hỏi: “Cái van ở đó, ai làm nghề này cũng biết.”" }, give: { door: 15, window: 10 }, thanks: "Chú siết lại bản lề và khung cửa sổ, rồi phủi tay ra về.", harm: "Chiếc kìm rơi xuống. Bàn tay chú ta siết lấy cổ tay bạn rất mạnh." },
     { id: "mother", name: "Người phụ nữ bế bọc vải", look: "Ôm chặt một bọc vải trước ngực.", intro: "Làm ơn, cho tôi vào một chút. Tôi không làm phiền lâu đâu.", claim: "Đây là đồ của con tôi. Tôi đang mang tới chỗ chồng tôi.", odd: { check: "light", text: "Chị xoay người tránh đèn, như muốn che bọc vải trước ngực." }, give: { blanket: 1, noodle: 2 }, thanks: "Chị gửi lại tấm chăn và ít mì, bảo rằng nhà chồng chị đã có đủ.", harm: "Bọc vải rơi ra, chỉ có đá và mảnh vỡ. Người phụ nữ đã lao vào trong." },
-    { id: "guard", name: "Người mặc đồng phục", look: "Đồng phục bảo vệ xộc xệch, phù hiệu bị rách.", intro: "Kiểm tra an ninh. Mở cửa cho tôi xem nhanh.", claim: "Tôi được cử đi rà từng tầng. Chỉ mất một phút.", odd: { check: "metal", text: "Anh ta đặt tay lên thắt lưng theo phản xạ: “Tôi tưởng có người dùng công cụ phá cửa.”" }, give: { ration: 1, candle: 2 }, thanks: "Anh kiểm tra xong, để lại lương khô và nến rồi tiếp tục đi.", harm: "Bên trong lớp đồng phục, da người đó xám ngoét. Anh ta đè lên cánh cửa." },
+    { id: "guard", name: "Người mặc đồng phục", look: "Đồng phục bảo vệ xộc xệch, túi đeo chéo vai.", intro: "Kiểm tra an ninh. Mở cửa cho tôi xem nhanh.", claim: "Tôi được cử đi rà từng tầng. Chỉ mất một phút.", odd: { check: "metal", text: "Anh ta đặt tay lên thắt lưng theo phản xạ: “Tôi tưởng có người dùng công cụ phá cửa.”" }, give: { ration: 1, candle: 2 }, thanks: "Anh kiểm tra xong, để lại lương khô và nến rồi tiếp tục đi.", harm: "Bên trong lớp đồng phục, da người đó xám ngoét. Anh ta đè lên cánh cửa." },
   ];
 
   D.rainVisitor = { id: "raincoat", name: "Người áo mưa", look: "Áo mưa trùm kín đầu, nước nhỏ tong tong xuống sàn.", intro: "Cho tôi đứng nhờ dưới mái hiên. Tôi không vào. Chỉ cần đứng.", claim: "Tôi đi từ bến xe tới. Tôi không có nơi nào để về.", odd: { check: "light", text: "Người đó cúi thấp vành mũ: “Ánh sáng làm tôi nhức đầu. Tôi sốt rét mấy hôm rồi.”" }, give: { water: 2, mask: 1, ration: 1 }, thanks: "Người áo mưa uống hết cốc nước rồi đưa lại cho bạn phần mình đi lượm được.", harm: "Người áo mưa đã nhiễm H-17. Bạn bị thương khi cố đóng cửa lại." };
 
   // Người nhiễm vẫn còn tỉnh táo: mọi dấu hiệu đều xấu, nhưng nếu được mời vào thì kể tin về Khoa.
-  D.lucidVisitor = { id: "worker", name: "Công nhân Đông Hải", look: "Áo công nhân màu cam có in chữ Đông Hải, bàn tay quấn băng.", intro: "Tôi không ở lại lâu. Tôi biết mình bệnh rồi. Tôi chỉ cần kể một chuyện.", claim: "Tôi cùng ca với Minh Khoa. Nếu anh chị sợ thì cứ để cửa khép.", give: { water: 1, flashlight: 1 }, thanks: "Anh ngồi sát tường, cố giữ khoảng cách. “Khoa nói với tôi: đóng được van phụ thì tầng điều khiển còn người sống. Ai lên đó thì nhớ mang theo đèn.” Anh để lại chút đồ trên bàn rồi tự đi xuống cầu thang.", harm: "" };
+  D.lucidVisitor = { id: "worker", name: "Công nhân Đông Hải", look: "Áo công nhân màu cam của nhà máy Đông Hải, bàn tay quấn băng.", intro: "Tôi không ở lại lâu. Tôi biết mình bệnh rồi. Tôi chỉ cần kể một chuyện.", claim: "Tôi cùng ca với Minh Khoa. Nếu anh chị sợ thì cứ để cửa khép.", give: { water: 1, flashlight: 1 }, thanks: "Anh ngồi sát tường, cố giữ khoảng cách. “Khoa nói với tôi: đóng được van phụ thì tầng điều khiển còn người sống. Ai lên đó thì nhớ mang theo đèn.” Anh để lại chút đồ trên bàn rồi tự đi xuống cầu thang.", harm: "" };
 })();
 </script>
   <script>
@@ -2309,7 +2360,7 @@ window.GAME_DATA.sideEvents = [
 
   D.visitors.push(
     { id: "teacher", name: "Cô giáo", look: "Áo khoác nhăn, tay ôm một chồng vở.", intro: "Mở cửa giúp tôi với. Tôi đang đi tìm các em học sinh trong khu này.", claim: "Vài em trong lớp tôi sống ở tòa nhà này. Tôi chỉ muốn chắc rằng các em còn an toàn.", odd: { check: "ask", text: "Cô kể lộn tên các lớp rồi lắc đầu: “Mấy đêm nay tôi không ngủ được.”" }, give: { water: 1.5, pickle: 2 }, thanks: "Cô để lại nước và hai phần rau muối: “Nhà tôi còn nhiều lắm.”", harm: "Chồng vở rơi tung tóe. Cô ta chộp lấy vai bạn bằng đôi tay lạnh ngắt." },
-    { id: "courier", name: "Anh giao sữa", look: "Mũ lưỡi trai kéo thấp, đeo thùng xốp sau lưng.", intro: "Anh chị ơi, cho em trốn một lúc. Có người đi theo em từ đầu ngõ.", claim: "Em đi giao sữa buổi sáng rồi không ra khỏi khu này được nữa.", odd: { check: "light", text: "Anh quay phắt đi: “Tắt đèn giùm em, kẻo người ngoài nhìn thấy!”" }, give: { battery: 1, noodle: 2, sweet: 1 }, thanks: "Anh lục thùng xốp đưa bạn ít mì, bánh và một viên pin.", harm: "Thùng xốp trống rỗng bật nắp. Anh ta lao vào trước khi bạn kịp kéo cửa lại." },
+    { id: "courier", name: "Anh giao sữa", look: "Đội mũ lưỡi trai, đeo thùng xốp bên người.", intro: "Anh chị ơi, cho em trốn một lúc. Có người đi theo em từ đầu ngõ.", claim: "Em đi giao sữa buổi sáng rồi không ra khỏi khu này được nữa.", odd: { check: "light", text: "Anh quay phắt đi: “Tắt đèn giùm em, kẻo người ngoài nhìn thấy!”" }, give: { battery: 1, noodle: 2, sweet: 1 }, thanks: "Anh lục thùng xốp đưa bạn ít mì, bánh và một viên pin.", harm: "Thùng xốp trống rỗng bật nắp. Anh ta lao vào trước khi bạn kịp kéo cửa lại." },
     { id: "tailor", name: "Bà thợ may", look: "Kính gọng tròn, cổ quàng một chiếc thước dây.", intro: "Cho bà ngồi nhờ chút, nhà mình có đồ gì rách bà vá cho.", claim: "Bà ở tòa bên kia. Bên đó bị phá cửa từ tối qua.", odd: { check: "metal", text: "Bà khựng lại rất lâu: “Tối qua họ đập cửa cũng nghe như thế.”" }, give: { cloth: 2, bandage: 1 }, thanks: "Bà gấp hai tấm vải dày và một cuộn băng đặt lên bàn.", harm: "Chiếc thước dây siết ngang cổ tay bạn. Bạn giằng ra và đóng sập cửa." },
     { id: "porter", name: "Chú bốc vác", look: "Vai rộng, áo ba lỗ sờn, tay quấn giẻ.", intro: "Tôi chỉ xin chỗ ngồi nghỉ. Không làm phiền đâu.", claim: "Tôi làm ở bến sông. Cả nhóm bị chặn lại từ hôm phong tỏa.", odd: { check: "ask", text: "Chú quên mất tên bến vừa nhắc: “Đầu tôi nặng quá. Chắc tại đói.”" }, give: { door: 10, wood: 1, can_meat: 1 }, thanks: "Chú kê lại chốt cửa cho chắc và chia cho bạn ít đồ.", harm: "Cả thân người chú húc vào cửa. Bạn bị hất văng xuống sàn." },
     { id: "cook", name: "Anh đầu bếp", look: "Tạp dề trắng lấm lem, ôm một chiếc nồi nhỏ.", intro: "Cho tôi vào nhóm lại ít lửa được không? Bếp nhà hàng bị chiếm rồi.", claim: "Tôi nấu ăn ở nhà hàng cuối phố. Mấy người lạ đã kéo vào đó.", odd: { check: "metal", text: "Anh giật nảy người: “Lại là tiếng xoong nồi đổ. Tôi cứ tưởng họ tới đây.”" }, give: { rice_1kg: 1, salt: 1, eggs: 1, xp: "cook" }, thanks: "Anh chỉ cho bạn vài mẹo nấu và để lại ít gạo, muối, trứng.", harm: "Chiếc nồi rỗng lăn lông lốc. Anh ta lao tới, bàn tay dính đầy thứ gì sẫm màu." },
@@ -3694,7 +3745,7 @@ window.GAME_DATA.sideEvents = [
 
   function canRewind() {
     const s = Engine.state;
-    return !!(s.summary && !s.dayRun && s.summary.endingId === "lights_out" && !s.flags.rewindUsed && s.snaps && s.snaps.length && !(Engine.meta.runs || []).some((r) => r.id === s.runId && r.sent));
+    return !!(s.summary && !s.dayRun && s.summary.endingId === "lights_out" && !s.flags.rewindUsed && s.snaps && s.snaps.length);
   }
 
   // Mảnh Nhớ có từ trước lượt này. Có thì quay lại tốn 1; không có thì lượt này không được thưởng.
@@ -6117,7 +6168,7 @@ window.GAME_DATA.sideEvents = [
     const kept = D.promises.filter((p) => promiseIs(p.id, "done")).length;
     if (kept) marks.push("giữ " + kept + " lời hứa");
     if ((s.built || []).length) marks.push("tự chế " + s.built.length + " món");
-    const rec = { id: s.runId, name: s.playerName, origin: s.origin, days: s.clock.day, ending: endingId, cause: died ? cause : "", clues: f.clues.length, challenge: s.challenge || "", kept, difficulty: s.difficulty === "easy" ? "easy" : "normal", rewind: !!f.rewindUsed, marks, recalled: false };
+    const rec = { id: s.runId, name: s.playerName, origin: s.origin, days: s.clock.day, ending: endingId, cause: died ? cause : "", clues: f.clues.length, challenge: s.challenge || "", kept, difficulty: s.difficulty === "easy" ? "easy" : "normal", rewind: !!f.rewindUsed, marks, recalled: false, queued: true };
     rec.score = runScore(rec).total;
     let memory = null;
     if (died) {
@@ -6632,6 +6683,109 @@ window.GAME_DATA.sideEvents = [
 })();
 </script>
   <script>
+// Ảnh minh họa vẽ sẵn. tools/build.js nhúng các ảnh này vào file HTML duy nhất.
+window.ART = {
+  menu: "img/menu.jpg",
+  lockdown: "img/lockdown.jpg",
+  home: "img/home.jpg",
+  intro: "img/intro.jpg",
+  faces: {
+    night_shift: "img/face-night_shift.jpg",
+    student: "img/face-student.jpg",
+    stall: "img/face-stall.jpg",
+    chef: "img/face-chef.jpg",
+    medic: "img/face-medic.jpg",
+    grower: "img/face-grower.jpg",
+  },
+  monsters: {
+    listener: "img/beast-listener.jpg",
+    caller: "img/beast-caller.jpg",
+    climber: "img/beast-climber.jpg",
+    drain: "img/beast-drain.jpg",
+    gleam: "img/beast-gleam.jpg",
+    chill: "img/beast-chill.jpg",
+    fog: "img/beast-fog.jpg",
+    shift: "img/beast-shift.jpg",
+  },
+  endings: {
+    light_on: "img/end-light_on.webp",
+    door_ajar: "img/end-door_ajar.webp",
+    harbor: "img/end-harbor.webp",
+    truth_tape: "img/end-truth_tape.webp",
+    control_room: "img/end-control_room.webp",
+    three_lamps: "img/end-three_lamps.webp",
+    lam_workshop: "img/end-lam_workshop.webp",
+    yen_clinic: "img/end-yen_clinic.webp",
+    khoa_valve: "img/end-khoa_valve.webp",
+    lights_out: "img/end-lights_out.webp",
+  },
+  places: {
+    lobby_ruin: "img/out-lobby_ruin.webp",
+    roof: "img/out-roof.webp",
+    mart_ruin: "img/out-mart_ruin.webp",
+    clinic: "img/out-clinic.webp",
+    dieu_home: "img/out-dieu_home.webp",
+    school: "img/out-school.webp",
+    basement: "img/out-basement.webp",
+    garage: "img/out-garage.webp",
+    market_ruin: "img/out-market_ruin.webp",
+    hardware_ruin: "img/out-hardware_ruin.webp",
+    flat7: "img/out-flat7.webp",
+  },
+  prep: {
+    pharmacy: "img/pre-pharmacy.webp",
+    mart: "img/pre-mart.webp",
+    market: "img/pre-market.webp",
+    wholesale: "img/pre-wholesale.webp",
+    lobby: "img/pre-lobby.webp",
+    hardware: "img/pre-hardware.webp",
+  },
+  people: {
+    quan: "img/who-quan.webp",
+    lan: "img/who-lan.webp",
+    thao: "img/who-thao.webp",
+    hanh: "img/who-hanh.webp",
+    na: "img/who-na.webp",
+    bay: "img/who-bay.webp",
+    hoa: "img/who-hoa.webp",
+    khoa: "img/who-khoa.webp",
+    dieu: "img/who-dieu.webp",
+    lam: "img/who-lam.webp",
+    yen: "img/who-yen.webp",
+  },
+  visitors: {
+    cook: "img/vis-cook.webp",
+    postman: "img/vis-postman.webp",
+    raincoat: "img/vis-raincoat.webp",
+    worker: "img/vis-worker.webp",
+    guard: "img/vis-guard.webp",
+    teacher: "img/vis-teacher.webp",
+    courier: "img/vis-courier.webp",
+    tailor: "img/vis-tailor.webp",
+    porter: "img/vis-porter.webp",
+    student: "img/vis-student.webp",
+    vendor: "img/vis-vendor.webp",
+    mechanic: "img/vis-mechanic.webp",
+    mother: "img/vis-mother.webp",
+    driver: "img/vis-driver.webp",
+    nurse: "img/vis-nurse.webp",
+    elder: "img/vis-elder.webp",
+  },
+  memories: {
+    card: "img/mem-card.webp",
+    valve: "img/mem-valve.webp",
+    tuan: "img/mem-tuan.webp",
+    dark: "img/mem-dark.webp",
+    unsent: "img/mem-unsent.webp",
+    shift: "img/mem-shift.webp",
+    smoke: "img/mem-smoke.webp",
+    call: "img/mem-call.webp",
+    text: "img/mem-text.webp",
+    sealed: "img/mem-sealed.webp",
+  },
+};
+</script>
+  <script>
 // Hình minh họa SVG, vẽ theo trạng thái thật của căn hộ.
 (function () {
   const N = window.NK;
@@ -6666,7 +6820,8 @@ window.GAME_DATA.sideEvents = [
   }
 
   // Đồ trong phòng: bếp, radio và những món tự chế.
-  function furniture(s, lit) {
+  function furniture(s, lit, painted) {
+    const at = (tr, html) => (painted ? `<g transform="${tr}">${html}</g>` : html);
     const h = s.home, has = (id) => (s.built || []).includes(id), out = [];
     const fire = !h.gridPower && s.flags.fireUntil >= s.clock.day;
     if (has("cot")) out.push(`<g transform="translate(205 300)"><rect x="0" y="-26" width="130" height="10" fill="#7a5a3a"/><rect x="4" y="-16" width="8" height="16" fill="#4c3826"/><rect x="118" y="-16" width="8" height="16" fill="#4c3826"/><rect x="30" y="-36" width="96" height="11" rx="3" fill="#6e5a52"/><rect x="4" y="-36" width="26" height="11" rx="5" fill="#c9b897"/><path d="M50 -36 v11 M80 -36 v11 M108 -36 v11" stroke="#54443e" stroke-width="2"/></g>`);
@@ -6678,21 +6833,21 @@ window.GAME_DATA.sideEvents = [
       if (has("hearth")) out.push(hearthArt(150, fire));
     } else if (has("hearth")) out.push(hearthArt(70, fire));
     else if (fire) out.push(`<g transform="translate(90 298)"><path d="M-22 0 L22 -8 M-22 -8 L22 0" stroke="#6b4a2e" stroke-width="6"/><path d="M-10 -8 q2 -16 10 -24 q10 10 10 24 Z" fill="#f0a040" class="lamp"/></g>`);
-    if (h.radioOn || N.totalCount("radio")) {
+    if (!painted && (h.radioOn || N.totalCount("radio"))) {
       const live = h.radioOn && (h.gridPower || h.power >= 1 || N.totalCount("battery") > 0);
       out.push(`<rect x="52" y="72" width="100" height="6" fill="#6b5238"/><g transform="translate(64 36)"><rect width="64" height="36" rx="5" fill="#8a6440"/><rect x="6" y="7" width="28" height="22" fill="#2e2116"/><path d="M10 12 h20 M10 18 h20 M10 24 h20" stroke="#6b5238" stroke-width="2"/><circle cx="48" cy="12" r="5" fill="#d8b981"/><rect x="41" y="23" width="15" height="5" fill="${live ? "#ffd27a" : "#3a2e22"}"/><path d="M54 0 L72 -26" stroke="#b8b0a0" stroke-width="2"/></g>
         ${N.usedToday("radio") ? `<path d="M134 44 q8 10 0 20 M142 38 q13 16 0 32" stroke="#f0c27a" stroke-width="2.5" fill="none" class="lamp"/>` : ""}`);
     }
-    if (has("gutter")) out.push(`<path d="M452 202 L560 202 Q545 222 521 226 Q490 222 452 202 Z" fill="#30363a" stroke="#9a968c" stroke-width="1.5"/><path d="M470 205 L515 222 M545 205 L527 222" stroke="#5b6166" stroke-width="1.5"/>`);
+    if (has("gutter")) out.push(at("translate(554.8 247.8) scale(0.957) translate(-521 -226)", `<path d="M452 202 L560 202 Q545 222 521 226 Q490 222 452 202 Z" fill="#30363a" stroke="#9a968c" stroke-width="1.5"/><path d="M470 205 L515 222 M545 205 L527 222" stroke="#5b6166" stroke-width="1.5"/>`));
     if (has("purifier")) out.push(`<g transform="translate(540 300)"><rect x="-14" y="-44" width="28" height="44" rx="4" fill="#a9c3c9" opacity="0.35"/><rect x="-13" y="-40" width="26" height="8" fill="#c9b48a"/><rect x="-13" y="-32" width="26" height="6" fill="#2b2b2b"/><rect x="-13" y="-26" width="26" height="6" fill="#7d756a"/><rect x="-13" y="-16" width="26" height="15" fill="#7fb0c2" opacity="0.8"/><rect x="-14" y="-44" width="28" height="44" rx="4" fill="none" stroke="#7a5a3a" stroke-width="3"/></g>`);
-    if (has("alarm")) out.push(`<path d="M624 86 Q682 106 740 86" stroke="#d8cbb0" stroke-width="1.5" fill="none"/>${[[650, 92], [682, 95], [714, 92]].map(([x, y]) => `<path d="M${x - 3} ${y} h6 l2 7 h-10 Z" fill="#d4a640"/>`).join("")}`);
-    if (has("lantern")) out.push(`${h.lantern > 0 && lit ? `<circle cx="594" cy="165" r="45" fill="url(#glow)"/>` : ""}<path d="M594 118 V150" stroke="#1a1410" stroke-width="2"/><rect x="586" y="150" width="16" height="8" fill="#3d4144"/><circle cx="594" cy="165" r="8" fill="${h.lantern > 0 && lit ? "#ffe2a8" : "#7c7568"}"/>`);
-    if (has("padding")) out.push([0, 1, 2].map((i) => `<rect x="744" y="${70 + i * 48}" width="40" height="40" rx="6" fill="#5a4a3e" stroke="#3a2f27" stroke-width="2"/><path d="M752 ${90 + i * 48}h24M764 ${78 + i * 48}v24" stroke="#3a2f27" stroke-width="2"/>`).join(""));
+    if (has("alarm")) out.push(at("translate(744.3 91.3) scale(0.826) translate(-682 -86)", `<path d="M624 86 Q682 106 740 86" stroke="#d8cbb0" stroke-width="1.5" fill="none"/>${[[650, 92], [682, 95], [714, 92]].map(([x, y]) => `<path d="M${x - 3} ${y} h6 l2 7 h-10 Z" fill="#d4a640"/>`).join("")}`));
+    if (has("lantern")) out.push(at("translate(615.7 -21.7) scale(1.043) translate(-594 -118)", `${h.lantern > 0 && lit ? `<circle cx="594" cy="165" r="45" fill="url(#glow)"/>` : ""}<path d="M594 118 V150" stroke="#1a1410" stroke-width="2"/><rect x="586" y="150" width="16" height="8" fill="#3d4144"/><circle cx="594" cy="165" r="8" fill="${h.lantern > 0 && lit ? "#ffe2a8" : "#7c7568"}"/>`));
+    if (has("padding")) out.push(at("translate(811.3 117.4) scale(0.522) translate(-764 -90)", [0, 1, 2].map((i) => `<rect x="744" y="${70 + i * 48}" width="40" height="40" rx="6" fill="#5a4a3e" stroke="#3a2f27" stroke-width="2"/><path d="M752 ${90 + i * 48}h24M764 ${78 + i * 48}v24" stroke="#3a2f27" stroke-width="2"/>`).join("")));
     if (has("cellarbox")) out.push(`<g transform="translate(190 300)"><path d="M-14 -30 q-6 14 2 30 h24 q8 -16 2 -30 Z" fill="#8c5a3a" stroke="#5a3a26" stroke-width="2"/><rect x="-12" y="-35" width="24" height="6" rx="2" fill="#c4ad86"/></g>`);
     if (has("wash")) out.push(`<g transform="translate(590 300)"><rect x="-16" y="-30" width="4" height="30" fill="#4c3826"/><rect x="12" y="-30" width="4" height="30" fill="#4c3826"/><path d="M-20 -40 H20 l-6 12 H-14 Z" fill="#9aa6aa"/><ellipse cx="0" cy="-40" rx="20" ry="4" fill="#86b3c4"/></g>`);
     if (has("workbench")) out.push(`<g transform="translate(380 300)"><rect x="-36" y="-34" width="72" height="7" fill="#7a5a3a"/><rect x="-32" y="-27" width="6" height="27" fill="#4c3826"/><rect x="26" y="-27" width="6" height="27" fill="#4c3826"/><rect x="-18" y="-40" width="22" height="6" fill="#8d9397"/><rect x="10" y="-44" width="14" height="4" fill="#6d7275"/><rect x="15" y="-40" width="4" height="6" fill="#6b5238"/></g>`);
     if (has("nook")) out.push(`<g transform="translate(470 300)"><ellipse cx="0" cy="-2" rx="40" ry="6" fill="#7a4a3a"/><rect x="-22" y="-20" width="22" height="16" rx="5" fill="#b5823f"/><rect x="6" y="-14" width="16" height="10" fill="#4f6a72"/><rect x="8" y="-18" width="12" height="4" fill="#cbb892"/></g>`);
-    if (has("greenhouse")) out.push(`<path d="M262 192 V150 Q330 118 396 150 V192" fill="#dfe8d0" fill-opacity="0.12" stroke="#c8d2b8" stroke-width="1.5" stroke-dasharray="4 3"/>`);
+    if (has("greenhouse")) out.push(at("translate(372.2 139.1) scale(1.130) translate(-330 -192)", `<path d="M262 192 V150 Q330 118 396 150 V192" fill="#dfe8d0" fill-opacity="0.12" stroke="#c8d2b8" stroke-width="1.5" stroke-dasharray="4 3"/>`));
     return out.join("");
   }
   const hotMeal = (s) => ["rice", "porridge"].includes(s.flags.foodToday) || N.D.recipes.some((r) => r.id === s.flags.foodToday);
@@ -6729,6 +6884,7 @@ window.GAME_DATA.sideEvents = [
     const bottles = Math.min(8, Math.ceil(h.cleanWaterL / 3));
     const cans = Math.min(8, Math.ceil(N.foodPortions() / 3));
     const label = `Căn 4B, ${weather.today.toLowerCase()}, đèn ${lit ? "sáng" : "tắt"}, cửa ${h.door}, cửa sổ ${h.window}`;
+    if (window.ART && window.ART.home) return homePainted(s, weather, { lit, night, n, foe, glass, shadow, bottles, cans, label });
     return `<svg class="scene" viewBox="0 0 800 310" role="img" aria-label="${label}">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
@@ -6794,7 +6950,85 @@ window.GAME_DATA.sideEvents = [
     </svg>`;
   }
 
+  // Cùng một ảnh phòng cho cả ngày lẫn đêm; đồ đạc và trạng thái được vẽ chồng lên.
+  function homePainted(s, weather, o) {
+    const h = s.home, { lit, night, n, foe, glass, shadow, bottles, cans, label } = o;
+    const W = 1024, H = 576, px = 312, py = 152, pw = 400, ph = 180;
+    const onPane = (html) => (html ? `<g transform="translate(${px} ${py}) scale(${pw / 300} ${ph / 160}) translate(-250 -30)">${html}</g>` : "");
+    const onFloor = (html) => (html ? `<g transform="translate(52 185) scale(1.15)">${html}</g>` : "");
+    const tint = night ? ["#060b1a", 0.82] : weather.toxic ? ["#6f8238", 0.42] : weather.rain ? ["#26313a", 0.45] : weather.cold ? ["#b8cde0", 0.3] : weather.today.includes("Nắng") ? ["#f2b860", 0.32] : ["#3c4448", 0.25];
+    const radioLive = h.radioOn && (h.gridPower || h.power >= 1 || N.totalCount("battery") > 0);
+    const behind = (foe === "fog" ? `<rect x="250" y="30" width="300" height="160" fill="#b8c4b0" opacity="0.45"/>` : "")
+      + (foe === "climber" ? `<g fill="#040507"><path d="M330 190 q10 -90 60 -100 q40 10 44 100 Z"/><ellipse cx="398" cy="78" rx="17" ry="21" transform="rotate(25 398 78)"/><path d="M345 110 L300 60 L290 40 M425 112 L480 70 L500 56" stroke="#040507" stroke-width="8" fill="none"/></g><circle cx="393" cy="76" r="2.4" fill="#d7e37a"/><circle cx="405" cy="82" r="2.4" fill="#d7e37a"/>` : "")
+      + (foe === "gleam" ? `<g fill="#040507" stroke="#8a96a6" stroke-opacity="0.35"><rect x="318" y="110" width="30" height="90" rx="14"/><circle cx="333" cy="92" r="20"/></g><circle cx="325" cy="90" r="5" fill="#e8dca0"/><circle cx="341" cy="90" r="5" fill="#e8dca0"/>` : "")
+      + (foe === "chill" ? `<ellipse cx="470" cy="120" rx="34" ry="26" fill="#dfeaf0" opacity="0.3"/><path d="M455 190 q-20 -70 20 -90 q35 15 25 90 Z" fill="#040507"/><circle cx="478" cy="92" r="13" fill="#040507"/>${eye(474, 91)}` : "")
+      + (h.window < 45 ? `<path d="M520 30 L488 72 L502 96 L470 128 M488 72 L460 66 M502 96 L536 112" stroke="#e8eef0" stroke-width="2" fill="none" opacity="0.8"/>` : "")
+      + (h.window < 20 ? `<path d="M250 190 L286 146 L276 112 L312 90 M286 146 L330 158" stroke="#e8eef0" stroke-width="2.5" fill="none"/>` : "");
+    return `<svg class="scene painting home-art" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffd48a" stop-opacity="0.5"/><stop offset="1" stop-color="#ffd48a" stop-opacity="0"/></radialGradient>
+        <clipPath id="pane"><rect x="${px}" y="${py}" width="${pw}" height="${ph}"/></clipPath>
+        <radialGradient id="shade" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+      </defs>
+      <image href="${window.ART.home}" width="${W}" height="${H}"/>
+      <g clip-path="url(#pane)">
+        <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${tint[0]}" opacity="${tint[1]}"/>
+        ${night && h.gridPower ? range(10).filter((i) => (i * 5) % 12 > s.clock.day).map((i) => `<rect x="${432 + (i % 5) * 32 + (i > 4 ? 8 : 0)}" y="${240 + Math.floor(i / 5) * 38}" width="9" height="11" fill="#e0a14a" opacity="0.65"/>`).join("") : ""}
+        ${rain(weather.rain, px, py, pw, ph)}
+        ${onPane(behind)}
+        ${night && N.shaded() ? `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#1a1612" opacity="0.85"/>` : ""}
+        ${h.windowBlocked ? `<rect x="${px}" y="${py + ph - 64}" width="${pw}" height="64" fill="#4f4437"/><path d="M${px} ${py + ph - 64} H${px + pw} M${px + 130} ${py + ph - 64} V${py + ph} M${px + 270} ${py + ph - 64} V${py + ph}" stroke="#2c241b" stroke-width="3"/>` : ""}
+      </g>
+      ${!night && weather.today.includes("Nắng") ? `<path d="M330 452 H700 L800 576 H250 Z" fill="#f3cf8a" opacity="0.14"/>` : ""}
+      ${weather.rain && h.window < 40 && !h.windowBlocked ? `<ellipse cx="512" cy="490" rx="70" ry="9" fill="#7d98a6" opacity="0.4"/>` : ""}
+      ${h.hygiene < 45 ? `<g fill="#15100c" opacity="0.45"><ellipse cx="300" cy="500" rx="44" ry="8"/><ellipse cx="640" cy="540" rx="34" ry="6"/><ellipse cx="470" cy="470" rx="22" ry="4"/></g><path d="M0 0 q30 6 36 40 M0 0 L36 36 M0 20 q18 -2 20 -20 M0 36 q32 -4 34 -36" stroke="#b9b0a0" stroke-width="1.5" fill="none" opacity="0.4"/>` : ""}
+      ${(s.built || []).includes("planter") ? `<rect x="556" y="322" width="46" height="20" fill="#6a4c32" stroke="#2e2116" stroke-width="2"/>` : ""}
+      ${s.plants.map((p, i) => `<g transform="translate(${i > 1 ? 579 : 365 + i * 62} ${i > 1 ? 324 : 343}) scale(1.5) translate(${i > 1 ? "-370 -180" : -(282 + i * 44) + " -192"})">${plantArt(p, i)}</g>`).join("")}
+      ${range(bottles).map((i) => { const x = 58 + i * 17, y = 170 + i * 3.8; return `<rect x="${x}" y="${y - 30}" width="12" height="30" rx="3" fill="#8fb7c6" stroke="#2a3338" stroke-width="1.5"/><rect x="${x + 3.5}" y="${y - 36}" width="5" height="6" fill="#d9e6ea"/>`; }).join("")}
+      ${range(cans).map((i) => { const x = 56 + i * 17, y = 261 + i * 0.8; return `<rect x="${x}" y="${y - 22}" width="15" height="22" rx="2" fill="${i % 2 ? "#9a5038" : "#b08443"}" stroke="#2a1d14" stroke-width="1.5"/>`; }).join("")}
+      ${h.radioOn || N.totalCount("radio") ? `<g transform="translate(232 392)"><rect y="42" width="74" height="40" fill="#4a3624" stroke="#23180f" stroke-width="2"/><rect width="74" height="42" rx="5" fill="#80603f" stroke="#23180f" stroke-width="2"/><rect x="7" y="8" width="32" height="26" fill="#2e2116"/><path d="M12 14 h22 M12 21 h22 M12 28 h22" stroke="#6b5238" stroke-width="2"/><circle cx="56" cy="14" r="6" fill="#d8b981"/><rect x="48" y="27" width="17" height="6" fill="${radioLive ? "#ffd27a" : "#3a2e22"}"/><path d="M62 0 L84 -30" stroke="#b8b0a0" stroke-width="2"/>${N.usedToday("radio") ? `<path d="M84 10 q8 10 0 20 M94 6 q13 16 0 32" stroke="#f0c27a" stroke-width="2.5" fill="none" class="lamp"/>` : ""}</g>` : ""}
+      ${h.bucketOut ? `<g transform="translate(690 478)"><path d="M-26 -40 L-19 0 H19 L26 -40 Z" fill="#4f6873" stroke="#1e282c" stroke-width="2"/><ellipse cy="-40" rx="26" ry="6" fill="${h.rainWaterL ? "#9cc0cc" : "#2c3a40"}" stroke="#1e282c" stroke-width="2"/></g>` : ""}
+      <g transform="translate(868 128) skewY(-18)">
+        <text x="44" y="80" text-anchor="middle" font-size="22" fill="#d8b981" opacity="0.85">4B</text>
+        ${range(h.doorLevel).map((i) => `<rect x="-10" y="${130 + i * 100}" width="106" height="13" rx="3" fill="#7f8589" stroke="#22262a" stroke-width="2"/>`).join("")}
+        ${h.door < 50 ? `<path d="M34 355 L46 290 L26 240 L48 190" stroke="#140d08" stroke-width="5" fill="none"/>` : ""}
+        ${h.door < 20 ? `<path d="M68 20 L52 90 L74 140 L56 230" stroke="#140d08" stroke-width="7" fill="none"/>` : ""}
+      </g>
+      ${s.flags.naTrust >= 1 && s.clock.day >= 14 ? `<g transform="translate(740 270) rotate(-3)"><rect width="58" height="46" fill="#e6d9bf"/><path d="M8 38 V22 L19 12 L30 22 V38 Z M37 38 v-12 M45 38 v-8" stroke="#3f6fa0" stroke-width="2.5" fill="none"/><circle cx="37" cy="22" r="4" fill="none" stroke="#3f6fa0" stroke-width="2.5"/><circle cx="45" cy="26" r="3.3" fill="none" stroke="#3f6fa0" stroke-width="2.5"/></g>` : ""}
+      ${onFloor(furniture(s, lit, true))}
+      ${onFloor(s.flags.naHome ? `<g transform="translate(60 52)"><ellipse cx="370" cy="243" rx="74" ry="9" fill="#5b3f3a"/><path d="M335 242 q-2 -34 15 -36 q18 2 16 36 Z" fill="#48606b"/><circle cx="350" cy="196" r="11" fill="#c99b78"/><path d="M339 197 q1 -15 12 -14 q11 0 10 16 q-6 -9 -22 -2 Z" fill="#231a15"/><path d="M380 242 q-1 -24 11 -25 q13 1 12 25 Z" fill="#b5722f"/><circle cx="391" cy="209" r="8.5" fill="#d3a682"/><path d="M382 209 q1 -11 9 -10 q9 0 8 11 q-5 -6 -17 -1 Z" fill="#231a15"/></g>` : "")}
+      ${onFloor(s.flags.cat ? `<g transform="translate(640 296)"><path class="tail" d="M18 -4 q16 -2 12 -20" stroke="#b98a4e" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="4" cy="-9" rx="17" ry="10" fill="#b98a4e"/><circle cx="-12" cy="-22" r="10" fill="#c99a5c"/><path d="M-21 -26 l1 -11 l7 7 Z M-10 -31 l8 -6 l0 12 Z" fill="#c99a5c"/><circle cx="-15" cy="-23" r="1.6" fill="#1d140d"/><circle cx="-8" cy="-23" r="1.6" fill="#1d140d"/></g>` : "")}
+      ${n.done === "brace" ? `<path d="M800 560 L900 330 M840 560 L918 430" stroke="#7a5a3a" stroke-width="11" stroke-linecap="round"/>` : ""}
+      ${night ? `<rect width="${W}" height="${H}" fill="#0a1228" opacity="${lit ? 0.55 : 0.72}"/>` : lit ? "" : `<rect width="${W}" height="${H}" fill="#14161c" opacity="0.28"/>`}
+      ${lit ? `<g style="mix-blend-mode:screen"><circle cx="646" cy="112" r="${night ? 300 : 200}" fill="url(#glow)" class="lamp"/></g><ellipse cx="646" cy="110" rx="9" ry="11" fill="#fff0c4"/>` : ""}
+      ${!lit && night ? `<ellipse cx="646" cy="110" rx="10" ry="12" fill="#1b1e26" opacity="0.8"/>` : ""}
+      ${foe === "drain" ? `<g transform="translate(260 520) scale(1.5) translate(-170 -270)"><ellipse cx="170" cy="270" rx="22" ry="7" fill="#000"/><path d="M170 270 q-8 -22 4 -30 M174 242 l-8 -8 M176 240 l0 -11 M179 242 l8 -8" stroke="#8a8f86" stroke-width="4" fill="none" stroke-linecap="round"/></g>` : ""}
+      ${shadow && !glass && foe !== "drain" ? `<path d="M864 486 L950 538" stroke="${foe ? "#9fb35a" : "#b0443a"}" stroke-width="5" opacity="0.85"/>
+        <g transform="translate(905 512) scale(1.6) translate(-682 -222)"><g fill="#000" opacity="0.62"><ellipse cx="682" cy="118" rx="14" ry="18"/><path d="M652 220 q0 -78 30 -84 q30 6 30 84 Z"/></g>
+        ${foe ? `<circle cx="677" cy="116" r="2.2" fill="#d7e37a" class="lamp"/><circle cx="688" cy="116" r="2.2" fill="#d7e37a" class="lamp"/>` : ""}</g>` : ""}
+      ${glass && foe ? `<g clip-path="url(#pane)" opacity="0.6">${onPane(behind)}</g>` : ""}
+      ${weather.cold ? `<rect width="${W}" height="${H}" fill="#a8c6e0" opacity="0.08"/>` : ""}
+      <rect width="${W}" height="${H}" fill="url(#shade)" pointer-events="none"/>
+    </svg>`;
+  }
+
+  // Ảnh vẽ sẵn: phủ một lớp màu ấm cho hợp giao diện.
+  function painting(id, w, h, label, cls, extra) {
+    return `<svg class="scene painting ${cls || ""}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">
+      <defs><linearGradient id="warm-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2614" stop-opacity="0.28"/><stop offset="0.6" stop-color="#5a3a1c" stop-opacity="0.12"/><stop offset="1" stop-color="#120d09" stop-opacity="0.55"/></linearGradient>
+      <radialGradient id="pglow-${id}"><stop offset="0" stop-color="#ffc670" stop-opacity="0.22"/><stop offset="1" stop-color="#ffc670" stop-opacity="0"/></radialGradient></defs>
+      <image href="${window.ART[id]}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>
+      <rect width="${w}" height="${h}" fill="url(#warm-${id})"/>${extra || ""}</svg>`;
+  }
+  function lockdown() {
+    return painting("lockdown", 1024, 576, "Con phố trước khu nhà bị rào chắn sau lệnh phong tỏa", "event-art");
+  }
+  function intro() {
+    return painting("intro", 1024, 576, "Căn phòng lúc rạng sáng, điện thoại sáng trên bàn cạnh cửa sổ", "intro-art");
+  }
   function menu() {
+    if (window.ART && window.ART.menu) return painting("menu", 1024, 576, "Chung cư Hải Đăng ban đêm, chỉ còn một ô cửa sáng đèn", "title-art",
+      `<circle cx="505" cy="262" r="70" fill="url(#pglow-menu)" class="lamp" style="mix-blend-mode:screen"/><g opacity="0.35">${rain(3, 0, 0, 1024, 576)}</g>`);
     return `<svg class="scene" viewBox="0 0 800 260" role="img" aria-label="Chung cư Hải Đăng ban đêm, chỉ còn một ô cửa tầng bốn sáng đèn">
       <defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1217"/><stop offset="1" stop-color="#2d2a28"/></linearGradient>
       <radialGradient id="mglow"><stop offset="0" stop-color="#ffcf80" stop-opacity="0.6"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient></defs>
@@ -6823,6 +7057,8 @@ window.GAME_DATA.sideEvents = [
     cook: ["#d8d2c4", "round"], postman: ["#c9a23a", "long"],
   };
   function peephole(id) {
+    const art = window.ART && window.ART.visitors && window.ART.visitors[id];
+    if (art) return `<img class="peep peep-art" src="${art}" width="128" height="128" alt="Người đứng trước cửa" decoding="async" />`;
     const [coat, hair] = LOOKS[id] || ["#4d5560", "round"], dark = "#1d1713";
     const top = {
       round: `<path d="M40 40 q10 -18 20 0 q-10 -6 -20 0 Z" fill="${dark}"/>`,
@@ -6895,6 +7131,8 @@ window.GAME_DATA.sideEvents = [
     const e = ENDINGS[id];
     if (!e) return "";
     const f = s.flags || {}, [label, top, bottom, draw] = e;
+    const art = window.ART && window.ART.endings && window.ART.endings[id];
+    if (art) return `<img class="scene ending ending-art" src="${art}" width="800" height="450" alt="${id === "control_room" ? "Phòng điều khiển tối trong nhà máy Đông Hải" : label}" decoding="async"${s.thumb ? ' loading="lazy"' : ""} />`;
     return `<svg class="scene ending" viewBox="0 0 800 260" role="img" aria-label="${label}">
       <defs><linearGradient id="esky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
       <radialGradient id="eglow"><stop offset="0" stop-color="#ffd48a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd48a" stop-opacity="0"/></radialGradient></defs>
@@ -6911,6 +7149,13 @@ window.GAME_DATA.sideEvents = [
       ${range(total).map((i) => { const x = 205 + i * 41, y = 150 + (i % 2) * 8, on = i < n; return (on ? `<circle cx="${x + 8}" cy="${y + 10}" r="30" fill="url(#rglow)"/>` : "") + `<rect x="${x}" y="${y}" width="16" height="20" fill="${on ? "#f0b45a" : "#34383d"}"/>`; }).join("")}
       ${n >= total ? person(680, 250, "#c06a2c", 1.3) + person(735, 252, "#48606b", 1.3) : n ? person(700, 250, "#c06a2c", 1.1, "#8d7360") : ""}
     </svg>`;
+  }
+
+  // Tranh của từng mảnh ký ức, cùng thứ tự với GAME_DATA.memories.
+  const RECALLS = ["shift", "smoke", "call", "text", "sealed", "card", "valve", "tuan", "dark", "unsent"];
+  function recall(i, title, thumb) {
+    const art = window.ART && window.ART.memories && window.ART.memories[RECALLS[i]];
+    return art ? `<img class="scene recall-art" src="${art}" width="720" height="405" alt="${title}" decoding="async"${thumb ? ' loading="lazy"' : ""} />` : "";
   }
 
   // Hình bóng từng loại biến dị H-17.
@@ -6950,6 +7195,8 @@ window.GAME_DATA.sideEvents = [
   };
   const beastCache = {};
   function monster(id) {
+    const art = window.ART && window.ART.monsters && window.ART.monsters[id];
+    if (art) return `<img class="beast-art" src="${art}" width="800" height="450" alt="${N.D.monsters[id].name}" decoding="async" />`;
     const b = BEASTS[id];
     if (!b) return "";
     return beastCache[id] || (beastCache[id] = `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hình bóng ${N.D.monsters[id].name}">
@@ -6963,6 +7210,8 @@ window.GAME_DATA.sideEvents = [
     chef: ["#d8d0c0", "chef", "apron"], medic: ["#a9c4c2", "long", "cross"], grower: ["#7d8a4a", "hat", "leaf"],
   };
   function face(id) {
+    const art = window.ART && window.ART.faces && window.ART.faces[id];
+    if (art) return `<img class="face painted-face" src="${art}" width="72" height="72" alt="" decoding="async" />`;
     const [coat, hair, extra] = FACES[id] || FACES.night_shift, ink = "#231a15";
     const top = {
       short: `<path d="M15 20 q1 -11 9 -11 q8 0 9 11 q-6 -5 -18 0 Z" fill="${ink}"/>`,
@@ -6979,6 +7228,20 @@ window.GAME_DATA.sideEvents = [
   const OUTSIDE = { roof: "open", lobby_ruin: "hall", mart_ruin: "shelf", clinic: "hall", dieu_home: "room", school: "room", basement: "shelf", garage: "garage", market_ruin: "market", hardware_ruin: "shelf", flat7: "room" };
   function outside(s, weather) {
     const sc = s.scavenge, kind = OUTSIDE[sc.locId] || "hall", night = !!sc.night;
+    const painted = window.ART && window.ART.places && window.ART.places[sc.locId];
+    if (painted) {
+      const sky = weather || {}, lamp = night && N.totalCount("flashlight");
+      return `<svg class="scene painting place-art" viewBox="0 0 720 405" aria-hidden="true">
+        <defs><radialGradient id="ofade" r="0.7"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+        <radialGradient id="oflash"><stop offset="0" stop-color="#ffe9b0" stop-opacity="0.35"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient></defs>
+        <image href="${painted}" width="720" height="405"/>
+        ${sky.toxic && (kind === "open" || kind === "market") ? `<rect width="720" height="405" fill="#6f8238" opacity="0.3"/>` : ""}
+        ${kind === "open" || kind === "market" ? rain(sky.rain, 0, 0, 720, 405) : ""}
+        ${night ? `<rect width="720" height="405" fill="#070d1e" opacity="0.68"/>` : ""}
+        ${lamp ? `<circle cx="340" cy="230" r="170" fill="url(#oflash)" style="mix-blend-mode:screen"/>` : ""}
+        ${sc.danger >= 45 ? `<g transform="translate(60 85) scale(2)" fill="#000" opacity="${sc.danger >= 70 ? 0.75 : 0.4}"><ellipse cx="250" cy="62" rx="11" ry="14"/><path d="M228 160 q0 -80 22 -82 q22 2 22 82 Z"/></g>` : ""}
+        <rect width="720" height="405" fill="url(#ofade)"/></svg>`;
+    }
     const [top, bottom] = night ? ["#070b14", "#18202e"] : skyOf(weather || { today: "" });
     const fg = night ? "#121722" : "#2a241e", mid = night ? "#1c2230" : "#3b3229", edge = night ? "#2a3346" : "#54463a";
     const art = {
@@ -7000,7 +7263,18 @@ window.GAME_DATA.sideEvents = [
       <rect width="700" height="160" fill="url(#ofade)"/></svg>`;
   }
 
-  window.Scene = { home, menu, peephole, ending, memory, monster, face, outside };
+  function prep(id, thumb) {
+    const src = id === "home" ? window.ART && window.ART.home : window.ART && window.ART.prep && window.ART.prep[id];
+    if (!src) return "";
+    return `<img class="${thumb ? "prep-thumb" : "scene prep-art"}" src="${src}" width="720" height="405" alt="" decoding="async" />`;
+  }
+
+  function portrait(id, cls) {
+    const src = id && window.ART && window.ART.people && window.ART.people[id];
+    return src ? `<img class="person ${cls || ""}" src="${src}" width="64" height="64" alt="" decoding="async" />` : "";
+  }
+
+  window.Scene = { home, menu, lockdown, intro, prep, person: portrait, peephole, ending, memory, recall, monster, face, outside };
 })();
 </script>
   <script>
@@ -7359,9 +7633,24 @@ window.GAME_DATA.sideEvents = [
     return checksNow().map((r) => `<div class="check ${r.ok ? "ok" : r.warn ? "warn" : "bad"}"><b>${r.name}</b><div class="small">${esc(r.detail)}</div></div>`).join("");
   }
 
+  const PEOPLE = { khoa: "Minh Khoa", dieu: "Cô Diệu", lam: "Chú Lâm", yen: "Hải Yến", hanh: "Chị Hạnh", na: "Bé Na", bay: "Ông Bảy", hoa: "Bác Hòa", lan: "Chị Lan", quan: "Anh Quân", thao: "Chị Thảo" };
+  const personOf = (name) => Object.keys(PEOPLE).find((k) => PEOPLE[k] === name) || "";
+  const STARTS = Object.keys(PEOPLE).map((k) => [k, new RegExp("^" + PEOPLE[k] + "(?:$|[\\s:,.])", "i")]);
+  const personHead = (text) => (STARTS.find(([, re]) => re.test(String(text || ""))) || [""])[0];
+  const portrait = (id, cls) => window.Scene.person(id, cls);
+  const withPerson = (id, body) => { const pic = portrait(id); return pic ? `<div class="speaker">${pic}<div>${body}</div></div>` : body; };
+  function speakerOf(ev) {
+    const id = ev.id || "";
+    const ask = /^(?:ask|pfail)_(.+)$/.exec(id), p = ask && D.promises.find((x) => x.id === ask[1]);
+    if (p) return portrait(p.whoId) ? p.whoId : "";
+    const arc = /^c_nb_(\w+?)(?:_|$)/.exec(id);
+    const said = (arc ? arc[1] : "") || personHead(ev.title) || personHead(ev.text) || (id === "d05" ? "na" : id === "d19n" ? "hanh" : id.startsWith("c_son") ? "dieu" : id === "c_prep_yen" ? "yen" : id.startsWith("c_prep_hanh") ? "hanh" : "");
+    return said && portrait(said) ? said : "";
+  }
   function modalHtml(s) {
     if (!s.modal) return "";
-    return `<div class="modal-back"><div class="modal" role="dialog" aria-label="${esc(s.modal.title)}"><h3>${esc(s.modal.title)}</h3><p>${esc(s.modal.text)}</p><div class="row modal-foot"><button class="btn primary" data-act="close-modal">Đóng</button></div></div></div>`;
+    const body = `<h3>${esc(s.modal.title)}</h3><p>${esc(s.modal.text)}</p>`;
+    return `<div class="modal-back"><div class="modal" role="dialog" aria-label="${esc(s.modal.title)}">${withPerson(personHead(s.modal.title) || (s.modal.title === "Sau đó" ? personHead(s.modal.text) : ""), body)}<div class="row modal-foot"><button class="btn primary" data-act="close-modal">Đóng</button></div></div></div>`;
   }
 
   function eventHtml(s) {
@@ -7376,7 +7665,8 @@ window.GAME_DATA.sideEvents = [
       ${ev.weak ? `<p class="weak-note small"><b>Điểm yếu:</b> ${esc(ev.weak)}</p>` : `<p class="small muted">Bạn chưa biết điểm yếu của nó. Radio và hồ sơ H-17 có thể cho bạn biết.</p>`}
       ${choices}</div></div>`;
     const carried = ev.prep ? `<p class="small muted">Còn ${s.clock.prepMinutes} phút và ${money(s.money)}.</p>` : ev.meet ? `<p class="small muted">Đồ mang theo: ${kitNames(s.scavenge && s.scavenge.kit)}. Nguy hiểm ${s.scavenge ? s.scavenge.danger : 0}/100.</p>` : "";
-    return `<div class="modal-back"><div class="modal event" role="dialog" aria-label="${esc(ev.title || "Sự kiện")}"><h3>${esc(ev.title || "Sự kiện")}</h3><p>${esc(ev.text)}</p>${carried}${choices}</div></div>`;
+    const first = ev.id === "d01" && window.ART, who = first ? "" : speakerOf(ev), title = esc(ev.title || (first ? "Phong tỏa bắt đầu" : who ? PEOPLE[who] : "Sự kiện"));
+    return `<div class="modal-back"><div class="modal event${first ? " has-art" : ""}" role="dialog" aria-label="${title}">${first ? window.Scene.lockdown() : ""}${withPerson(who, `<h3>${title}</h3><p>${esc(ev.text)}</p>${carried}`)}${choices}</div></div>`;
   }
 
   // Những gì một lựa chọn chắc chắn phải tiêu, để người chơi khỏi đoán.
@@ -7438,7 +7728,7 @@ window.GAME_DATA.sideEvents = [
     if (!list.length && !watch) return "";
     return `<section class="panel promises">${list.length ? "<h3>Lời hứa</h3>" : ""}<div class="stack">${list.map((p) => {
       const n = p.steps.filter((x) => x.done).length;
-      return `<div class="item promise"><div class="promise-top"><b>${esc(p.who)}: ${esc(p.title)}</b><span class="small ${p.left <= 1 ? "bad" : "muted"}">${p.left <= 1 ? "Hạn cuối hôm nay" : "Còn " + p.left + " ngày"} · ${n}/${p.steps.length}</span></div>
+      return `<div class="item promise"><div class="promise-top"><b class="who">${portrait(personOf(p.who), "mini")}${esc(p.who)}: ${esc(p.title)}</b><span class="small ${p.left <= 1 ? "bad" : "muted"}">${p.left <= 1 ? "Hạn cuối hôm nay" : "Còn " + p.left + " ngày"} · ${n}/${p.steps.length}</span></div>
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.steps.length}" aria-valuenow="${n}" aria-label="${esc(p.title)}"><span style="width:${(n / p.steps.length) * 100}%"></span></div>
         <div class="tasks">${p.steps.map((t) => t.done ? `<span class="task-done small ok">✓ ${esc(t.label)}</span>`
           : t.at ? (N.placeWhy(D.scavengeLocations.find((l) => l.id === t.at)) ? `<span class="task-done small muted">${esc(t.label)}</span>` : `<button class="btn small" data-scavenge="${t.at}" ${canGo(s) && !N.isNight() ? "" : "disabled"}>${esc(t.label)}<span class="note">${N.isNight() ? (s.clock.day >= D.sneakFrom && p.left > 1 ? "dùng mục Lén ra ngoài, hoặc để mai" : s.clock.day >= D.sneakFrom ? "dùng mục Lén ra ngoài" : p.left > 1 ? "để ban ngày mai" : "đã hết giờ hôm nay") : canGo(s) ? "ra ngoài, lục 1 lần" : "chưa ra ngoài được"}</span></button>`)
@@ -7450,7 +7740,7 @@ window.GAME_DATA.sideEvents = [
   function menu() {
     const meta = E.meta;
     const saved = N.hasSave(), saveText = saved && N.saveInfo();
-    return `<div class="shell title-screen">
+    return `<div class="shell title-screen${window.ART ? " painted" : ""}">
       ${window.Scene.menu()}
       <div class="title-body">
         <div class="title-copy">
@@ -7480,6 +7770,11 @@ window.GAME_DATA.sideEvents = [
     const note = (rec && rec.done ? "✓ Đã xong mục tiêu hôm nay" : rec && rec.tries ? "Điểm cao nhất hôm nay: " + rec.best : "Thưởng " + Dy.REWARD + " Mảnh Nhớ") + (run > 1 ? " · chuỗi " + run + " ngày" : "");
     return `<button class="btn" data-act="daily">Thử thách hằng ngày<span class="note">${note}</span></button>`;
   }
+  const cleanName = (v) => String(v || "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 16).trim();
+  function nameField() {
+    return `<div class="name-field"><label>Tên người chơi<input id="name" type="text" value="${esc(typedName || "")}" maxlength="16" required placeholder="Nhập tên của bạn" autocomplete="nickname" aria-describedby="name-hint" /></label>
+      <p class="small muted hint" id="name-hint" role="status">${L.ready() ? "Tên này sẽ hiện trên bảng xếp hạng khi lượt chơi kết thúc." : "Nhập tên để bắt đầu chơi."}</p></div>`;
+  }
   function daily() {
     const d = Dy.dailyFor(), rec = Dy.dailyRec(d.key) || {}, o = D.origins.find((x) => x.id === d.origin), c = D.challenges.find((x) => x.id === d.challenge);
     const g = Dy.goals.find((x) => x.id === d.goal), run = Dy.streak();
@@ -7488,12 +7783,12 @@ window.GAME_DATA.sideEvents = [
       <section class="panel form">
         <div class="stack">
           <div class="item"><b>Mục tiêu: ${esc(g.text)}</b><div class="small ${rec.done ? "ok" : "muted"}">${rec.done ? "✓ Bạn đã nhận thưởng " + Dy.REWARD + " Mảnh Nhớ của hôm nay." : "Hoàn thành là nhận ngay " + Dy.REWARD + " Mảnh Nhớ, kể cả khi sau đó bạn ngã xuống."}</div></div>
-          <div class="item"><b>Xuất thân: ${esc(o.name)}</b><div class="small muted">${esc(o.blurb)}</div></div>
+          <div class="item origin-pick">${window.Scene.face(o.id)}<div><b>Xuất thân: ${esc(o.name)}</b><div class="small muted">${esc(o.blurb)}</div></div></div>
           <div class="item"><b>Thử thách: ${esc(c.name)}</b><div class="small muted">${esc(c.desc)}</div></div>
         </div>
         <p class="small muted">Độ khó Thường. Cùng ngày thì thời tiết, đêm nguy hiểm và khách tới cửa giống nhau cho mọi người. Không dùng nâng cấp Mảnh Nhớ, bài học từ lượt trước hay quay lại ngày trước. Sang ngày mới sẽ có thử thách khác.</p>
         <div class="cells pair"><div class="cell"><span>Điểm cao nhất hôm nay</span><b>${rec.tries ? rec.best : "—"}</b></div><div class="cell"><span>Chuỗi ngày</span><b>${run}</b></div></div>
-        <label>Tên người chơi<input id="name" type="text" value="${esc(typedName != null ? typedName : E.meta.lastName || "An")}" maxlength="16" /></label>
+        ${nameField()}
         <button class="btn primary big" data-daily="${d.key}">${rec.tries ? "Chơi lại thử thách hôm nay" : "Bắt đầu thử thách hôm nay"}</button>
       </section>
       ${hist.length ? `<section class="panel" style="margin-top:12px"><h3>Những ngày gần đây</h3><div class="stack">${hist.map(([k, r]) => { const x = Dy.dailyFor(k), cc = D.challenges.find((y) => y.id === x.challenge);
@@ -7532,7 +7827,7 @@ window.GAME_DATA.sideEvents = [
     return `<div class="shell narrow"><div class="topbar"><h2>Chơi mới</h2><button class="btn ghost" data-act="menu">Quay lại</button></div>
       <div class="panel form">
         ${E.meta.lesson ? `<p class="alert gold">Bài học từ lượt trước: ${esc(D.lessons.find((l) => l.id === E.meta.lesson).text)}</p>` : ""}
-        <label>Tên người chơi<input id="name" type="text" value="${esc(typedName != null ? typedName : E.meta.lastName || "An")}" maxlength="16" /></label>
+        ${nameField()}
         <div><div class="label">Xuất thân</div>
         <div class="grid-3 origins">${D.origins.map((o) => `<button class="btn loc origin ${o.id === createState.origin ? "on" : ""}" data-origin="${o.id}" aria-pressed="${o.id === createState.origin}"><div class="origin-head">${window.Scene.face(o.id)}<div><b>${o.name}</b><div class="price">${money(o.money)}</div></div></div><div class="small muted">${esc(o.blurb)}</div></button>`).join("")}</div></div>
         <div><label>Thử thách (không bắt buộc)<select id="challenge" data-challenge><option value="">Không dùng thử thách</option>${D.challenges.map((c) => `<option value="${c.id}" ${createState.challenge === c.id ? "selected" : ""}>${(E.meta.trials || []).includes(c.id) ? "✓ " : ""}${esc(c.name)}</option>`).join("")}</select></label>
@@ -7547,7 +7842,7 @@ window.GAME_DATA.sideEvents = [
   }
 
   function intro(s) {
-    return `<div class="shell read"><div class="paper journal">Hải An, 5:12 sáng.
+    return `<div class="shell read">${window.ART ? window.Scene.intro() : ""}<div class="paper journal">Hải An, 5:12 sáng.
 Bạn thức vì điện thoại sáng lên.
 Minh Khoa: Đừng mở cửa. Đây không phải diễn tập.
 Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
@@ -7584,7 +7879,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       <div class="grid-2">
         <section class="panel">
           <h3>Bản đồ</h3>
-          <div class="actions places">${D.prepLocations.map((l) => `<button class="btn loc" data-go="${l.id}"><div class="split"><b>${l.name}</b><span class="small ${s.location === l.id ? "ok" : "muted"}">${s.location === l.id ? "Đang ở đây" : N.travelCost(l.id) + " phút"}</span></div><div class="small muted">${esc(l.desc)}</div></button>`).join("")}</div>
+          <div class="actions places">${D.prepLocations.map((l) => `<button class="btn loc place-card" data-go="${l.id}">${window.Scene.prep(l.id, true)}<div><div class="split"><b>${l.name}</b><span class="small ${s.location === l.id ? "ok" : "muted"}">${s.location === l.id ? "Đang ở đây" : N.travelCost(l.id) + " phút"}</span></div><div class="small muted">${esc(l.desc)}</div></div></button>`).join("")}</div>
         </section>
         <div class="stack">
           <section class="panel"><h3>Cần có</h3><div class="checks">${checklistHtml()}</div></section>
@@ -7610,16 +7905,20 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     </section>`;
   }
 
+  function prepHead(loc) {
+    const art = window.Scene.prep(loc.id);
+    return art ? `<div class="prep-head">${art}<div>${prepNoteHtml()}<p class="small muted">${esc(loc.desc)}</p></div></div>` : prepNoteHtml();
+  }
   function prepLoc(s) {
     const packs = N.bundleList();
     const loc = D.prepLocations.find((l) => l.id === s.location), bag = N.bagStats();
     return `<div class="shell">
       <header class="topbar"><div><div class="brand">Pha chuẩn bị</div><h2>${esc(loc.name)}</h2></div><div class="row tools">${s.bag.length ? `<button class="btn primary" data-go="home">Về nhà · ${N.travelCost("home")} phút</button>` : ""}<button class="btn" data-go="map">Về bản đồ</button></div></header>
       ${prepBar(s)}
-      ${prepNoteHtml()}
+      ${prepHead(loc)}
       ${(s.sales || {})[loc.id] ? `<p class="alert gold">Bạn được giảm ${Math.round(s.sales[loc.id] * 100)}% giá mọi món ở đây.</p>` : ""}
       <div class="panel shop">
-        ${loc.id === "lobby" ? `<button class="btn" data-act="bay" ${s.flags.bayTalked ? "disabled" : ""}>Nói chuyện với ông Bảy<span class="note">${s.flags.bayTalked ? "đã hỏi chuyện" : "10 phút"}</span></button>${errandsHtml()}` : ""}
+        ${loc.id === "lobby" ? `<button class="btn bay" data-act="bay" ${s.flags.bayTalked ? "disabled" : ""}>${portrait("bay")}<span>Nói chuyện với ông Bảy<span class="note">${s.flags.bayTalked ? "đã hỏi chuyện" : "10 phút"}</span></span></button>${errandsHtml()}` : ""}
         ${(loc.stock || []).map((id) => {
           const it = D.items[id], have = N.totalCount(id), price = N.priceOf(id), gone = N.soldOut(id);
           const why = gone ? "" : s.money < price ? "thiếu tiền" : bag.slots + it.slots > 12 || bag.kg + it.weight > s.bagKgMax ? "túi đầy" : s.clock.prepMinutes < N.BUY_MIN ? "hết giờ" : "";
@@ -7637,7 +7936,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     return `<div class="shell">
       <header class="topbar"><div><div class="brand">Pha chuẩn bị</div><h2>Căn 4B</h2></div><button class="btn" data-go="map">Ra bản đồ</button></header>
       ${prepBar(s)}
-      ${prepNoteHtml()}
+      ${prepHead(D.prepLocations.find((l) => l.id === "home"))}
       <div class="grid-2">
         <section class="panel"><h3>Lắp đặt</h3>
           ${s.bag.length ? `<button class="btn wide" data-act="stash">Cất túi vào kho</button>` : ""}
@@ -7726,7 +8025,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
         <p class="small"><b>Manh mối:</b> ${s.flags.clues.length}/6 <span class="muted">· Bấm vào một kỹ năng để xem tác dụng.</span></p>
         <p class="small muted">Cây đang trồng: ${s.plants.length ? gardenNow().plants.map((p) => esc(p.name) + " " + (p.days <= 0 ? "đã chín" : Math.ceil(p.days) + " ngày")).join(", ") : "chưa có"}</p>
         ${(s.habits || []).map((id) => { const h = D.habits.find((x) => x.id === id); return `<div class="item small"><b>${esc(h.name)}</b><div class="ok">${esc(h.good)}</div><div class="bad">${esc(h.bad)}</div></div>`; }).join("") || `<p class="small muted">Chưa có thói quen nào. Thói quen được chọn vào ngày 6, 12 và 18.</p>`}
-        ${N.neighborList().map((n) => `<div class="item small"><b>${esc(n.who)}</b><div class="${n.level >= 3 ? "ok" : "muted"}">${esc(n.note)}</div></div>`).join("")}
+        ${N.neighborList().map((n) => `<div class="item small">${withPerson(n.id, `<b>${esc(n.who)}</b><div class="${n.level >= 3 ? "ok" : "muted"}">${esc(n.note)}</div>`)}</div>`).join("")}
         ${(s.built || []).length ? `<p class="small"><b>Đồ đã lắp:</b> <span class="muted">${s.built.map((id) => esc(D.crafts.find((c) => c.id === id).name)).join(", ")}</span></p>` : ""}
       </div>`;
     else if (side === "log") body = `${s.log.length ? `<ul class="log">${s.log.slice(0, 6).map((l) => `<li class="small"><span class="muted">Ngày ${l.day}</span><span>${esc(l.text)}</span></li>`).join("")}</ul>` : `<p class="muted small">Chưa có gì đáng ghi.</p>`}${(s.journalAll || []).length ? `<button class="btn" data-act="archive">Đọc lại nhật ký</button>` : ""}`;
@@ -7770,7 +8069,8 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       }).join("")}</div>
       <h4 class="trade-head">Đổi đồ với hàng xóm</h4>
       ${N.priceTier() < 0 || (s.skills.social && s.home.noise >= 60) || s.flags.refuseStreak >= 3 ? `<p class="alert red">${s.flags.refuseStreak >= 3 ? "Bạn từ chối giúp nhiều lần nên giá đổi xấu đi. Giúp ai đó một lần là hết." : "Nhà đang quá ồn nên giá đổi xấu đi."}</p>` : ""}
-      <div class="actions">${trades.map(tradeBtn).join("")}</div>`;
+      ${["yen", "lam"].map((w) => { const list = trades.filter((o) => o.key.startsWith(w + "-")), pic = portrait(w, "mini");
+        return list.length ? `${pic ? `<div class="who trader">${pic}<b class="small">${PEOPLE[w]}</b></div>` : ""}<div class="actions">${list.map(tradeBtn).join("")}</div>` : ""; }).join("")}`;
   }
 
   // Việc thường làm nằm trên cùng; phần còn lại chia theo nhóm.
@@ -7931,7 +8231,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     return `<div class="shell"><div class="topbar"><div><div class="brand">Pin ${s.phoneBattery}%</div><h2>Điện thoại</h2></div><button class="btn" data-act="phone-back">Cất máy</button></div>
       ${off || threat ? `<div class="alerts">${off ? `<p class="alert red">Máy hết pin. Chỉ xem lại được những gì đã đọc. Sạc để nhận tin mới.</p>` : ""}${threat ? `<p class="alert red">${esc(threat.warn)}</p>` : ""}</div>` : ""}
       <div class="grid-2">
-        <div class="panel">${s.forecastNote && s.clock.day <= 7 ? `<p class="alert gold">${forecastLine(s)}</p>` : ""}<h3>Tin nhắn</h3><div class="stack">${msgs.map((m) => `<div class="item"><b>${esc(m.from)}</b> <span class="small muted">${m.day ? "Ngày " + m.day : "Trước phong tỏa"}${m.isNew ? " · mới" : ""}</span><div class="lines">${esc(m.text)}</div></div>`).join("") || `<p class="muted">Chưa có tin nào.</p>`}</div></div>
+        <div class="panel">${s.forecastNote && s.clock.day <= 7 ? `<p class="alert gold">${forecastLine(s)}</p>` : ""}<h3>Tin nhắn</h3><div class="stack">${msgs.map((m) => `<div class="item">${withPerson(personOf(m.from), `<b>${esc(m.from)}</b> <span class="small muted">${m.day ? "Ngày " + m.day : "Trước phong tỏa"}${m.isNew ? " · mới" : ""}</span><div class="lines">${esc(m.text)}</div>`)}</div>`).join("") || `<p class="muted">Chưa có tin nào.</p>`}</div></div>
         <div class="panel"><h3>Manh mối ${s.flags.clues.length}/6</h3><div class="stack">${Object.keys(D.clues).map(Number).map((c) => s.flags.clues.includes(c) ? `<div class="item"><b>${esc(D.clues[c])}</b><div class="small lines">${esc(D.clueText[c])}</div></div>` : `<div class="item muted small">Mảnh ${c}: chưa có</div>`).join("")}</div></div>
       </div>${visitLogHtml(s)}${beastsHtml()}</div>`;
   }
@@ -7950,7 +8250,8 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     const log = s.visitLog || [];
     if (!log.length) return "";
     const result = (x) => x.choice !== "open" ? "đã để ở ngoài" : x.lucid ? "nhiễm bệnh nhưng còn tỉnh táo" : x.sick ? "đã nhiễm H-17" : "khỏe mạnh, đã giúp bạn";
-    return `<div class="panel" style="margin-top:12px"><h3>Khách tới cửa</h3><div class="stack">${log.map((x) => `<div class="item small"><b>${esc(N.visitorOf(x.id).name)}</b> · ngày ${x.day} · ${result(x)}</div>`).join("")}</div></div>`;
+    return `<div class="panel" style="margin-top:12px"><h3>Khách tới cửa</h3><div class="stack">${log.map((x) => { const body = `<b>${esc(N.visitorOf(x.id).name)}</b> · ngày ${x.day} · ${result(x)}`, pic = window.ART && window.ART.visitors && window.ART.visitors[x.id];
+      return `<div class="item small visit-row">${pic ? `<div class="speaker"><img class="person" src="${pic}" width="40" height="40" alt="" /><div>${body}</div></div>` : body}</div>`; }).join("")}</div></div>`;
   }
 
   function journal(s) {
@@ -7979,13 +8280,14 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       ${scoreHtml(s)}
       ${featsSummary(s)}
       ${sm.memory ? memoryHtml(sm.memory) : ""}
-      ${(sm.fates || []).length ? `<div class="panel fates"><h3>Những người xung quanh</h3><div class="stack">${sm.fates.map((x) => `<div class="item small"><b>${esc(x.who)}</b><div>${esc(x.text)}</div></div>`).join("")}</div></div>` : ""}
+      ${(sm.fates || []).length ? `<div class="panel fates"><h3>Những người xung quanh</h3><div class="stack">${sm.fates.map((x) => { const body = `<b>${esc(x.who)}</b><div>${esc(x.text)}</div>`, pair = / bé Na$/.test(x.who) && portrait("hanh") && portrait("na");
+        return `<div class="item small">${pair ? `<div class="speaker">${portrait("hanh")}${portrait("na")}<div>${body}</div></div>` : withPerson(personHead(x.who), body)}</div>`; }).join("")}</div></div>` : ""}
       <div class="panel" style="margin-top:12px">
         <div class="cells pair"><div class="cell"><span>Số ngày</span><b>${sm.days}</b></div><div class="cell"><span>Mảnh Nhớ nhận</span><b>${sm.shards}</b></div></div>
         <p>Nguyên nhân / lựa chọn: ${esc(sm.cause)}</p>
         <p class="muted">${esc(sm.hint)}</p>
         <div class="row">
-        ${N.canRewind() && sending !== s.runId ? `<button class="btn" data-act="rewind">Quay lại một ngày<span class="note">${N.heldShards() ? "tốn 1 Mảnh Nhớ, một lần mỗi lượt" : "không có Mảnh Nhớ sẵn: lượt này sẽ không nhận Mảnh Nhớ"}</span></button>` : ""}
+        ${N.canRewind() ? `<button class="btn" data-act="rewind">Quay lại một ngày<span class="note">${N.heldShards() ? "tốn 1 Mảnh Nhớ, một lần mỗi lượt" : "không có Mảnh Nhớ sẵn: lượt này sẽ không nhận Mảnh Nhớ"}</span></button>` : ""}
         ${(s.journalAll || []).length ? `<button class="btn" data-act="archive">Đọc lại nhật ký</button>` : ""}
         <button class="btn primary" data-act="menu">Về menu</button>
         </div>
@@ -7993,13 +8295,15 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   }
 
   // ---- Bảng xếp hạng ----
-  let board = { mode: "all", rows: null, error: "", loading: false }, sending = "", sendMsg = null;
+  let board = { mode: "all", rows: null, error: "", loading: false }, sending = null, sendMsg = null, tried = new WeakSet();
   const myRun = (id) => (E.meta.runs || []).find((r) => r.id === id);
+  const waiting = (r) => r.queued && !r.sent && L.eligible(r) && !tried.has(r);
   function sendBtn(r) {
-    if (r.sent) return `<span class="small ok">✓ Đã ghi lên bảng xếp hạng${Number(r.rank) ? " · hạng " + Number(r.rank) : ""}</span>`;
+    if (r.sent) return `<span class="small ok" role="status">✓ Đã ghi lên bảng xếp hạng${Number(r.rank) ? " · hạng " + Number(r.rank) : ""}</span>`;
     if (!L.ready()) return `<span class="small muted">Bảng xếp hạng online chưa được kết nối.</span>`;
-    const busy = sending === r.id, err = sendMsg && sendMsg.id === r.id ? `<span class="small bad" role="status">${esc(sendMsg.text)}</span>` : "";
-    return `<button class="btn primary" data-send="${esc(r.id)}" ${sending ? "disabled" : ""}>${busy ? "Đang gửi…" : "Gửi lên bảng xếp hạng"}</button>${err}`;
+    if (sending === r || (sending && waiting(r))) return `<span class="small muted" role="status">Đang gửi lên bảng xếp hạng…</span>`;
+    const failed = sendMsg && sendMsg.run === r;
+    return `<button class="btn primary" data-send="${esc(r.id)}" ${sending ? "disabled" : ""}>${failed ? "Gửi lại" : "Gửi lên bảng xếp hạng"}</button>${failed ? `<span class="small bad" role="status">${esc(sendMsg.text)}</span>` : ""}`;
   }
   function scoreHtml(s) {
     const r = myRun(s.runId);
@@ -8008,7 +8312,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     return `<section class="panel score"><h3>Điểm lượt chơi<span class="points">${sc.total} điểm</span></h3>
       <ul class="score-parts">${sc.parts.map(([t, n]) => `<li><span>${esc(t)}</span><b class="${n < 0 ? "bad" : ""}">${n > 0 ? "+" : "−"}${Math.abs(n)}</b></li>`).join("")}</ul>
       <div class="row">${sendBtn(r)}<button class="btn" data-act="rank">Xem bảng xếp hạng</button></div>
-      ${!r.sent && L.ready() ? `<p class="small muted hint">Tên ${esc(r.name)} và kết quả lượt này sẽ hiện công khai.${N.canRewind() ? " Gửi rồi thì không quay lại một ngày được nữa." : ""}</p>` : ""}
+      ${L.ready() ? `<p class="small muted hint">Tên ${esc(r.name)} và kết quả lượt này hiện công khai trên bảng xếp hạng.${N.canRewind() ? " Nếu bạn quay lại một ngày, kết quả mới sẽ thay cho kết quả này." : ""}</p>` : ""}
     </section>`;
   }
   function rankHtml() {
@@ -8020,7 +8324,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     if (!L.ready()) body = `<p class="muted">Bảng xếp hạng online chưa được kết nối.</p>`;
     else if (board.error) body = `<p class="alert red">${esc(board.error)}</p><button class="btn" data-act="rank-reload">Thử lại</button>`;
     else if (board.loading || !board.rows) body = `<p class="muted">Đang tải bảng xếp hạng…</p>`;
-    else if (!board.rows.length) body = `<p class="muted">Chưa có kết quả nào ở mục này. Chơi xong một lượt rồi gửi điểm lên đây nhé.</p>`;
+    else if (!board.rows.length) body = `<p class="muted">Chưa có kết quả nào ở mục này. Chơi xong một lượt, điểm sẽ tự được ghi lên đây.</p>`;
     else body = `<ol class="board">${board.rows.map((r, i) => {
       const e = D.endings.find((x) => x.id === r.ending), c = D.challenges.find((x) => x.id === r.challenge);
       const info = [r.days + " ngày", e ? e.name : "", r.clues ? r.clues + " manh mối" : "", r.kept ? r.kept + " lời hứa" : "", r.difficulty === "easy" ? "Dễ" : "Thường", c ? "Thử thách " + c.name : ""].filter(Boolean).join(" · ");
@@ -8052,25 +8356,39 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     });
   }
   function sendScore(id) {
-    const r = myRun(id);
-    if (!r || r.sent || sending || !L.eligible(r)) return;
-    sending = id; sendMsg = null; render();
-    L.submit(r).then((res) => {
-      const now = myRun(id) || r;
-      now.sent = true; now.rank = res && res.rank;
-      N.saveMeta();
-    }, (e) => { sendMsg = { id, text: e.message }; }).then(() => {
-      sending = "";
-      const at = E.state && E.state.screen;
-      if (at === "rank") loadBoard();
-      if (at === "rank" || at === "summary") render();
-    });
+    if (postScore(myRun(id))) render();
   }
+  function postScore(r) {
+    if (!r || r.sent || sending || !L.ready() || !L.eligible(r)) return false;
+    sending = r; tried.add(r);
+    if (sendMsg && sendMsg.run === r) sendMsg = null;
+    L.submit(r).then((res) => {
+      // Người chơi có thể đã quay lại một ngày trong lúc đang gửi.
+      if (myRun(r.id) !== r) return;
+      r.sent = true; r.rank = res && res.rank;
+      delete r.queued;
+      N.saveMeta();
+    }, (e) => { if (myRun(r.id) === r) sendMsg = { run: r, text: e.message }; }).then(() => {
+      sending = null;
+      const at = E.state && E.state.screen;
+      if (at === "rank" && r.sent) loadBoard();
+      if (at === "rank" || at === "summary") render();
+      else autoSend();
+    });
+    return true;
+  }
+  // Mỗi lượt đã kết thúc được tự gửi một lần. Lỗi thì thử lại khi mở game, mở bảng xếp hạng hoặc có mạng lại.
+  function autoSend(retry) {
+    if (retry) tried = new WeakSet();
+    if (sending || !L.ready()) return;
+    postScore((E.meta.runs || []).find(waiting));
+  }
+  window.addEventListener("online", () => autoSend(true));
 
   function memoryHtml(mem) {
     const r = D.memories[mem.recall], l = D.lessons.find((x) => x.id === mem.lesson);
-    return `<div class="panel memory"><h3>Ký Ức</h3>
-      ${r ? `<p class="brand">Mảnh ${mem.recall + 1}/${D.memories.length} · ${esc(r.title)}</p><div class="paper journal">${esc(r.text)}</div>` : `<p class="muted">${mem.need ? "Lần này chưa nhớ thêm được gì. Hãy sống tới ngày " + mem.need + " để mở mảnh kế tiếp." : "Bạn đã nhớ lại toàn bộ những gì Khoa để lại."}</p>`}
+    return `<div class="panel memory"><h3 class="who">${portrait("khoa", "mini")}Ký Ức</h3>
+      ${r ? `<p class="brand">Mảnh ${mem.recall + 1}/${D.memories.length} · ${esc(r.title)}</p>${window.Scene.recall(mem.recall, esc(r.title))}<div class="paper journal">${esc(r.text)}</div>` : `<p class="muted">${mem.need ? "Lần này chưa nhớ thêm được gì. Hãy sống tới ngày " + mem.need + " để mở mảnh kế tiếp." : "Bạn đã nhớ lại toàn bộ những gì Khoa để lại."}</p>`}
       ${l ? `<div class="alerts"><p class="alert gold">Bài học cho lượt sau: ${esc(l.text)}</p></div>` : ""}
       <button class="btn" data-act="memories">Xem trang Ký Ức</button></div>`;
   }
@@ -8083,7 +8401,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       <p class="muted">Mỗi lần bạn ngã xuống, một mảnh ký ức của Minh Khoa lại hiện về. Sống càng lâu thì nhớ được càng sâu.</p>
       ${l ? `<div class="alerts"><p class="alert gold">Bài học chờ ở lượt chơi mới: ${esc(l.text)}</p></div>` : ""}
       <div class="grid-2">
-        <div class="panel"><h3>Những gì Khoa để lại</h3><div class="stack">${D.memories.slice(0, n).map((x, i) => `<div class="item memory-on"><b>${i + 1}. ${esc(x.title)}</b><div class="small">${esc(x.text)}</div></div>`).join("")}${n < D.memories.length ? `<div class="item muted small">Mảnh ${n + 1} mở khi bạn ngã xuống từ ngày ${D.memories[n].day} trở đi.${D.memories.length - n > 1 ? " Sau đó còn " + (D.memories.length - n - 1) + " mảnh nữa." : ""}</div>` : ""}</div></div>
+        <div class="panel"><h3 class="who">${portrait("khoa")}Những gì Khoa để lại</h3><div class="stack">${D.memories.slice(0, n).map((x, i) => `<div class="item memory-on">${window.Scene.recall(i, esc(x.title), true)}<b>${i + 1}. ${esc(x.title)}</b><div class="small">${esc(x.text)}</div></div>`).join("")}${n < D.memories.length ? `<div class="item muted small">Mảnh ${n + 1} mở khi bạn ngã xuống từ ngày ${D.memories[n].day} trở đi.${D.memories.length - n > 1 ? " Sau đó còn " + (D.memories.length - n - 1) + " mảnh nữa." : ""}</div>` : ""}</div></div>
         <div class="panel"><h3>Những lượt đã qua</h3>
           ${runs.length ? `<p class="small muted">${m.runCount || runs.length} lượt · Lâu nhất ${best} ngày · Sống sót ${lived}/${runs.length} lượt gần đây</p>` : `<p class="muted">Chưa có lượt chơi nào được ghi lại.</p>`}
           <div class="stack">${runs.map((r) => {
@@ -8104,7 +8422,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   function seen() {
     const got = E.meta.endingsSeen;
     return `<div class="shell"><header class="topbar"><div><div class="brand">${got.length}/${D.endings.length} đã mở</div><h2>Kết thúc</h2></div><button class="btn" data-act="menu">Về menu</button></header>
-      <div class="cards">${D.endings.map((e, i) => got.includes(e.id) ? `<div class="item memory-on"><b>${e.name}</b></div>` : `<div class="item muted">Kết thúc ${i + 1} · chưa mở</div>`).join("")}</div></div>`;
+      <div class="cards">${D.endings.map((e, i) => got.includes(e.id) ? `<div class="item memory-on seen-end">${window.ART ? window.Scene.ending(e.id, { thumb: true }) : ""}<b>${e.name}</b></div>` : `<div class="item muted">Kết thúc ${i + 1} · chưa mở</div>`).join("")}</div></div>`;
   }
 
   function archive(s) {
@@ -8143,7 +8461,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       ["Lời hứa có hạn", "Trong ván chơi, hàng xóm có thể nhờ bạn giúp trong vài ngày. Mỗi ván có thêm hai câu chuyện hàng xóm; giúp họ tới cùng sẽ nhận một lợi ích lâu dài. Mục Lời hứa cho biết còn mấy ngày và từng việc cần làm. Giúp chú Lâm hoặc Hải Yến hai lần sẽ mở một kết thúc riêng. Muốn biết rõ chuyện của Khoa, hãy gom đủ manh mối và tìm người biết về tầng điều khiển."],
       ["Bị theo dõi", "Ra ngoài nhiều ngày liền và gây ồn khiến có người để ý bạn. Ở yên trong nhà thì mức này giảm dần."],
       ["Sức khỏe", "Đói, khát dưới 30 hoặc sốt làm thể lực không hồi đầy. Dưới 25 thể lực thì không ra ngoài được. Qua đêm mất khoảng 28 no và 31 nước. Ăn uống đủ giúp bệnh tự lui dần. Nhóm Bản thân cho biết từng bệnh gây gì và cho phép nằm dưỡng bệnh khi thiếu thuốc. Sơ cứu cấp 1 pha được trà thảo mộc. Vitamin giúp 4 ngày khỏe hơn."],
-      ["Bảng xếp hạng", "Cuối mỗi lượt chơi bạn nhận được điểm và có thể gửi kết quả lên bảng xếp hạng online. Game chỉ gửi khi bạn bấm nút gửi."],
+      ["Bảng xếp hạng", "Cuối mỗi lượt chơi, tên người chơi và điểm của bạn được tự động ghi lên bảng xếp hạng online."],
       ["Ký Ức", "Sau mỗi lần ngã xuống từ ngày 3 trở đi, bạn nhận một bài học nhỏ cho lượt chơi kế tiếp. Sống đủ lâu trước khi ngã sẽ mở thêm một mảnh ký ức của Khoa; mảnh càng về sau càng cần sống qua nhiều ngày."],
     ];
     return `<div class="shell"><header class="topbar"><h2>Cách chơi</h2><button class="btn" data-act="menu">Về menu</button></header>
@@ -8228,7 +8546,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   }
 
   let metaMsg = null;
-  let createState = { origin: "night_shift", difficulty: "normal" }, typedName = null;
+  let createState = { origin: "night_shift", difficulty: "normal" }, typedName = "";
 
   // Giữ vị trí bàn phím khi giao diện vẽ lại sau một thao tác.
   const FOCUS_KEYS = ["night", "home", "buy", "bundle", "refund", "errand", "craft", "install", "trade", "kit", "up", "keep", "task", "check", "dish", "sow", "heal", "salvage", "search", "scavenge", "act", "send"];
@@ -8252,6 +8570,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     const keep = focusKey(document.activeElement), y = window.scrollY;
     const inVisitor = keep && keep.startsWith("[data-check");
     const s = E.state, again = s && s.pendingEvent && s.pendingEvent === heardEvent;
+    autoSend();
     frame = {};
     try { draw(); } finally { frame = null; }
     if (again) { const m = app.querySelector(".modal-back"); if (m) m.classList.add("still"); }
@@ -8354,8 +8673,18 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     const s = E.state;
     app.innerHTML = (s && SCREENS[s.screen] ? SCREENS[s.screen] : menu)(s);
   }
-  const playerName = () => ((document.getElementById("name") || {}).value || typedName || "").trim() || "An";
-  function beginRun() { tab = "water"; side = "stash"; typedName = null; Object.keys(opened).forEach((k) => delete opened[k]); }
+  function playerName() {
+    const box = document.getElementById("name"), name = cleanName(box ? box.value : typedName);
+    if (!name && box) {
+      box.setAttribute("aria-invalid", "true");
+      const hint = document.getElementById("name-hint");
+      hint.textContent = "Bạn cần nhập tên trước khi bắt đầu.";
+      hint.className = "small bad hint";
+      box.focus();
+    }
+    return name;
+  }
+  function beginRun() { tab = "water"; side = "stash"; typedName = ""; Object.keys(opened).forEach((k) => delete opened[k]); }
   function focusOn(sel) { const now = app.querySelector(sel); if (now) now.focus({ preventScroll: true }); }
   const withSfx = (name, fn) => (v) => { sfx(name); fn(v); };
   const guarded = (kind, fn, name) => (v) => guard(N.askBefore(kind, v), () => { if (name) sfx(name); fn(v); });
@@ -8371,15 +8700,15 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     },
     diff: (v) => {
       const name = playerName(), learn = !!(document.getElementById("tutorial") || {}).checked;
-      E.meta.lastName = name; N.saveMeta();
+      if (!name) return;
       beginRun();
       N.newRun({ playerName: name, origin: createState.origin, difficulty: v, upgrades: E.meta.upgrades.slice(0, 2), challenge: createState.challenge || "" });
       if (learn) { T.start(); N.closeModal(); }
     },
     daily: () => {
       const name = playerName();
+      if (!name) return;
       guard(N.hasSave() ? { title: "Bắt đầu thử thách hằng ngày?", text: "Đang có một lượt chơi chưa xong. Tạo lượt mới sẽ ghi đè lượt đó.", yes: "Chơi mới" } : null, () => {
-        E.meta.lastName = name; N.saveMeta();
         beginRun();
         Dy.startDaily(name);
       });
@@ -8450,7 +8779,16 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     const key = Object.keys(el.dataset).find((k) => CLICK[k]);
     if (key) CLICK[key](el.dataset[key]);
   });
-  app.addEventListener("input", (e) => { if (e.target.id === "name") typedName = e.target.value; });
+  app.addEventListener("input", (e) => {
+    if (e.target.id !== "name") return;
+    typedName = e.target.value;
+    if (e.target.hasAttribute("aria-invalid") && cleanName(typedName)) {
+      e.target.removeAttribute("aria-invalid");
+      const hint = document.getElementById("name-hint");
+      hint.textContent = L.ready() ? "Tên này sẽ hiện trên bảng xếp hạng khi lượt chơi kết thúc." : "Nhập tên để bắt đầu chơi.";
+      hint.className = "small muted hint";
+    }
+  });
   app.addEventListener("change", (e) => {
     const el = e.target;
     if (el.id === "tutorial") createState.tutorial = el.checked;
@@ -8470,21 +8808,23 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     }
     if (act === "memories-back") N.setScreen("summary");
     if (act === "rank") {
+      autoSend(!sending);
       loadBoard(board.mode);
       if (E.state.summary) N.setScreen("rank");
       else { E.state = { screen: "rank" }; render(); }
     }
     if (act === "rank-back") N.setScreen("summary");
-    if (act === "rank-reload") { loadBoard(); render(); }
+    if (act === "rank-reload") { autoSend(!sending); loadBoard(); render(); }
     if (act === "archive-back") N.setScreen(E.state.summary ? "summary" : "home");
     if (act === "new" || act === "learn") {
       guard(N.hasSave() ? { title: "Bắt đầu lượt mới?", text: "Đang có một lượt chơi chưa xong. Tạo lượt mới sẽ ghi đè lượt đó.", yes: "Chơi mới" } : null, () => {
         createState = { origin: "night_shift", tutorial: act === "learn" || T.wanted() };
+        typedName = "";
         E.state = { screen: "create" }; render();
       });
     }
     if (act === "continue") { beginRun(); if (!N.continueRun()) render(); }
-    if (act === "menu") { typedName = null; E.state = { screen: "menu" }; render(); }
+    if (act === "menu") { typedName = ""; E.state = { screen: "menu" }; render(); }
     if (act === "meta") { metaMsg = null; E.state = { screen: "meta" }; render(); }
     if (act === "feats") {
       featTab = "all";
@@ -8492,7 +8832,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       else { E.state = { screen: "feats" }; render(); }
     }
     if (act === "feats-back") N.setScreen("summary");
-    if (act === "daily") { E.state = { screen: "daily" }; render(); }
+    if (act === "daily") { typedName = ""; E.state = { screen: "daily" }; render(); }
     if (act === "endings-seen") { E.state = { screen: "seen" }; render(); }
     if (act === "stash") N.stashBag();
     if (act === "ship") N.shipHome();
