@@ -391,6 +391,26 @@ label input, label select { display: block; margin-top: 6px; font-weight: 400; }
 .loot { gap: 6px; margin-top: 6px; }
 .help .item b { color: #f0d2a0; display: block; margin-bottom: 3px; }
 
+.score { margin-top: var(--gap); }
+.points { color: #f0c98a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score-parts { list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; }
+.score-parts li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--edge); color: var(--soft); }
+.score-parts b { color: var(--text); font-variant-numeric: tabular-nums; }
+.score-parts b.bad { color: var(--bad); }
+.pending { justify-content: space-between; margin-bottom: var(--gap); }
+.board-body .alert { margin-bottom: 10px; }
+.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.board li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; background: var(--inset); border: 1px solid var(--edge); border-radius: var(--r-sm); }
+.board li > div { overflow-wrap: anywhere; }
+.board li.mine { border-color: var(--lamp-dim); background: #2a2219; }
+.place { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.place.p1 { background: #c9933c; color: #1a120a; }
+.place.p2 { background: #a9a397; color: #1a1712; }
+.place.p3 { background: #9a6440; color: #fff3e8; }
+.rules { margin-top: var(--gap); }
+.rules summary { cursor: pointer; color: #f0d2a0; }
+.rules ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; }
+
 .journal {
   font-family: var(--font);
   font-size: 16px;
@@ -2385,7 +2405,7 @@ window.GAME_DATA.sideEvents = [
 
   function canRewind() {
     const s = Engine.state;
-    return !!(s.summary && s.summary.endingId === "lights_out" && !s.flags.rewindUsed && s.snaps && s.snaps.length);
+    return !!(s.summary && s.summary.endingId === "lights_out" && !s.flags.rewindUsed && s.snaps && s.snaps.length && !(Engine.meta.runs || []).some((r) => r.id === s.runId && r.sent));
   }
 
   // Mảnh Nhớ có từ trước lượt này. Có thì quay lại tốn 1; không có thì lượt này không được thưởng.
@@ -4025,7 +4045,8 @@ window.GAME_DATA.sideEvents = [
     const kept = D.promises.filter((p) => promiseIs(p.id, "done")).length;
     if (kept) marks.push("giữ " + kept + " lời hứa");
     if ((s.built || []).length) marks.push("tự chế " + s.built.length + " món");
-    const rec = { id: s.runId, name: s.playerName, origin: s.origin, days: s.clock.day, ending: endingId, cause: died ? cause : "", clues: f.clues.length, challenge: s.challenge || "", marks, recalled: false };
+    const rec = { id: s.runId, name: s.playerName, origin: s.origin, days: s.clock.day, ending: endingId, cause: died ? cause : "", clues: f.clues.length, challenge: s.challenge || "", kept, difficulty: s.difficulty === "easy" ? "easy" : "normal", rewind: !!f.rewindUsed, marks, recalled: false };
+    rec.score = runScore(rec).total;
     let memory = null;
     if (died) {
       const next = D.memories[m.recall || 0], lesson = D.lessons.find((l) => cause.includes(l.match));
@@ -4039,6 +4060,33 @@ window.GAME_DATA.sideEvents = [
     m.runs = m.runs.slice(0, 30);
     m.runCount = (m.runCount || 0) + 1;
     return memory;
+  }
+  // ---- Điểm xếp hạng ----
+  // tools/leaderboard.sql tính đúng công thức này ở phía máy chủ, sửa một nơi thì sửa cả nơi kia.
+  const ENDING_POINTS = { lights_out: 0, light_on: 100, door_ajar: 140, harbor: 140, three_lamps: 150, lam_workshop: 150, yen_clinic: 150, truth_tape: 160, control_room: 170, khoa_valve: 180 };
+  function runScore(r) {
+    const int = (v, hi) => Math.max(0, Math.min(hi, Math.floor(Number(v) || 0)));
+    const days = int(r.days, 24), clues = int(r.clues, 6), kept = int(r.kept, D.promises.length);
+    const lived = r.ending !== "lights_out" && ENDING_POINTS[r.ending] != null && days >= 22;
+    const parts = [
+      ["Sống " + days + " ngày", days * 10],
+      ["Kết thúc", lived ? ENDING_POINTS[r.ending] : 0],
+      [clues + " manh mối", clues * 15],
+      [kept + " lời hứa", kept * 20],
+      ["Hoàn thành thử thách", lived && D.challenges.some((c) => c.id === r.challenge) ? 100 : 0],
+    ].filter(([, n]) => n);
+    let total = parts.reduce((a, [, n]) => a + n, 0);
+    if (r.difficulty !== "easy") {
+      const extra = Math.floor(total / 4);
+      if (extra) parts.push(["Độ khó Thường +25%", extra]);
+      total += extra;
+    }
+    if (r.rewind) {
+      const cut = Math.min(total, 50);
+      if (cut) parts.push(["Đã quay lại một ngày", -cut]);
+      total -= cut;
+    }
+    return { total, parts };
   }
   // Quay lại một ngày thì xóa ghi chép của lần ngã xuống vừa rồi.
   function forgetRun(id) {
@@ -4308,7 +4356,7 @@ window.GAME_DATA.sideEvents = [
     Engine, D, newRun, continueRun, hasSave, setScreen, travelPrep, buyItem, stashBag, installPrep,
     finishPrep, homeAction, resolveEvent, goScavenge, searchLoot, returnHome, trade, endDay,
     chooseEnding, endingReady, chooseIntro, closeModal, closeJournal, talkBay, checklist, waterDays,
-    foodPortions, bagStats, priceOf, totalCount, saveMeta, invCount, canChoose, toggleUpgrade, canRewind, rewindDay, actionInfo, usedToday, endingMissing, travelCost, tradeWhy, tradeOffers, placeWhy, BUY_MIN, lockPlan, placeLeft, placeNote, searchRisk, soldOut, prepNote, priceTier, staminaMax, cookHeat, openPhone, unreadCount, heldShards, goals, prepStep, choiceWhy, setKeepItem, morningStats, checkVisitor, checkWhy, knownChecks, checkLimit, signText, visitorOf, visitPlan, askBefore, nightsLeft, nearSpoil, nextFood, chooseMood, kitList, toggleKit, promiseList, doTask, skyAt, threatAt, tripsLeft, makeCalendar, forecasts, craftList, craft, salvageInfo, salvage,
+    foodPortions, bagStats, priceOf, totalCount, saveMeta, invCount, canChoose, toggleUpgrade, canRewind, rewindDay, actionInfo, usedToday, endingMissing, travelCost, tradeWhy, tradeOffers, placeWhy, BUY_MIN, lockPlan, placeLeft, placeNote, searchRisk, soldOut, prepNote, priceTier, staminaMax, cookHeat, openPhone, unreadCount, heldShards, goals, prepStep, choiceWhy, setKeepItem, morningStats, checkVisitor, checkWhy, knownChecks, checkLimit, signText, visitorOf, visitPlan, askBefore, nightsLeft, nearSpoil, nextFood, chooseMood, kitList, toggleKit, promiseList, doTask, skyAt, threatAt, tripsLeft, makeCalendar, forecasts, craftList, craft, salvageInfo, salvage, runScore,
   };
 })();
 </script>
@@ -4623,11 +4671,65 @@ window.GAME_DATA.sideEvents = [
 })();
 </script>
   <script>
+// Bảng xếp hạng online. Khóa dưới đây là khóa công khai, chỉ được đọc bảng và gửi điểm qua hàm của máy chủ.
+(function () {
+  const CONFIG = {
+    url: "https://uqlqqyxkhsdnevpgpxse.supabase.co",
+    key: "sb_publishable_3_pEyrzGewWUiHPU5h80LQ_t3h61iE5",
+  };
+  const DEVICE = "nkck_device_v1";
+
+  function rand(n) {
+    const a = new Uint8Array(n);
+    crypto.getRandomValues(a);
+    return Array.from(a, (b) => (b % 36).toString(36)).join("");
+  }
+  function device() {
+    try {
+      let id = localStorage.getItem(DEVICE);
+      if (!id || !/^[a-z0-9]{8,40}$/.test(id)) { id = rand(24); localStorage.setItem(DEVICE, id); }
+      return id;
+    } catch (e) { return rand(24); }
+  }
+
+  async function rpc(fn, body) {
+    const headers = { "Content-Type": "application/json", apikey: CONFIG.key };
+    if (CONFIG.key.startsWith("eyJ")) headers.Authorization = "Bearer " + CONFIG.key;
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
+    try {
+      const res = await fetch(CONFIG.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers, body: JSON.stringify(body), signal: stop.signal });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = (data && data.message) || "";
+        throw new Error(msg.includes("too_many") ? "Đã gửi quá nhiều kết quả trong một giờ. Thử lại sau nhé." : msg.includes("invalid_score") ? "Kết quả này không hợp lệ nên chưa gửi được." : "Máy chủ xếp hạng đang bận. Thử lại sau nhé.");
+      }
+      return data;
+    } catch (e) {
+      if (e instanceof TypeError || e.name === "AbortError") throw new Error("Không kết nối được bảng xếp hạng. Kiểm tra mạng rồi thử lại.");
+      throw e;
+    } finally { clearTimeout(timer); }
+  }
+
+  window.Leaderboard = {
+    config: CONFIG,
+    ready: () => !!(CONFIG.url && CONFIG.key),
+    eligible: (r) => !!(r && r.difficulty && /^[a-z0-9]{6,32}$/.test(r.id || "") && r.days >= 1),
+    top: (mode) => rpc("top_scores", { p_mode: mode || "all" }),
+    submit: (r) => rpc("submit_score", {
+      p_run: r.id, p_device: device(), p_name: r.name || "An", p_origin: r.origin, p_ending: r.ending,
+      p_days: r.days, p_clues: r.clues || 0, p_kept: r.kept || 0, p_difficulty: r.difficulty,
+      p_challenge: r.challenge || "", p_rewind: !!r.rewind,
+    }),
+  };
+})();
+</script>
+  <script>
 (function () {
   const app = document.getElementById("app");
   const E = window.Engine;
   const N = window.NK;
   const D = window.GAME_DATA;
+  const L = window.Leaderboard;
 
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -4756,6 +4858,7 @@ window.GAME_DATA.sideEvents = [
         </div>
         <div class="panel stack menu-box">
           ${saved ? `<button class="btn primary big" data-act="continue">Tiếp tục</button><button class="btn" data-act="new">Chơi mới</button>` : `<button class="btn primary big" data-act="new">Chơi mới</button>`}
+          <button class="btn" data-act="rank">Bảng xếp hạng</button>
           <div class="menu-grid">
             <button class="btn" data-act="meta">Mảnh Nhớ<span class="note">${meta.shards}</span></button>
             <button class="btn" data-act="memories">Ký Ức<span class="note">${meta.recall || 0}/${D.memories.length}${meta.lesson ? " · có bài học" : ""}</span></button>
@@ -5103,6 +5206,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       <div class="paper journal">${esc(sm.text)}</div>
       ${sm.trial ? `<div class="alerts"><p class="alert gold">${esc(sm.trial)}</p></div>` : ""}
       ${sm.diary ? `<p class="muted">${esc(sm.diary)}</p>` : ""}
+      ${scoreHtml(s)}
       ${sm.memory ? memoryHtml(sm.memory) : ""}
       ${(sm.fates || []).length ? `<div class="panel fates"><h3>Những người xung quanh</h3><div class="stack">${sm.fates.map((x) => `<div class="item small"><b>${esc(x.who)}</b><div>${esc(x.text)}</div></div>`).join("")}</div></div>` : ""}
       <div class="panel" style="margin-top:12px">
@@ -5110,11 +5214,85 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
         <p>Nguyên nhân / lựa chọn: ${esc(sm.cause)}</p>
         <p class="muted">${esc(sm.hint)}</p>
         <div class="row">
-        ${N.canRewind() ? `<button class="btn" data-act="rewind">Quay lại một ngày<span class="note">${N.heldShards() ? "tốn 1 Mảnh Nhớ, một lần mỗi lượt" : "không có Mảnh Nhớ sẵn: lượt này sẽ không nhận Mảnh Nhớ"}</span></button>` : ""}
+        ${N.canRewind() && sending !== s.runId ? `<button class="btn" data-act="rewind">Quay lại một ngày<span class="note">${N.heldShards() ? "tốn 1 Mảnh Nhớ, một lần mỗi lượt" : "không có Mảnh Nhớ sẵn: lượt này sẽ không nhận Mảnh Nhớ"}</span></button>` : ""}
         ${(s.journalAll || []).length ? `<button class="btn" data-act="archive">Đọc lại nhật ký</button>` : ""}
         <button class="btn primary" data-act="menu">Về menu</button>
         </div>
       </div></div>`;
+  }
+
+  // ---- Bảng xếp hạng ----
+  let board = { mode: "all", rows: null, error: "", loading: false }, sending = "", sendMsg = null;
+  const myRun = (id) => (E.meta.runs || []).find((r) => r.id === id);
+  function sendBtn(r) {
+    if (r.sent) return `<span class="small ok">✓ Đã ghi lên bảng xếp hạng${r.rank ? " · hạng " + r.rank : ""}</span>`;
+    if (!L.ready()) return `<span class="small muted">Bảng xếp hạng online chưa được kết nối.</span>`;
+    const busy = sending === r.id, err = sendMsg && sendMsg.id === r.id ? `<span class="small bad" role="status">${esc(sendMsg.text)}</span>` : "";
+    return `<button class="btn primary" data-send="${esc(r.id)}" ${sending ? "disabled" : ""}>${busy ? "Đang gửi…" : "Gửi lên bảng xếp hạng"}</button>${err}`;
+  }
+  function scoreHtml(s) {
+    const r = myRun(s.runId);
+    if (!L.eligible(r)) return "";
+    const sc = N.runScore(r);
+    return `<section class="panel score"><h3>Điểm lượt chơi<span class="points">${sc.total} điểm</span></h3>
+      <ul class="score-parts">${sc.parts.map(([t, n]) => `<li><span>${esc(t)}</span><b class="${n < 0 ? "bad" : ""}">${n > 0 ? "+" : "−"}${Math.abs(n)}</b></li>`).join("")}</ul>
+      <div class="row">${sendBtn(r)}<button class="btn" data-act="rank">Xem bảng xếp hạng</button></div>
+      ${!r.sent && L.ready() ? `<p class="small muted hint">Tên ${esc(r.name)} và kết quả lượt này sẽ hiện công khai.${N.canRewind() ? " Gửi rồi thì không quay lại một ngày được nữa." : ""}</p>` : ""}
+    </section>`;
+  }
+  function rankHtml() {
+    const back = !!(E.state && E.state.summary), mine = (E.meta.runs || []).filter(L.eligible);
+    const unsent = mine.filter((r) => !r.sent).sort((a, b) => N.runScore(b).total - N.runScore(a).total)[0];
+    const ids = new Set(mine.map((r) => r.id));
+    const modes = [["all", "Tất cả"], ["live", "Sống sót"], ["trial", "Thử thách"]];
+    let body;
+    if (!L.ready()) body = `<p class="muted">Bảng xếp hạng online chưa được kết nối.</p>`;
+    else if (board.error) body = `<p class="alert red">${esc(board.error)}</p><button class="btn" data-act="rank-reload">Thử lại</button>`;
+    else if (board.loading || !board.rows) body = `<p class="muted">Đang tải bảng xếp hạng…</p>`;
+    else if (!board.rows.length) body = `<p class="muted">Chưa có kết quả nào ở mục này. Chơi xong một lượt rồi gửi điểm lên đây nhé.</p>`;
+    else body = `<ol class="board">${board.rows.map((r, i) => {
+      const e = D.endings.find((x) => x.id === r.ending), c = D.challenges.find((x) => x.id === r.challenge);
+      const info = [r.days + " ngày", e ? e.name : "", r.clues ? r.clues + " manh mối" : "", r.kept ? r.kept + " lời hứa" : "", r.difficulty === "easy" ? "Dễ" : "Thường", c ? "Thử thách " + c.name : ""].filter(Boolean).join(" · ");
+      const own = ids.has(r.run_id);
+      return `<li class="${own ? "mine" : ""}"><span class="place p${i + 1}">${i + 1}</span><div><b>${esc(r.name)}</b>${own ? ` <span class="small ok">· bạn</span>` : ""}<div class="small muted">${esc(info)}</div></div><b class="points">${Number(r.score) || 0}</b></li>`;
+    }).join("")}</ol>`;
+    return `<div class="shell narrow"><header class="topbar"><div><div class="brand">Trực tuyến</div><h2>Bảng xếp hạng</h2></div><button class="btn" data-act="${back ? "rank-back" : "menu"}">${back ? "Quay lại" : "Về menu"}</button></header>
+      ${unsent && L.ready() && !back ? `<section class="panel row pending"><div><b>Lượt tốt nhất chưa gửi</b><div class="small muted">${esc(unsent.name)} · ${unsent.days} ngày · ${N.runScore(unsent).total} điểm</div></div><div class="row">${sendBtn(unsent)}</div></section>` : ""}
+      <section class="panel">
+        <div class="tabs" role="tablist" aria-label="Lọc bảng xếp hạng">${modes.map(([id, name]) => `<button class="tab ${id === board.mode ? "on" : ""}" role="tab" aria-selected="${id === board.mode}" data-mode="${id}">${name}</button>`).join("")}</div>
+        <div role="tabpanel" class="board-body">${body}</div>
+      </section>
+      <details class="panel rules"><summary>Cách tính điểm</summary>
+        <ul class="small muted">
+          <li>Mỗi ngày sống được: 10 điểm.</li>
+          <li>Đạt một kết thúc: 100 đến 180 điểm, kết thúc càng khó càng nhiều.</li>
+          <li>Mỗi manh mối: 15 điểm. Mỗi lời hứa đã giữ: 20 điểm.</li>
+          <li>Sống sót qua một thử thách: 100 điểm.</li>
+          <li>Độ khó Thường cộng thêm 25%. Quay lại một ngày bị trừ 50 điểm.</li>
+        </ul></details>
+    </div>`;
+  }
+  function loadBoard(mode) {
+    if (!L.ready()) return;
+    const cur = board = { mode: mode || board.mode, rows: null, error: "", loading: true };
+    L.top(cur.mode).then((rows) => { cur.rows = Array.isArray(rows) ? rows : []; }, (e) => { cur.error = e.message; }).then(() => {
+      cur.loading = false;
+      if (cur === board && E.state && E.state.screen === "rank") render();
+    });
+  }
+  function sendScore(id) {
+    const r = myRun(id);
+    if (!r || r.sent || sending || !L.eligible(r)) return;
+    sending = id; sendMsg = null; render();
+    L.submit(r).then((res) => {
+      const now = myRun(id) || r;
+      now.sent = true; now.rank = res && res.rank;
+      N.saveMeta();
+    }, (e) => { sendMsg = { id, text: e.message }; }).then(() => {
+      sending = "";
+      if (E.state && E.state.screen === "rank") loadBoard();
+      render();
+    });
   }
 
   function memoryHtml(mem) {
@@ -5186,6 +5364,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       ["Lời hứa có hạn", "Từ ngày 8, hàng xóm có thể nhờ bạn giúp trong vài ngày. Mục Lời hứa cho biết còn mấy ngày và từng việc cần làm. Giúp chú Lâm hoặc Hải Yến hai lần sẽ mở một kết thúc riêng. Muốn biết rõ chuyện của Khoa, hãy gom đủ manh mối và tìm người biết về tầng điều khiển."],
       ["Bị theo dõi", "Ra ngoài nhiều ngày liền và gây ồn khiến có người để ý bạn. Ở yên trong nhà thì mức này giảm dần."],
       ["Sức khỏe", "Đói, khát dưới 30 hoặc sốt làm thể lực không hồi đầy. Dưới 25 thể lực thì không ra ngoài được. Qua đêm mất khoảng 28 no và 31 nước. Ăn uống đủ giúp bệnh tự lui dần."],
+      ["Bảng xếp hạng", "Cuối mỗi lượt chơi bạn nhận được điểm và có thể gửi kết quả lên bảng xếp hạng online. Game chỉ gửi khi bạn bấm nút gửi."],
       ["Ký Ức", "Sau mỗi lần ngã xuống từ ngày 3 trở đi, bạn mở thêm một mảnh ký ức của Khoa và nhận một bài học nhỏ cho lượt chơi kế tiếp."],
     ];
     return `<div class="shell"><header class="topbar"><h2>Cách chơi</h2><button class="btn" data-act="menu">Về menu</button></header><div class="cards help">${rows.map(([a, b]) => `<div class="item"><b>${a}</b><div class="small muted">${b}</div></div>`).join("")}</div></div>`;
@@ -5242,7 +5421,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     S.rain(inHouse ? (N.skyAt(s.clock.day) || {}).rain : 0);
     const moved = now.screen !== last.screen;
     if (moved) window.scrollTo(0, 0);
-    if (now.screen === "summary" && last.screen !== "archive" && last.screen !== "memories" && moved) S.play(s.summary.endingId === "lights_out" ? "end" : "live");
+    if (now.screen === "summary" && last.screen !== "archive" && last.screen !== "memories" && last.screen !== "rank" && moved) S.play(s.summary.endingId === "lights_out" ? "end" : "live");
     else if (last.phase === "prep" && now.phase === "survive") S.play("siren");
     else if (now.screen === "home" && now.event && (now.event !== last.event || moved)) {
       S.play(eventSound(s.pendingEvent));
@@ -5299,6 +5478,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     if (s.screen === "endings") { app.innerHTML = endings(s) + modalHtml(s); bind(); return; }
     if (s.screen === "summary") { app.innerHTML = summary(s); bind(); return; }
     if (s.screen === "meta") { app.innerHTML = meta(); bind(); return; }
+    if (s.screen === "rank") { app.innerHTML = rankHtml(); bind(); return; }
     if (s.screen === "help") { app.innerHTML = help(); bind(); return; }
     if (s.screen === "archive") { app.innerHTML = archive(s); bind(); return; }
     if (s.screen === "seen") { app.innerHTML = seen(); bind(); return; }
@@ -5358,6 +5538,15 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       const now = app.querySelector(`[data-side="${side}"]`);
       if (now) now.focus({ preventScroll: true });
     }));
+    app.querySelectorAll("[data-send]").forEach((el) => el.addEventListener("click", () => sendScore(el.dataset.send)));
+    app.querySelectorAll("[data-mode]").forEach((el) => el.addEventListener("click", () => {
+      if (el.dataset.mode === board.mode) return;
+      board.mode = el.dataset.mode;
+      loadBoard(el.dataset.mode);
+      render();
+      const now = app.querySelector(`[data-mode="${board.mode}"]`);
+      if (now) now.focus({ preventScroll: true });
+    }));
     app.querySelectorAll("[data-craft]").forEach((el) => el.addEventListener("click", () => N.craft(el.dataset.craft)));
     app.querySelectorAll("[data-salvage]").forEach((el) => el.addEventListener("click", () => guard(N.askBefore("salvage"), N.salvage)));
     app.querySelectorAll("[data-mood]").forEach((el) => el.addEventListener("click", () => N.chooseMood(Number(el.dataset.mood))));
@@ -5394,6 +5583,13 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       else { E.state = { screen: "memories" }; render(); }
     }
     if (act === "memories-back") N.setScreen("summary");
+    if (act === "rank") {
+      loadBoard(board.mode);
+      if (E.state.summary) N.setScreen("rank");
+      else { E.state = { screen: "rank" }; render(); }
+    }
+    if (act === "rank-back") N.setScreen("summary");
+    if (act === "rank-reload") { loadBoard(); render(); }
     if (act === "archive-back") N.setScreen(E.state.summary ? "summary" : "home");
     if (act === "new") {
       guard(N.hasSave() ? { title: "Bắt đầu lượt mới?", text: "Đang có một lượt chơi chưa xong. Tạo lượt mới sẽ ghi đè lượt đó.", yes: "Chơi mới" } : null, () => {
