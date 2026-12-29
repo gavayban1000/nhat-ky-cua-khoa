@@ -455,6 +455,7 @@ input[type="text"]:focus, select:focus { border-color: var(--lamp); outline-offs
   border-radius: 14px;
   padding: 20px;
   box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  overscroll-behavior: contain;
 }
 .modal h3 { font-size: 18px; }
 .modal-foot { justify-content: flex-end; margin-top: 16px; }
@@ -465,6 +466,36 @@ input[type="text"]:focus, select:focus { border-color: var(--lamp); outline-offs
 .signs { border: 1px solid var(--edge); border-radius: var(--r-sm); padding: 8px 12px; margin: 10px 0; }
 .signs summary { cursor: pointer; color: #f0d2a0; }
 .observed:empty { display: none; }
+
+/* Ban đêm */
+body:has(.at-night) { background: #0b0e15; }
+.at-night {
+  --card: #171b25; --inset: #10131b; --raised: #202635; --hover: #283044;
+  --edge: #2a3142; --edge-2: #3b455c; --soft: #b7bfd0; --faint: #8e98ad; --lamp: #9fb7e6;
+}
+.at-night .btn:disabled .note { color: #6f7890; }
+.at-night .btn.on, .at-night .btn.on:disabled { background: #26304a; border-color: var(--lamp); }
+.at-night h4 { color: #b4c6ec; }
+.at-night .pinned > .btn:not(:disabled):not([data-home="treat"]) { background: #262d3f; }
+.at-night .tab.on { color: #e2eaff; background: #2a3550; }
+.at-night .endbar { background: rgba(12, 15, 23, 0.96); }
+.at-night .btn.primary:not(:disabled) { background: #3f5590; border-color: #8fa9de; }
+.at-night .btn.primary:hover:not(:disabled) { background: #4a62a3; }
+.slot { color: var(--lamp); white-space: nowrap; }
+.lore summary { cursor: pointer; font-weight: 600; color: var(--lamp); }
+.lore[open] summary { margin-bottom: 10px; }
+.monster { width: min(580px, 100%); background: #15130f; border: 1px solid #6f7a3a; box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 60px rgba(150, 170, 70, 0.18), 0 24px 60px rgba(0,0,0,0.7); }
+.monster.boss { border-color: #a33b32; box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 70px rgba(163, 59, 50, 0.3), 0 24px 60px rgba(0,0,0,0.7); }
+.monster-art { border-radius: var(--r-sm); overflow: hidden; margin-bottom: 12px; background: #000; }
+.monster-art svg { display: block; width: 100%; height: auto; }
+.monster-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #c3d26e; margin-bottom: 4px; }
+.boss .monster-tag { color: #ef8f86; }
+.monster p { margin: 8px 0; }
+.weak-note { border-left: 3px solid var(--ok); background: rgba(79, 138, 88, 0.14); padding: 6px 10px; border-radius: 4px; }
+.monster .stack { margin-top: 12px; }
+.btn.weak { border-color: var(--ok); background: #1f2d20; box-shadow: inset 0 0 0 1px rgba(120, 180, 120, 0.35); }
+.btn.weak:hover:not(:disabled) { background: #263828; }
+.btn.weak .note { color: var(--good); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .rain, .lamp, .flash, .modal-back { animation: none; }
@@ -477,7 +508,7 @@ input[type="text"]:focus, select:focus { border-color: var(--lamp); outline-offs
   .col-main, .area-side { display: contents; }
   .area-scene { order: 1; }
   .status { order: 2; }
-  .goals { order: 3; }
+  .goals, .lore { order: 3; }
   .area-actions { order: 4; }
   .promises { order: 5; }
   .area-store { order: 6; }
@@ -520,6 +551,7 @@ input[type="text"]:focus, select:focus { border-color: var(--lamp); outline-offs
   .area-actions .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .area-actions .actions.pinned { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pinned > :nth-child(3) { grid-column: 1 / -1; }
+  .at-night .pinned > :nth-child(3):not(:last-child) { grid-column: auto; }
   .actions > .btn { font-size: 14px; padding: 7px 8px; }
   .tabs { gap: 2px; padding: 2px; }
   .tab { font-size: 12.5px; padding: 6px 0; min-height: 40px; white-space: normal; line-height: 1.2; }
@@ -609,7 +641,7 @@ window.GAME_DATA = {
     ration: "Ăn liền, no 20. Không hỏng.",
     sweet: "No 10, tinh thần +5. Hỏng sau 4 ngày nếu không giữ lạnh.",
     salt: "Đồ tươi hỏng chậm bằng nửa, kể cả khi mất điện.",
-    flashlight: "Lục đồ ngày âm u bớt nguy hiểm: không có đèn thì mỗi lần lục thêm 10.",
+    flashlight: "Lục đồ ngày âm u bớt nguy hiểm: không có đèn thì mỗi lần lục thêm 10. Ban đêm cho lục 4 lần thay vì 2.",
     battery: "Sạc điện thoại hoặc nuôi radio khi mất điện.",
     candle: "Thắp sáng một đêm khi mất điện.",
     battery_bank: "18 phần điện, dùng từ ngày 9 khi mất điện. Nặng 4 kg.",
@@ -1670,6 +1702,105 @@ window.GAME_DATA.sideEvents = [
 })();
 </script>
   <script>
+// Ban đêm ở căn 4B: một việc chuẩn bị và các ca nhiễm H-17 đã biến dị.
+(function () {
+  const D = window.GAME_DATA;
+
+  D.nightActions = [
+    { id: "brace", name: "Chèn cửa", desc: "Đêm nay cửa bớt hư 30%." },
+    { id: "listen", name: "Nghe ngóng", desc: "Biết trước đêm nay có gì tới." },
+    { id: "shade", name: "Che đèn", desc: "Giữ sáng trong nhà mà bên ngoài không thấy. Mở thêm cách đối phó." },
+    { id: "sit", name: "Ngồi nghỉ", desc: "Tinh thần +4." },
+  ];
+
+  D.sneakFrom = 8;
+  D.nightLoot = ["battery", "battery", "fever_med", "mask", "mask", "can_meat", "bandage", "alcohol", "ration", "tape", "stomach_med", "candle", "medkit"];
+  D.monsterFile = "Trang cuối của hồ sơ ghi về những ca H-17 biến dị: chúng lần theo tiếng động, bắt chước giọng nói, leo tường và theo sương độc. Bạn đã nắm được điểm yếu của chúng.";
+
+  // when: điều kiện để chọn được. best: cách đối phó đúng điểm yếu.
+  // harm: mức hư hại của lựa chọn; engine nhân theo độ khó.
+  D.monsters = {
+    listener: {
+      name: "Kẻ Lắng Nghe", from: 11,
+      sign: "Có tiếng lê chân rất chậm ngoài hành lang, dừng lại mỗi khi nhà bạn phát ra tiếng động.",
+      weak: "Kẻ Lắng Nghe mù và lần theo âm thanh. Giữ im lặng hoặc gõ kim loại ở xa để dẫn nó đi.",
+      text: "Một bóng người áp tai vào cánh cửa. Nó nghiêng đầu, chờ đợi. Chỉ cần một tiếng động nhỏ, nó sẽ biết trong này có người.",
+      away: { door: -8, morale: -3, loseFood: true },
+      choices: [
+        { id: "shadow", label: "Núp yên sau bóng che đèn", best: true, when: "shade", effects: { stamina: -3 }, result: "Căn hộ tối om và im phăng phắc. Kẻ Lắng Nghe đứng đó một lúc lâu rồi bỏ đi." },
+        { id: "quiet", label: "Nín thở, giữ im lặng", best: true, cond: "quiet", effects: { stamina: -4 }, result: "Bạn ngồi bất động. Một lúc sau, tiếng chân kéo lê xuống cầu thang.",
+          bad: { effects: { door: -10, morale: -4 }, result: "Nhà quá ồn từ ban ngày. Nó đã biết bạn ở đây và đập cửa rất lâu trước khi bỏ đi." } },
+        { id: "metal", label: "Ném nắp nồi ra ngoài ban công", best: true, effects: { noise: 8, stamina: -4 }, result: "Tiếng kim loại vang dưới sân. Nó quay phắt người và lao xuống theo." },
+        { id: "shout", label: "Hét thật to để xua nó", effects: { door: -10, health: -6, noise: 15 }, result: "Tiếng hét chỉ làm nó chắc chắn hơn. Cánh cửa rung lên từng hồi." },
+        { id: "hide", label: "Trốn vào góc bếp", effects: { door: -6, morale: -6 }, result: "Bạn co mình trong bếp nghe nó cào cửa tới gần sáng." },
+      ],
+    },
+    caller: {
+      name: "Kẻ Gọi Cửa", from: 13,
+      sign: "Có ai đó đang gọi khe khẽ từng số nhà dọc hành lang, giọng nghe quen một cách kỳ lạ.",
+      weak: "Kẻ Gọi Cửa bắt chước giọng người quen. Hãy kiểm chứng với hàng xóm hoặc soi đèn qua mắt thần.",
+      text: "Ba tiếng gõ nhẹ. Ngoài cửa là giọng {voice}: “Mở cửa giúp mình với. Mình bị thương rồi.”",
+      away: { window: -8, door: -6, loseFood: true },
+      choices: [
+        { id: "wall", label: "Gõ vách hỏi cô Diệu", best: true, when: "dieu", effects: { morale: 2 }, result: "Bên kia vách cô Diệu gõ đáp ngay: “Cô vẫn ở nhà.” Ngoài cửa, giọng kia im bặt rồi lê bước đi." },
+        { id: "shine", label: "Soi đèn qua mắt thần", best: true, when: "light", effects: { light: true, stamina: -3 }, result: "Dưới ánh đèn, khuôn mặt ngoài cửa méo hẳn đi. Nó rít lên và lùi vào bóng tối." },
+        { id: "shadow", label: "Rình từ trong bóng tối", best: true, when: "shade", effects: { stamina: -3 }, result: "Đèn đã được che. Nó tưởng nhà trống, lặp lại câu ấy thêm hai lần rồi bỏ đi." },
+        { id: "ask", label: "Hỏi vọng ra một câu", cond: "social", effects: { stamina: -4 }, result: "Nó trả lời lệch giọng. Bạn im lặng, và lát sau nó bỏ cuộc.",
+          bad: { effects: { door: -9, morale: -5 }, result: "Nghe bạn đáp lại, nó chuyển sang đập cửa dữ dội." } },
+        { id: "door", label: "Mở cửa ra xem", effects: { health: -14, door: -6, morale: -5 }, illness: "wound", p: 0.5, result: "Thứ đứng ngoài kia chỉ mượn giọng. Bạn đóng sập cửa lại khi tay đã rướm máu." },
+        { id: "wait", label: "Bịt tai và chờ", effects: { door: -5, morale: -6 }, result: "Giọng ấy gọi suốt đêm, càng lúc càng khẩn thiết." },
+      ],
+    },
+    climber: {
+      name: "Kẻ Leo Tường", from: 15,
+      sign: "Trên mảng tường ngoài ban công có tiếng móng tay cào từng nhịp.",
+      weak: "Kẻ Leo Tường bám theo ban công. Bịt cửa sổ, dây chuông báo động hoặc ánh đèn mạnh đều chặn được nó.",
+      text: "Một bàn tay dài ngoằng bám lên lan can ban công. Cái đầu nghiêng nghiêng áp sát ô cửa kính.",
+      away: { window: -14, loseFood: true },
+      choices: [
+        { id: "shadow", label: "Tắt hẳn đèn khi nó áp sát", best: true, when: "shade", effects: { stamina: -4 }, result: "Ô cửa vừa còn lờ mờ bỗng tối hẳn. Nó mất phương hướng và trượt khỏi mép tường." },
+        { id: "blocked", label: "Giữ chặt khung cửa đã bịt", best: true, when: "blocked", effects: { stamina: -5 }, result: "Nó cào mãi trên lớp vải bịt kín rồi tuột xuống tầng dưới." },
+        { id: "alarm", label: "Giật dây chuông báo động", best: true, when: "alarm", effects: { noise: 6 }, result: "Tiếng chuông inh ỏi ngay ngoài ban công làm nó giật mình ngã khỏi lan can." },
+        { id: "shine", label: "Rọi đèn thẳng vào mặt nó", best: true, when: "light", effects: { light: true, stamina: -4 }, result: "Ánh sáng làm nó co rúm lại và buông tay." },
+        { id: "chair", label: "Dùng ghế chặn cửa sổ", effects: { window: -8, stamina: -8 }, result: "Bạn ghì chiếc ghế vào khung cửa. Kính rạn thêm một đường." },
+        { id: "run", label: "Lui vào trong và mặc kệ", effects: { window: -14, loseFood: true, morale: -4 }, result: "Nó thò tay qua khe cửa sổ, quơ mất một phần đồ ăn rồi biến mất." },
+      ],
+    },
+    fog: {
+      name: "Bầy Sương", from: 8,
+      sign: "Ngoài sân có một lớp sương trắng đục đang dâng lên, mang theo mùi khét quen thuộc.",
+      weak: "Bầy Sương tràn lên sau cơn mưa nhiễm. Đeo khẩu trang hoặc bịt kín khe cửa.",
+      text: "Một làn sương đặc lùa vào qua khe cửa. Trong sương lờ mờ có những bóng người đứng bất động dưới sân.",
+      away: { hygiene: -12, morale: -4 },
+      choices: [
+        { id: "mask", label: "Đeo khẩu trang và ngồi chờ", best: true, when: "mask", effects: { stamina: -3 }, result: "Lớp khẩu trang giữ lại mùi khét. Gần sáng, sương tan dần." },
+        { id: "seal", label: "Lấy vải bịt kín các khe cửa", best: true, need: { cloth: 1 }, effects: { cloth: -1 }, result: "Bạn nhét vải vào từng khe. Căn phòng vẫn còn dễ thở." },
+        { id: "tape", label: "Dán băng keo quanh khung cửa", best: true, need: { tape: 1 }, effects: { tape: -1 }, result: "Băng keo dán kín mép cửa, sương không lọt vào được nữa." },
+        { id: "wet", label: "Bịt mũi bằng áo tẩm nước", best: true, need: { cleanWaterL: 0.5 }, effects: { water: -0.5, stamina: -4 }, result: "Tấm áo ướt lọc bớt mùi khét. Bạn nằm sát sàn chờ sương tan." },
+        { id: "air", label: "Mở toang cửa sổ cho thoáng", effects: { health: -8, window: -4, morale: -4 }, illness: "fever", p: 0.7, result: "Sương ùa vào còn dày hơn. Bạn chật vật đóng lại cửa sổ." },
+        { id: "bear", label: "Cố chịu đựng", effects: { health: -6, hygiene: -10 }, illness: "fever", p: 0.6, result: "Bạn ho sặc sụa suốt đêm trong làn sương." },
+      ],
+    },
+    shift: {
+      name: "Người Ca Đêm", from: 21, boss: true,
+      sign: "Từ xa vọng lại tiếng ủng nặng nề và tiếng còi ca đều đặn như ở nhà máy.",
+      weak: "Người Ca Đêm từng là công nhân Đông Hải. Nó dừng lại khi nghe tiếng còi ca quen thuộc và sợ ánh đèn mạnh bất ngờ.",
+      text: "Cả tầng bốn rung lên. Qua mắt thần, bạn thấy một người khổng lồ mặc áo ca đêm của nhà máy Đông Hải, tấm thẻ tên cháy xém đung đưa trước ngực.",
+      away: { door: -22, window: -14, loseFood: true },
+      choices: [
+        { id: "whistle", label: "Phát lại tiếng còi ca trên radio", best: true, when: "radio", effects: { noise: 10 }, result: "Tiếng còi ca vang lên. Nó khựng lại, chậm rãi quay người đi về phía nhà máy." },
+        { id: "flash", label: "Bật đèn chói ngay lúc nó áp tới", best: true, when: "shade", effects: { light: true, door: -4, stamina: -6 }, result: "Từ trong bóng tối, luồng sáng bật thẳng vào mắt nó. Nó gầm lên và lảo đảo lùi xa." },
+        { id: "neighbors", label: "Gọi hàng xóm cùng giữ tầng bốn", best: true, when: "allies", effects: { door: -4, morale: 6 }, result: "{allies} cả tầng đồng loạt dội tiếng động. Người Ca Đêm bị vây tiếng vang tứ phía và rút xuống." },
+        { id: "braced", label: "Ghì chặt cánh cửa đã chèn", best: true, when: "brace", effects: { door: -8, stamina: -10 }, result: "Tấm chèn giữ được. Mỗi cú va làm bạn tê dại cả vai, nhưng cánh cửa vẫn đứng vững." },
+        { id: "pan", label: "Gõ nồi theo nhịp còi ca", best: true, effects: { door: -6, stamina: -10, noise: 12 }, result: "Tiếng gõ đều đặn như hồi còi giao ca. Người Ca Đêm dừng tay, đứng im một lúc lâu rồi quay đi." },
+        { id: "hold", label: "Dùng cả sức mình đỡ cửa", effects: { door: -12, health: -10, stamina: -12 }, result: "Bạn đỡ từng cú húc. Cửa nứt một đường dài trước khi nó chịu bỏ đi." },
+        { id: "flee", label: "Nấp kín và chờ trời sáng", effects: { door: -16, window: -10, morale: -8, loseFood: true }, result: "Nó càn qua khung cửa, và bạn chỉ dám nín thở nghe mọi thứ đổ vỡ." },
+      ],
+    },
+  };
+})();
+</script>
+  <script>
 (function () {
   const D = window.GAME_DATA;
   const SAVE_KEY = "nkck_run_v1";
@@ -1764,6 +1895,8 @@ window.GAME_DATA.sideEvents = [
     const ahead = [1, 2, 3].map((n) => day + n).filter((d) => d <= 24);
     const t = ahead.find((d) => c.threats[d] && c.threats[d].level >= 2);
     if (t) out.push(span(t, 0) + ": có thể có đột nhập ban đêm.");
+    const mo = ahead.find((d) => c.monsters && c.monsters[d]);
+    if (mo) out.push(span(mo, 2) + ": một ca H-17 biến dị có thể lảng vảng quanh khu nhà vào ban đêm.");
     const x = ahead.find((d) => c.weather[d].toxic && !c.weather[d - 1].toxic);
     if (x) out.push(span(x, 1) + ": gió từ nhà máy có thể mang theo mưa nhiễm H-17.");
     const b = c.block;
@@ -1999,6 +2132,10 @@ window.GAME_DATA.sideEvents = [
     saved.messages = saved.messages || [];
     saved.sideSeen = saved.sideSeen || [];
     saved.journalAll = saved.journalAll || [];
+    saved.lore = saved.lore || [];
+    saved.lateQueue = saved.lateQueue || [];
+    if (saved.clock.phase === "survive" && (saved.clock.slot !== "night" || !saved.night)) { saved.clock.slot = "day"; saved.night = null; }
+    if (saved.cal && !saved.cal.monsters) saved.cal.monsters = makeMonsters(saved.cal.weather, saved.cal.threats, saved.difficulty === "easy");
     Engine.state = saved;
     emit();
     return true;
@@ -2263,7 +2400,9 @@ window.GAME_DATA.sideEvents = [
     const s = Engine.state, id = (s.prepPlan || {})[locId];
     if (!id) return;
     delete s.prepPlan[locId];
-    s.pendingEvent = Object.assign({ prep: true }, clone(D.prepEvents.find((e) => e.id === id)));
+    const ev = D.prepEvents.find((e) => e.id === id);
+    if (!ev.choices.some((c) => !prepWhy(c))) return;
+    s.pendingEvent = Object.assign({ prep: true }, clone(ev));
   }
   function prepWhy(c) {
     const s = Engine.state;
@@ -2497,7 +2636,29 @@ window.GAME_DATA.sideEvents = [
     }
     const loc = pickOne(["lobby_ruin", "mart_ruin", "roof", "school"]);
     const from = pickOne([11, 13, 14, 17, 19, 20]);
-    return { weather, threats, block: { loc, from, to: from + 1 }, seed: Math.floor(Math.random() * 100) };
+    const seed = Math.floor(Math.random() * 100);
+    return { weather, threats, block: { loc, from, to: from + 1 }, seed, monsters: makeMonsters(weather, threats, easy) };
+  }
+
+  // Lịch biến dị H-17: 4–5 đêm mỗi ván, ưu tiên rơi vào đêm vốn đã có mối nguy.
+  function makeMonsters(weather, threats, easy) {
+    const plan = {};
+    const pick = (lo, hi) => {
+      const days = [];
+      for (let d = lo; d <= hi; d++) if (!plan[d]) days.push(d);
+      const apart = days.filter((d) => !plan[d - 1] && !plan[d + 1]);
+      const pool = apart.length ? apart : days;
+      const hot = pool.filter((d) => threats[d] && threats[d].level >= 2);
+      return pickOne(hot.length ? hot : pool);
+    };
+    const boss = Object.keys(threats).map(Number).filter((d) => d >= 21 && threats[d].level >= 4).pop() || 22;
+    plan[boss] = "shift";
+    const wet = Object.keys(weather).map(Number).find((d) => weather[d].toxic);
+    if (wet && !easy) plan[wet + 1] = "fog";
+    plan[pick(11, 13)] = "listener";
+    plan[pick(14, 16)] = "caller";
+    plan[pick(17, 20)] = "climber";
+    return plan;
   }
 
   function visitorOf(id) { return D.visitors.concat([D.rainVisitor, D.lucidVisitor]).find((v) => v.id === id); }
@@ -2632,7 +2793,8 @@ window.GAME_DATA.sideEvents = [
       const b = Engine.state.cal.block;
       if (b && b.from === day) addLog("Lối tới " + placeOf(b.loc).name + " bị chặn tới hết ngày " + b.to + ".");
     }
-    if (day !== 15) { const visit = visitEvent(day); if (visit) list.push(visit); }
+    // Lượt chơi thường: khách gõ cửa tới lúc bắt đầu ban đêm. Lịch cố định giữ lối cũ.
+    if (day !== 15 && !Engine.state.cal) { const visit = visitEvent(day); if (visit) list.push(visit); }
     return list;
   }
 
@@ -2800,7 +2962,7 @@ window.GAME_DATA.sideEvents = [
 
   function doTask(key) {
     const s = Engine.state, [id, n] = key.split(":"), i = Number(n), p = promiseOf(id);
-    if (s.pendingEvent || !p || !promiseIs(id, "active") || promises()[id].steps.includes(i)) return;
+    if (s.pendingEvent || isNight() || !p || !promiseIs(id, "active") || promises()[id].steps.includes(i)) return;
     const t = p.steps[i];
     if (!t || taskWhy(t)) return;
     if (t.give) takeAny(t.give.find((x) => totalCount(x) >= (t.n || 1)), t.n || 1);
@@ -2976,6 +3138,7 @@ window.GAME_DATA.sideEvents = [
     applyEffects(choice.effects || {});
     if (ev.meet) tripFx(choice.effects, choice.danger);
     if (ev.visitor) meetVisitor(ev.visitor, choice.id);
+    if (ev.monster) faceMonster(ev, choice);
     if (choice.promise) answerPromise(choice);
     if (choice.habit) {
       const s = Engine.state;
@@ -3005,6 +3168,7 @@ window.GAME_DATA.sideEvents = [
     if (ev.meet && leave && Engine.state.scavenge) { returnHome(); return; }
     if (Engine.state._afterEvent) {
       const mode = Engine.state._afterEvent;
+      if ((Engine.state.lateQueue || []).length) { Engine.state.pendingEvent = Engine.state.lateQueue.shift(); emit(); return; }
       Engine.state._afterEvent = null;
       Engine.state.flags.watching = mode === "watch";
       resolveNight();
@@ -3047,7 +3211,7 @@ window.GAME_DATA.sideEvents = [
   }
   // Lần lục tiếp theo làm nguy hiểm tăng bao nhiêu.
   function searchRisk() {
-    const s = Engine.state, dark = !totalCount("flashlight") && skyAt(s.clock.day).today.includes("Âm");
+    const s = Engine.state, dark = !totalCount("flashlight") && (s.scavenge.night || skyAt(s.clock.day).today.includes("Âm"));
     return Math.max(4, (s.scavenge.got.length ? 18 : 14) - s.skills.scavenge * 2 - (hasHabit("quiet_step") ? 2 : 0) + (hasHabit("bold") ? 3 : 0) + (dark ? 10 : 0) + (placeOf(s.scavenge.locId).risk || 0) - (carrying("tools") ? 1 : 0) + (s.scavenge.locId === "dieu_home" && !s.flags.dieuAlive ? 10 : 0));
   }
 
@@ -3105,25 +3269,32 @@ window.GAME_DATA.sideEvents = [
   }
 
   function goScavenge(locId) {
-    const s = Engine.state;
+    const s = Engine.state, sneak = isNight();
+    if (sneak) {
+      if (s.pendingEvent) return;
+      const why = sneakWhy();
+      if (why) return fail("Chưa lén ra được", "Lý do: " + why + ".");
+    }
     if (s.clock.day < 4) { s.modal = { title: "Chưa ra ngoài", text: "Ba ngày đầu đường còn bị chặn." }; emit(); return; }
     if (s.stats.stamina < 25) { s.modal = { title: "Mệt quá", text: "Thể lực dưới 25, không ra ngoài được." }; emit(); return; }
-    if (usedToday("scavenge")) return fail("Đã ra ngoài", "Mỗi ngày chỉ ra ngoài được một chuyến.");
+    if (!sneak && usedToday("scavenge")) return fail("Đã ra ngoài", "Mỗi ngày chỉ ra ngoài được một chuyến.");
     if (tripsLeft() <= 0) return fail("Hết lượt ra ngoài", "Thử thách Cố thủ chỉ cho ra ngoài 4 chuyến.");
     const place = D.scavengeLocations.find((l) => l.id === locId);
     if (placeWhy(place)) return fail(place.name, "Chưa vào được: " + placeWhy(place) + ".");
     if (locId === "dieu_home" && s.flags.dieuAlive && s.flags.dieuTrust < 30) return fail("Cửa 4A khóa", "Cô Diệu chưa mời bạn vào.");
-    if (!spendAp(2)) { s.modal = { title: "Hết việc", text: "Hôm nay không còn thời gian ra ngoài." }; emit(); return; }
+    if (sneak) addStamina(-8);
+    else if (!spendAp(2)) { s.modal = { title: "Hết việc", text: "Hôm nay không còn thời gian ra ngoài." }; emit(); return; }
     const weather = skyAt(s.clock.day);
     s.screen = "scavenge";
     const meet = Math.random() < (place.extra ? 0.6 : place.risk < 0 ? 0.25 : 0.45);
     s.scavenge = { locId, danger: Math.max(0, (weather.today.includes("Mưa lớn") ? 18 : 10) + (isTrial("siege") ? 10 : 0) + (totalCount("shoes") ? 0 : 6) + (place.start || 0)), found: [], got: [], searches: 0, kit: (s.kit || []).filter(kitHave).slice(0, 2), meetAt: meet ? (Math.random() < 0.4 ? 1 : 2) : 0 };
+    if (sneak) Object.assign(s.scavenge, { night: true, danger: s.scavenge.danger + 15, meetAt: 0, limit: totalCount("flashlight") ? 4 : 2 });
     s.places[locId] = { left: placeLeft(locId), day: s.clock.day };
     markToday("scavenge");
     addSkill("scavenge");
     s.trips = (s.trips || 0) + 1;
-    s.watched = clamp((s.watched || 0) + Math.round((locId === "dieu_home" ? 0 : place.extra ? 18 : (place.risk || 0) < 0 ? 5 : 12) * (hasHabit("hidden") ? 0.5 : 1)), 0, 100);
-    s.dayNotes.push("ra ngoài lục đồ");
+    s.watched = clamp((s.watched || 0) + Math.round((locId === "dieu_home" ? 0 : place.extra ? 18 : (place.risk || 0) < 0 ? 5 : 12) * (hasHabit("hidden") ? 0.5 : 1) * (sneak ? 0.4 : 1)), 0, 100);
+    s.dayNotes.push(sneak ? "lén ra ngoài lúc đêm" : "ra ngoài lục đồ");
     if (weather.rain && !totalCount("raincoat") && Math.random() < 0.45) addIllness("fever");
     if (isTrial("outbreak") && locId !== "dieu_home" && Math.random() < (totalCount("mask") ? 0.1 : 0.25)) {
       addIllness("fever");
@@ -3160,7 +3331,7 @@ window.GAME_DATA.sideEvents = [
     const s = Engine.state, trip = s.scavenge;
     if (!trip || s.pendingEvent) return;
     const loc = D.scavengeLocations.find((l) => l.id === trip.locId);
-    if (trip.searches >= 4) return fail("Đã lục hết", "Chỗ này không còn gì để lục hôm nay.");
+    if (trip.searches >= searchLimit()) return fail("Đã lục hết", trip.night && trip.limit < 4 ? "Không có đèn pin, ban đêm chỉ mò được 2 lần." : "Chỗ này không còn gì để lục hôm nay.");
     trip.danger = clamp(trip.danger + searchRisk(), 0, 100);
     trip.searches += 1;
     const inDieu = trip.locId === "dieu_home";
@@ -3178,7 +3349,7 @@ window.GAME_DATA.sideEvents = [
     if (clues.length) {
       addItem(clues[0], 1, "stash");
       gainClue(item(clues[0]).clue);
-      s.modal = { title: item(clues[0]).name, text: D.clueText[item(clues[0]).clue] };
+      s.modal = { title: item(clues[0]).name, text: D.clueText[item(clues[0]).clue] + (clues[0] === "h17_file" && monsterPlan() ? "\n\n" + D.monsterFile : "") };
       trip.found.push(item(clues[0]).name);
     } else if (rec.left > 0 && Math.random() < (s.difficulty === "easy" ? 0.9 : 0.85) + (hasHabit("bold") ? 0.1 : 0) - (isTrial("siege") ? 0.15 : 0)) {
       // Khi sắp cạn nước hoặc đồ ăn, người chơi ưu tiên tìm đúng thứ đang thiếu.
@@ -3202,6 +3373,14 @@ window.GAME_DATA.sideEvents = [
         s.modal = { title: "Nhà cô Diệu", text: "Bạn cất món đồ vào túi. Cô Diệu đứng ở cửa bếp, thấy hết, và không nói gì." };
       }
     } else trip.found.push("kệ trống");
+    // Ban đêm thỉnh thoảng gặp món hiếm bị bỏ quên.
+    if (trip.night && !clues.length && (trip.rare || 0) < 2 && Math.random() < 0.4) {
+      const rare = pickOne(D.nightLoot);
+      trip.rare = (trip.rare || 0) + 1;
+      addItem(rare, 1, "stash");
+      trip.got.push(rare);
+      trip.found.push(item(rare).name);
+    }
     findTask(trip.locId);
     if (trip.danger >= 100) {
       s.stats.health = clamp(s.stats.health - 10 - Math.floor(Math.random() * 9), 0, 100);
@@ -3209,6 +3388,7 @@ window.GAME_DATA.sideEvents = [
       report("Phải bỏ chạy", "Có tiếng chân rất gần. Bạn lao ra cửa, va vào khung sắt và chạy một mạch về nhà.");
       s.screen = "home";
       s.scavenge = null;
+      if (trip.night) { checkDeath(); if (!s.summary) sneakBack(); return; }
     } else if (trip.meetAt && trip.searches === trip.meetAt && s.stats.health > 0) s.pendingEvent = meetingFor(trip.locId);
     checkDeath();
     emit();
@@ -3235,6 +3415,7 @@ window.GAME_DATA.sideEvents = [
     } else if (trip && trip.danger >= 40) s.stats.morale = clamp(s.stats.morale - 2, 0, 100);
     s.screen = "home";
     s.scavenge = null;
+    if (trip && trip.night) return sneakBack();
     maybeSideEvent();
     emit();
   }
@@ -3246,7 +3427,11 @@ window.GAME_DATA.sideEvents = [
     if (porridge && s.skills.cook < 1) return fail("Chưa biết nấu cháo", "Cần Nấu ăn cấp 1. Nấu vài bữa cơm trước đã.");
     if (!cookHeat()) return fail("Không có lửa", "Mất điện rồi. Cần lắp bếp ga, hoặc có 1 gỗ để đốt.");
     if (s.home.cleanWaterL < water && totalCount("water_15") <= 0) return fail("Thiếu nước", "Nấu cần nước.");
-    if (!spendAp(1) && s.clock.phase === "survive") return fail("Hết việc", "Không còn thời gian nấu.");
+    if (isNight()) {
+      if (usedToday("nightCook")) return fail("Đã nấu", "Ban đêm chỉ nấu được một bữa.");
+      if (s.stats.hunger >= 60) return fail("Chưa cần nấu", "Ban ngày đã qua. Đêm chỉ nấu khi đói.");
+      markToday("nightCook");
+    } else if (!spendAp(1) && s.clock.phase === "survive") return fail("Hết việc", "Không còn thời gian nấu.");
     lightFire();
     drink(water);
     if (!s.flags.riceLeft) {
@@ -3271,7 +3456,12 @@ window.GAME_DATA.sideEvents = [
   // Số việc mỗi hành động tốn, và lý do không bấm được (để giao diện làm mờ nút).
   const AP_COST = { cook: 1, porridge: 1, read: 1, rest: 1, tap: 1, filter: 1, repair: 1, block: 1, clean: 1, radio: 1, dieu: 1, lock: 1, stove: 1 };
   function actionInfo(kind) {
-    const s = Engine.state, ap = AP_COST[kind] || 0, has = totalCount;
+    const s = Engine.state, has = totalCount;
+    const nite = isNight();
+    if (nite && !NIGHT_FREE.includes(kind)) return { ap: 0, why: "để ban ngày", extra: "" };
+    if (nite && (kind === "cook" || kind === "porridge") && usedToday("nightCook")) return { ap: 0, why: "đã nấu", extra: "" };
+    if (nite && (kind === "cook" || kind === "porridge") && s.stats.hunger >= 60) return { ap: 0, why: "chỉ nấu khi đói", extra: "" };
+    const ap = nite ? 0 : AP_COST[kind] || 0;
     const checks = {
       drink: () => s.home.cleanWaterL <= 0 && !has("water_15") && s.home.rainWaterL < 0.5 && "hết nước",
       eat: () => !readyFood().length && "hết món sẵn",
@@ -3311,6 +3501,7 @@ window.GAME_DATA.sideEvents = [
     const s = Engine.state;
     s.modal = null;
     if (s.pendingEvent) return;
+    if (isNight() && !NIGHT_FREE.includes(kind)) return fail("Trời đã tối", "Việc này để ban ngày hãy làm.");
     const weather = skyAt(s.clock.day) || skyAt(1);
 
     if (kind === "drink") {
@@ -3446,10 +3637,11 @@ window.GAME_DATA.sideEvents = [
       s.dayNotes.push("nghe đài");
       const learn = s.clock.day >= 5 && s.clock.day < 10 && !s.flags.metalHint && !s.flags.clues.includes(3);
       if (learn) s.flags.metalHint = true;
-      report("Radio", radioReport() + (learn ? "\n\nMột giọng lạ chen vào sóng: “Ra khỏi nhà thì mang theo thứ gì bằng sắt. Thấy ai giật mình vì tiếng sắt thì tránh xa.” Bạn đã biết thêm cách Gõ kim loại khi có khách tới cửa." : ""));
+      const lore = radioLore();
+      report("Radio", radioReport() + (learn ? "\n\nMột giọng lạ chen vào sóng: “Ra khỏi nhà thì mang theo thứ gì bằng sắt. Thấy ai giật mình vì tiếng sắt thì tránh xa.” Bạn đã biết thêm cách Gõ kim loại khi có khách tới cửa." : "") + lore);
       if (s.clock.day >= 21 && !s.flags.heardHarbor) {
         s.flags.heardHarbor = true;
-        report("Đài", "Đài nhắc lại, rõ hơn lần trước: cảng số 3 còn một chuyến, chỉ người có giấy tờ, mang nước theo.");
+        report("Đài", "Đài nhắc lại, rõ hơn lần trước: cảng số 3 còn một chuyến, chỉ người có giấy tờ, mang nước theo." + lore);
       }
     } else if (kind === "charge") {
       if (s.home.gridPower) s.phoneBattery = 100;
@@ -3508,7 +3700,7 @@ window.GAME_DATA.sideEvents = [
   }
   function craft(id) {
     const s = Engine.state, c = D.crafts.find((x) => x.id === id);
-    if (!c || s.pendingEvent || s.clock.phase !== "survive" || s.summary) return;
+    if (!c || s.pendingEvent || isNight() || s.clock.phase !== "survive" || s.summary) return;
     if (c.needs && !built(c.needs)) return fail(c.name, "Chưa có đồ để thay pin.");
     s.modal = null;
     const why = craftWhy(c);
@@ -3540,7 +3732,7 @@ window.GAME_DATA.sideEvents = [
   }
   function salvage() {
     const s = Engine.state;
-    if (s.pendingEvent || s.clock.phase !== "survive" || s.summary) return;
+    if (s.pendingEvent || isNight() || s.clock.phase !== "survive" || s.summary) return;
     const info = salvageInfo();
     if (info.why) return fail("Tháo đồ trong nhà", "Chưa làm được: " + info.why + ".");
     const next = D.salvage[s.salvaged || 0];
@@ -3598,6 +3790,7 @@ window.GAME_DATA.sideEvents = [
 
   function trade(who, kind) {
     const s = Engine.state, key = who + "-" + kind;
+    if (isNight()) return fail("Trời đã tối", "Việc đổi đồ để ban ngày.");
     const why = tradeWhy(key);
     if (why) return fail("Chưa đổi được", why[0].toUpperCase() + why.slice(1) + ".");
     const takeCan = () => takeAny(totalCount("can_fish") ? "can_fish" : "can_meat", 1);
@@ -3625,15 +3818,231 @@ window.GAME_DATA.sideEvents = [
     emit();
   }
 
+  // ---- Ban đêm ----
+  const NIGHT_FREE = ["drink", "eat", "treat", "cook", "porridge", "lamp", "charge"];
+  const isNight = () => !!Engine.state && Engine.state.clock.phase === "survive" && Engine.state.clock.slot === "night";
+  const searchLimit = () => (Engine.state.scavenge && Engine.state.scavenge.limit) || 4;
+  const monsterPlan = () => (Engine.state.cal && Engine.state.cal.monsters) || null;
+  const monsterAt = (day) => (monsterPlan() || {})[day] || "";
+  const knowsWeak = (id) => Engine.state.flags.clues.includes(3) || (Engine.state.lore || []).includes(id);
+
+  // Sự kiện tối và khách gõ cửa của đêm nay, chỉ lấy một lần.
+  function duskEvents() {
+    const s = Engine.state, day = s.clock.day;
+    if (s.flags["seenEvening" + day]) return [];
+    const list = [storyEventFor(day, "evening")];
+    if (s.cal && day !== 15 && !(s.visitLog || []).some((v) => v.day === day)) list.push(visitEvent(day));
+    const out = list.filter(Boolean);
+    if (out.length) s.flags["seenEvening" + day] = true;
+    if (out.some((e) => e.id === "d09")) s.home.gridPower = false;
+    return out;
+  }
+
+  function startNight() {
+    const s = Engine.state;
+    if (s.pendingEvent || s.summary || s.scavenge || s.clock.phase !== "survive" || isNight()) return;
+    s.clock.slot = "night";
+    s.night = { done: "", line: "", calm: false, away: false };
+    s.clock.ap = 0;
+    s.clock.apMax = 1;
+    s.screen = "home";
+    s.eventQueue = duskEvents();
+    s.pendingEvent = s.eventQueue.shift() || null;
+    emit();
+  }
+
+  function lightSource() {
+    const s = Engine.state;
+    return totalCount("flashlight") ? "flashlight" : s.home.lantern > 0 ? "lantern" : s.home.gridPower ? "grid" : s.home.power >= 1 ? "power" : totalCount("candle") ? "candle" : "";
+  }
+  function useLight() {
+    const src = lightSource();
+    if (src === "candle") takeAny("candle", 1);
+    else if (src === "power") Engine.state.home.power -= 1;
+  }
+
+  function nightWhy(id) {
+    const s = Engine.state;
+    if (!isNight() || !s.night) return "chưa tới đêm";
+    if (s.night.done) return s.night.done === id ? "đã làm" : "đã chọn việc khác";
+    if (id === "shade") {
+      if (!s.home.lightsOn) return "đèn đang tắt";
+      if (!s.home.gridPower && !(s.home.lantern > 0) && s.home.power < 2 && !totalCount("candle")) return "hết nguồn sáng";
+    }
+    return "";
+  }
+  function nightAction(id) {
+    const s = Engine.state, a = D.nightActions.find((x) => x.id === id);
+    if (!a || s.pendingEvent || s.summary) return;
+    const why = nightWhy(id);
+    if (why) return fail(a.name, "Chưa làm được: " + why + ".");
+    s.night.done = id;
+    if (id === "brace") s.dayNotes.push("chèn cửa");
+    if (id === "shade") s.dayNotes.push("che đèn");
+    if (id === "sit") { applyEffects({ morale: 4 }); s.dayNotes.push("ngồi nghỉ trong bóng tối"); }
+    if (id === "listen") {
+      const m = D.monsters[monsterAt(s.clock.day)], t = threatAt(s.clock.day);
+      report("Nghe ngóng", m ? "Có dấu hiệu của " + m.name + ".\n\n" + m.sign + (knowsWeak(monsterAt(s.clock.day)) ? "\n\nĐiểm yếu: " + m.weak : "")
+        : t && t.level >= 2 ? "Đêm nay không thấy dấu hiệu biến dị, nhưng ngoài kia có động. Cửa vẫn có thể bị thử."
+        : "Hành lang yên ắng. Đêm nay có vẻ sẽ trôi qua êm.");
+    }
+    emit();
+  }
+
+  // Radio hé lộ một điểm yếu của biến dị sắp tới.
+  function radioLore() {
+    const s = Engine.state, plan = monsterPlan();
+    if (!plan || s.flags.clues.includes(3)) return "";
+    s.lore = s.lore || [];
+    const id = Object.keys(plan).map(Number).sort((a, b) => a - b)
+      .filter((d) => d >= s.clock.day && d <= s.clock.day + 6).map((d) => plan[d]).find((m) => !s.lore.includes(m));
+    if (!id) return "";
+    s.lore.push(id);
+    return "\n\nCảnh báo biến dị H-17: " + D.monsters[id].weak;
+  }
+
+  function allies() {
+    const f = Engine.state.flags, out = [];
+    if (f.dieuAlive && f.dieuTrust >= 40 && !f.dieuSick) out.push("cô Diệu");
+    if (f.lamBond) out.push("chú Lâm");
+    if (f.yenBond) out.push("Hải Yến");
+    if (f.naHome) out.push("chị Hạnh");
+    if (f.wallFriend) out.push("người hàng xóm tầng năm");
+    return out;
+  }
+  function monsterHas(when) {
+    const s = Engine.state, f = s.flags, done = s.night && s.night.done;
+    switch (when) {
+      case "dieu": return f.dieuAlive && f.dieuTrust >= 15 && !f.dieuSick;
+      case "light": return !!lightSource();
+      case "shade": case "brace": return done === when;
+      case "blocked": return !!s.home.windowBlocked;
+      case "alarm": return built("alarm");
+      case "mask": return totalCount("mask") > 0;
+      case "radio": return totalCount("radio") > 0 && (s.home.gridPower || s.home.power >= 1 || totalCount("battery") > 0);
+      case "allies": return allies().length > 0;
+      default: return true;
+    }
+  }
+  function scaled(fx) {
+    const s = Engine.state, k = (s.difficulty === "easy" ? 0.6 : 1), out = {};
+    Object.keys(fx || {}).forEach((key) => {
+      if (key === "light") return;
+      const v = fx[key];
+      const braced = key === "door" && s.night && s.night.done === "brace" ? 0.7 : 1;
+      out[key] = ["health", "door", "window", "morale"].includes(key) && v < 0 ? Math.round(v * k * braced * (s.flags.watching && (key === "door" || key === "window") ? 0.75 : 1)) : v;
+    });
+    return out;
+  }
+  function callerVoice() {
+    const f = Engine.state.flags;
+    return f.dieuAlive ? "cô Diệu" : "chú Lâm";
+  }
+
+  function monsterEvent(id) {
+    const s = Engine.state, m = D.monsters[id], known = knowsWeak(id);
+    const voice = callerVoice();
+    let pool = m.choices.filter((c) => !c.when || monsterHas(c.when)).map((c) => {
+      let src = c;
+      const fails = (c.cond === "quiet" && s.home.noise >= 40) || (c.cond === "social" && s.skills.social < 2 && !s.flags.watching);
+      if (fails) src = Object.assign({}, c, c.bad);
+      const fx = src.effects || {};
+      const names = allies().join(", ");
+      return {
+        c, good: !!c.best,
+        out: {
+          id: c.id, label: c.label, need: c.need, effects: scaled(fx), light: !!fx.light, ill: c.illness, p: c.p,
+          told: src.result.replace("{allies}", names ? names[0].toUpperCase() + names.slice(1) + " và" : "").replace(/\s+/g, " "),
+          mark: known && !!c.best && !fails, right: (!!c.best || c.cond === "social") && !fails,
+        },
+      };
+    });
+    pool = pool.filter((x) => !x.out.need || needOk(x.out.need));
+    // Tối đa 3 lựa chọn, ưu tiên cách vừa chuẩn bị trong đêm.
+    const prepped = (x) => (x.c.when === "shade" || x.c.when === "brace" ? 1 : 0);
+    const good = pool.filter((x) => x.good).sort((a, b) => prepped(b) - prepped(a)), rest = pool.filter((x) => !x.good);
+    const g = good.filter((x) => x.out.right).concat(good.filter((x) => !x.out.right)).slice(0, rest.length >= 2 ? 1 : 2);
+    const list = g.concat(rest.slice(0, 3 - g.length));
+    const shown = known ? list : shuffle(list);
+    const quietNote = id === "listener" && s.home.noise >= 40 ? " Căn nhà đã ồn ào suốt cả ngày." : "";
+    return {
+      id: "m_" + id, title: m.name, monster: id, boss: !!m.boss,
+      text: m.text.replace("{voice}", voice) + quietNote,
+      weak: known ? m.weak : "",
+      choices: shown.map((x) => x.out),
+    };
+  }
+
+  function faceMonster(ev, choice) {
+    const s = Engine.state, id = ev.monster, m = D.monsters[id];
+    s.night = s.night || {};
+    if (choice.light) useLight();
+    s.home.door = Math.round(s.home.door);
+    s.home.window = Math.round(s.home.window);
+    let extra = "";
+    if (choice.ill && Math.random() < choice.p * (s.difficulty === "easy" ? 0.6 : 1)) { addIllness(choice.ill); extra = choice.ill === "fever" ? " Người bạn nóng ran." : " Vết thương bắt đầu nhức."; }
+    if (id === "shift" && choice.id === "whistle" && !s.home.gridPower) { if (s.home.power >= 1) s.home.power -= 1; else takeAny("battery", 1); }
+    s.night.calm = !!choice.right;
+    s.night.line = choice.right ? "Nửa đêm " + m.name + " tìm tới. Mình đã đẩy lui được nó." : "Nửa đêm " + m.name + " tìm tới. Đêm ấy khó khăn hơn mình nghĩ.";
+    s.monstersFaced = (s.monstersFaced || []).concat([{ id, day: s.clock.day, ok: !!choice.right }]);
+    if (id === "shift" && choice.right) s.flags.beatShift = true;
+    s.lore = s.lore || [];
+    if (!s.lore.includes(id)) s.lore.push(id);
+    report(m.name, choice.told + extra);
+    s.modal.dawn = true;
+  }
+
+  function sneakWhy() {
+    const s = Engine.state;
+    if (!isNight()) return "chưa tới đêm";
+    if (s.clock.day < D.sneakFrom) return "từ ngày " + D.sneakFrom;
+    if (s.stats.stamina < 25) return "thể lực dưới 25";
+    if (tripsLeft() <= 0) return "hết lượt ra ngoài";
+    return "";
+  }
+  // Về nhà sau chuyến lén ra ngoài: nhà bỏ trống chịu thiệt hại rồi sang sáng.
+  function sneakBack() {
+    const s = Engine.state, id = monsterAt(s.clock.day);
+    s.night = s.night || {};
+    if (s.modal) s.modal.dawn = true;
+    s.night.away = true;
+    s.flags.watching = false;
+    if (id) {
+      const m = D.monsters[id];
+      applyEffects(scaled(m.away));
+      s.home.door = Math.round(s.home.door);
+      s.home.window = Math.round(s.home.window);
+      if (s.home.door <= 0 || s.home.window <= 0) applyEffects({ health: -15 });
+      s.night.line = "Trong lúc mình vắng nhà, " + m.name + " đã ghé qua căn 4B.";
+      s.monstersFaced = (s.monstersFaced || []).concat([{ id, day: s.clock.day, ok: false }]);
+      const before = s.modal ? s.modal.text + "\n\n" : "";
+      report("Nhà bị tấn công lúc bạn vắng mặt", before + m.name + " đã tìm tới trong lúc căn 4B không có ai.");
+      s.modal.dawn = true;
+    }
+    checkDeath();
+    if (s.summary) return;
+    resolveNight();
+  }
+
   function endDay(mode) {
     const s = Engine.state;
     if (s.pendingEvent) return;
     s.flags.watching = mode === "watch";
-    const evening = storyEventFor(s.clock.day, "evening");
-    if (evening && !s.flags["seenEvening" + s.clock.day]) {
-      s.flags["seenEvening" + s.clock.day] = true;
-      s.pendingEvent = evening;
-      if (evening.id === "d09") s.home.gridPower = false;
+    if (isNight()) {
+      const id = monsterAt(s.clock.day);
+      if (id) {
+        s._afterEvent = mode;
+        s.pendingEvent = monsterEvent(id);
+        emit();
+        return;
+      }
+      resolveNight();
+      return;
+    }
+    const evening = duskEvents();
+    if (evening.length) {
+      s.pendingEvent = evening[0];
+      s.lateQueue = evening.slice(1);
       s._afterEvent = mode;
       emit();
       return;
@@ -3645,7 +4054,8 @@ window.GAME_DATA.sideEvents = [
     const s = Engine.state, threat = threatAt(s.clock.day);
     if (!threat) return 0;
     let dmg = threat.door || 0;
-    if (s.clock.day === 18) dmg = s.home.lightsOn && !s.home.windowBlocked ? threat.doorLit : threat.doorDark;
+    const n = s.night || {};
+    if (s.clock.day === 18) dmg = s.home.lightsOn && !s.home.windowBlocked && n.done !== "shade" ? threat.doorLit : threat.doorDark;
     // Bị vây: kẻ tấn công đông và kéo dài, then cửa đỡ được ít hơn.
     const siege = isTrial("siege");
     dmg *= (siege ? [1, 0.9, 0.8, 0.7] : [1, 0.8, 0.65, 0.5])[s.home.doorLevel] || 1;
@@ -3656,6 +4066,9 @@ window.GAME_DATA.sideEvents = [
     if (built("alarm") && dmg > 0) dmg = Math.max(0, dmg - 3);
     if (hasHabit("light_sleep")) dmg *= 0.75;
     if (siege) dmg *= 1.6;
+    if (n.done === "brace") dmg *= 0.7;
+    if (n.calm) dmg *= 0.5; // đẩy lui được biến dị thì đợt tấn công cũng yếu đi
+    if (n.away) dmg *= 1.6;
     return s.difficulty === "easy" ? dmg * 0.8 : dmg;
   }
 
@@ -3685,12 +4098,13 @@ window.GAME_DATA.sideEvents = [
 
   function resolveNight() {
     const s = Engine.state;
-    const threat = threatAt(s.clock.day);
+    const threat = threatAt(s.clock.day), n = s.night || {};
     let doorDmg = 0;
     if (threat) {
       doorDmg = doorHit(s.flags.watching);
       s.home.door = clamp(Math.round(s.home.door - doorDmg), 0, 100);
-      if (threat.window) s.home.window = clamp(Math.round(s.home.window - threat.window * (s.home.windowBlocked ? 0.4 : 1)), 0, 100);
+      const nk = n.away ? 1.5 : n.calm ? 0.5 : 1;
+      if (threat.window) s.home.window = clamp(Math.round(s.home.window - threat.window * nk * (s.home.windowBlocked ? 0.4 : 1)), 0, 100);
       if (s.home.window <= 0) {
         s.stats.health = clamp(s.stats.health - 12, 0, 100);
         applyEffects({ loseFood: true });
@@ -3713,11 +4127,11 @@ window.GAME_DATA.sideEvents = [
     if (threat && threat.level >= 3 && s.stats.morale < 30 && Math.random() < 0.4) addIllness("insomnia");
     else if (!threat && !s.flags.watching) s.illness = s.illness.filter((x) => x !== "insomnia");
     // Ngủ mà bị đập cửa thì hồi ít hơn; mỗi ngày hao tự nhiên 10.
-    let stamGain = s.flags.watching ? 8 : doorDmg > 0 ? 35 : 55;
+    let stamGain = s.flags.watching ? 8 : n.away ? 20 : doorDmg > 0 ? 35 : 55;
     if (built("cot")) stamGain += 6;
     if (hasIllness("insomnia")) stamGain *= 0.5;
     s.stats.stamina = clamp(s.stats.stamina + stamGain - 10, 0, 100);
-    if (!s.flags.watching) s.stats.morale = clamp(s.stats.morale + 2, 0, 100);
+    if (!s.flags.watching && !n.away) s.stats.morale = clamp(s.stats.morale + 2, 0, 100);
 
     const weather = skyAt(s.clock.day);
     const loss = nightLoss();
@@ -3812,7 +4226,7 @@ window.GAME_DATA.sideEvents = [
       addLog("Có người theo dấu bạn về tận 4B và thử cửa giữa đêm.");
     }
 
-    writeJournal(doorDmg, catLine + (caught ? "\nDạo này mình ra ngoài nhiều nên có kẻ lần theo tới tận cửa. Nên ở yên vài hôm." : ""));
+    writeJournal(doorDmg, catLine + (n.line ? "\n" + n.line : n.away && doorDmg > 0 ? "\nLúc mình lén ra ngoài, cửa nhà bị đập mạnh hơn hẳn." : "") + (caught ? "\nDạo này mình ra ngoài nhiều nên có kẻ lần theo tới tận cửa. Nên ở yên vài hôm." : ""));
     if (s.stats.health <= 0) {
       finishRun("lights_out", deathCause());
       return;
@@ -3828,6 +4242,7 @@ window.GAME_DATA.sideEvents = [
     s.clock.apMax = s.clock.ap;
     s.flags.missForecast = false;
     s.clock.slot = "day";
+    s.night = null;
     s.home.gridPower = s.clock.day <= 9; // tắt lúc 19:14 ngày 9, xem endDay
     s.flags.watching = false;
     s.dayNotes = [];
@@ -4139,6 +4554,7 @@ window.GAME_DATA.sideEvents = [
     if (f.sonTruth && (id === "truth_tape" || id === "control_room" || id === "door_ajar")) lines.push(id === "door_ajar" ? "Cô Diệu đặt ảnh Tuấn cạnh radio. Thỉnh thoảng mình thấy cô mỉm cười nhìn tấm ảnh." : "Mình ghi thêm tên Tuấn bên cạnh tên Khoa.");
     if (f.wallFriend && (id === "light_on" || id === "door_ajar" || id === "three_lamps")) lines.push("Từ tầng năm vẫn vọng xuống ba tiếng gõ quen thuộc.");
     if (["light_on", "door_ajar", "three_lamps"].includes(id) && (Engine.state.built || []).length >= 2) lines.push("Những món mình tự tay đóng lấy vẫn ở đúng chỗ của chúng. Căn 4B giờ giống nhà hơn trước.");
+    if (f.beatShift) lines.push("Trong căn phòng của Người Ca Đêm ở nhà máy, người ta tìm thấy một tấm thẻ tên. Mình vẫn nhớ cái đêm kẻ ấy quay lưng rời khỏi tầng bốn.");
     if (f.cat) lines.push(id === "harbor" || id === "control_room" ? "Trước khi đi, mình để lại cho con mèo một ít đồ ăn." : id === "khoa_valve" ? "Con mèo chạy ra tận cửa đón cả hai." : id === "lam_workshop" ? "Con mèo chọn ngay chỗ ấm nhất cạnh máy phát." : id === "yen_clinic" ? "Con mèo nằm cuộn dưới gầm bàn của trạm xá." : "Con mèo nằm chắn ngang ngưỡng cửa như mọi đêm.");
     return lines.map((l) => "\n" + l).join("");
   }
@@ -4224,7 +4640,7 @@ window.GAME_DATA.sideEvents = [
   }
 
   function closeModal() { Engine.state.modal = null; emit(); }
-  function closeJournal() { Engine.state.screen = "home"; emit(); }
+  function closeJournal() { const s = Engine.state; if (s.modal && s.modal.dawn) s.modal = null; s.screen = "home"; emit(); }
 
   // ---- Mục tiêu trong ngày ----
   // rank: số nhỏ hiện trước, 0 là không cần. Mỗi nhóm (group) chỉ lấy một mục tiêu.
@@ -4325,6 +4741,11 @@ window.GAME_DATA.sideEvents = [
     if (kind === "home" && id === "drink" && dirtyDrink() && s.home.rainToxic) return { title: "Uống nước mưa nhiễm H-17?", text: "Uống thế này chắc chắn bạn sẽ bị sốt và mất 4 sức khỏe.", yes: "Vẫn uống" };
     if (kind === "home" && (skyAt(s.clock.day) || {}).toxic && id === "collect" && !actionInfo("collect").why) return { title: "Hứng nước mưa nhiễm H-17?", text: "Nước mưa trong kho sẽ bị nhiễm. Muốn lọc an toàn cần vải, bông băng hoặc khẩu trang dư.", yes: "Vẫn hứng" };
     if (kind === "home" && id === "collect" && s.home.rainToxic && s.home.rainWaterL >= 2 && !actionInfo("collect").why) return { title: "Hứng thêm vào kho đang nhiễm?", text: "Nước trong kho đang nhiễm H-17. Hứng thêm bây giờ thì phần nước mới cũng bị nhiễm. Lọc kho trước sẽ có lợi hơn.", yes: "Vẫn hứng" };
+    if (kind === "scavenge" && isNight()) {
+      if (sneakWhy() || placeWhy(placeOf(id))) return null;
+      const sick = !has("mask") && (id === "clinic" || ((skyAt(s.clock.day) || {}).toxic && id !== "dieu_home")) ? " Không có khẩu trang, bạn sẽ mất sức khỏe và dễ bị sốt." : "";
+      return { title: "Lén ra ngoài ban đêm?", text: "Căn 4B sẽ bỏ trống cả đêm. Nếu có thứ gì tấn công, thiệt hại sẽ nặng hơn. Sáng mai thể lực cũng hồi ít." + sick, yes: "Lén đi" };
+    }
     if (kind === "scavenge" && (skyAt(s.clock.day) || {}).toxic && id !== "dieu_home" && id !== "clinic" && !has("mask")) return { title: "Ra ngoài khi mưa nhiễm H-17?", text: "Không có khẩu trang, bạn sẽ mất 6 sức khỏe và có thể bị sốt.", yes: "Vẫn đi" };
     if (kind === "home" && id === "drink" && dirtyDrink()) return { title: "Uống nước mưa chưa lọc?", text: "Không còn nước sạch. Uống thế này có khoảng 3 phần 10 khả năng bị đau bụng." + (s.home.rainWaterL >= 2 ? " Bạn còn đủ nước mưa để lọc, tốn 1 việc." : ""), yes: "Vẫn uống" };
     if (kind === "salvage" && !salvageInfo().why) return { title: "Tháo " + salvageInfo().name + "?", text: "Nhận " + salvageInfo().get + ". Tốn 1 việc, ồn +15 và tinh thần −4. Cả ván chỉ tháo được 3 lần.", yes: "Tháo" };
@@ -4337,7 +4758,7 @@ window.GAME_DATA.sideEvents = [
     if (kind === "finish" && s.location === "home" && s.clock.prepMinutes >= 60) return { title: "Ngừng chuẩn bị?", text: "Còn " + s.clock.prepMinutes + " phút. Sau 14:00 bạn không mua đồ được nữa.", yes: "Đóng cửa, chờ còi" };
     if (kind === "night") {
       const why = nightDanger(id === "watch");
-      if (why.length) return { title: "Có thể không qua khỏi đêm nay", text: "Lý do: " + why.join(", ") + ". Bạn còn " + s.clock.ap + " việc để xoay xở.", yes: id === "watch" ? "Vẫn canh đêm" : "Vẫn ngủ" };
+      if (why.length) return { title: "Có thể không qua khỏi đêm nay", text: "Lý do: " + why.join(", ") + "." + (isNight() ? " Hãy ăn uống hoặc dùng thuốc trước nếu còn có thể." : " Bạn còn " + s.clock.ap + " việc để xoay xở."), yes: id === "watch" ? "Vẫn canh đêm" : id === "dusk" ? "Vẫn sang ban đêm" : "Vẫn ngủ" };
     }
     return null;
   }
@@ -4356,7 +4777,7 @@ window.GAME_DATA.sideEvents = [
     Engine, D, newRun, continueRun, hasSave, setScreen, travelPrep, buyItem, stashBag, installPrep,
     finishPrep, homeAction, resolveEvent, goScavenge, searchLoot, returnHome, trade, endDay,
     chooseEnding, endingReady, chooseIntro, closeModal, closeJournal, talkBay, checklist, waterDays,
-    foodPortions, bagStats, priceOf, totalCount, saveMeta, invCount, canChoose, toggleUpgrade, canRewind, rewindDay, actionInfo, usedToday, endingMissing, travelCost, tradeWhy, tradeOffers, placeWhy, BUY_MIN, lockPlan, placeLeft, placeNote, searchRisk, soldOut, prepNote, priceTier, staminaMax, cookHeat, openPhone, unreadCount, heldShards, goals, prepStep, choiceWhy, setKeepItem, morningStats, checkVisitor, checkWhy, knownChecks, checkLimit, signText, visitorOf, visitPlan, askBefore, nightsLeft, nearSpoil, nextFood, chooseMood, kitList, toggleKit, promiseList, doTask, skyAt, threatAt, tripsLeft, makeCalendar, forecasts, craftList, craft, salvageInfo, salvage, runScore,
+    foodPortions, bagStats, priceOf, totalCount, saveMeta, invCount, canChoose, toggleUpgrade, canRewind, rewindDay, actionInfo, usedToday, endingMissing, travelCost, tradeWhy, tradeOffers, placeWhy, BUY_MIN, lockPlan, placeLeft, placeNote, searchRisk, soldOut, prepNote, priceTier, staminaMax, cookHeat, openPhone, unreadCount, heldShards, goals, prepStep, choiceWhy, setKeepItem, morningStats, checkVisitor, checkWhy, knownChecks, checkLimit, signText, visitorOf, visitPlan, askBefore, nightsLeft, nearSpoil, nextFood, chooseMood, kitList, toggleKit, promiseList, doTask, skyAt, threatAt, tripsLeft, makeCalendar, forecasts, craftList, craft, salvageInfo, salvage, runScore, startNight, isNight, nightAction, nightWhy, sneakWhy, searchLimit, monsterAt, knowsWeak, makeMonsters,
   };
 })();
 </script>
@@ -4424,7 +4845,11 @@ window.GAME_DATA.sideEvents = [
   function home(s, weather) {
     const h = s.home;
     const lit = h.lightsOn && (h.gridPower || h.lantern > 0 || h.power >= 2 || N.totalCount("candle") > 0);
-    const [top, bottom] = skyOf(weather);
+    const night = s.clock.slot === "night", n = (night && s.night) || {};
+    const threat = night && N.threatAt(s.clock.day);
+    const foe = night ? (s.pendingEvent && s.pendingEvent.monster) || (n.done === "listen" && N.monsterAt(s.clock.day)) || "" : "";
+    const shadow = night && (foe || (threat && threat.level >= 2) || (s.pendingEvent && s.pendingEvent.visitor));
+    const [top, bottom] = night ? ["#070b14", "#1b2636"] : skyOf(weather);
     const wall = lit ? "#3a2e22" : "#1c1814";
     const bottles = Math.min(8, Math.ceil(h.cleanWaterL / 3));
     const cans = Math.min(8, Math.ceil(N.foodPortions() / 3));
@@ -4439,12 +4864,16 @@ window.GAME_DATA.sideEvents = [
       <rect y="222" width="800" height="88" fill="${lit ? "#271d14" : "#120f0c"}"/>
       <g clip-path="url(#pane)">
         <rect x="250" y="30" width="300" height="160" fill="url(#sky)"/>
+        ${night && !weather.rain ? `<circle cx="505" cy="62" r="14" fill="#d9e1ea" opacity="0.85"/><circle cx="498" cy="58" r="12" fill="#0b111c"/>${range(9).map((i) => `<circle cx="${262 + ((i * 67) % 280)}" cy="${38 + ((i * 29) % 40)}" r="1.1" fill="#cdd8e6" opacity="0.6"/>`).join("")}` : ""}
         ${city(s.clock.day, h.gridPower)}
         ${rain(weather.rain, 250, 30, 300, 160)}
         ${weather.toxic ? `<rect x="250" y="30" width="300" height="160" fill="#8fa34a" opacity="0.22"/>` : ""}
         ${weather.cold ? `<rect x="250" y="150" width="300" height="40" fill="#dfeaf0" opacity="0.22"/>` : ""}
         ${h.window < 45 ? `<path d="M520 30 L488 72 L502 96 L470 128 M488 72 L460 66 M502 96 L536 112" stroke="#e8eef0" stroke-width="2" fill="none" opacity="0.8"/>` : ""}
         ${h.window < 20 ? `<path d="M250 190 L286 146 L276 112 L312 90 M286 146 L330 158" stroke="#e8eef0" stroke-width="2.5" fill="none"/>` : ""}
+        ${foe === "fog" ? `<rect x="250" y="70" width="300" height="120" fill="#b8c4b0" opacity="0.45"/>` : ""}
+        ${foe === "climber" ? `<g fill="#040507"><path d="M330 190 q10 -90 60 -100 q40 10 44 100 Z"/><ellipse cx="398" cy="78" rx="17" ry="21" transform="rotate(25 398 78)"/><path d="M345 110 L300 60 L290 40 M425 112 L480 70 L500 56" stroke="#040507" stroke-width="8" fill="none"/></g><circle cx="393" cy="76" r="2.4" fill="#d7e37a"/><circle cx="405" cy="82" r="2.4" fill="#d7e37a"/>` : ""}
+        ${n.done === "shade" ? `<rect x="250" y="30" width="300" height="160" fill="#1a1612" opacity="0.78"/>` : ""}
         ${h.windowBlocked ? `<rect x="250" y="140" width="300" height="50" fill="#5d5142"/><path d="M250 140 H550 M330 140 V190 M430 140 V190" stroke="#8d7c64" stroke-width="3"/>` : ""}
       </g>
       <path d="M250 30 H550 V190 H250 Z M400 30 V190" stroke="#6b5238" stroke-width="8" fill="none"/>
@@ -4468,7 +4897,13 @@ window.GAME_DATA.sideEvents = [
       ${furniture(s, lit)}
       ${s.flags.naHome ? `<g transform="translate(60 52)"><ellipse cx="370" cy="243" rx="74" ry="9" fill="#5b3f3a"/><path d="M335 242 q-2 -34 15 -36 q18 2 16 36 Z" fill="#48606b"/><circle cx="350" cy="196" r="11" fill="#c99b78"/><path d="M339 197 q1 -15 12 -14 q11 0 10 16 q-6 -9 -22 -2 Z" fill="#231a15"/><path d="M380 242 q-1 -24 11 -25 q13 1 12 25 Z" fill="#b5722f"/><circle cx="391" cy="209" r="8.5" fill="#d3a682"/><path d="M382 209 q1 -11 9 -10 q9 0 8 11 q-5 -6 -17 -1 Z" fill="#231a15"/></g>` : ""}
       ${s.flags.cat ? `<g transform="translate(640 296)"><path d="M18 -4 q16 -2 12 -20" stroke="#b98a4e" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="4" cy="-9" rx="17" ry="10" fill="#b98a4e"/><circle cx="-12" cy="-22" r="10" fill="#c99a5c"/><path d="M-21 -26 l1 -11 l7 7 Z M-10 -31 l8 -6 l0 12 Z" fill="#c99a5c"/><circle cx="-15" cy="-23" r="1.6" fill="#1d140d"/><circle cx="-8" cy="-23" r="1.6" fill="#1d140d"/></g>` : ""}
+      ${n.done === "brace" ? `<path d="M760 270 L690 150" stroke="#8a6440" stroke-width="10" stroke-linecap="round"/><path d="M740 270 L700 200" stroke="#6b4a2e" stroke-width="7" stroke-linecap="round"/>` : ""}
       ${lit ? "" : `<rect width="800" height="310" fill="#05070a" opacity="0.35"/>`}
+      ${night ? `<rect width="800" height="310" fill="#0a1430" opacity="0.38"/>${lit ? `<circle cx="215" cy="70" r="150" fill="url(#glow)" opacity="0.8"/>` : ""}` : ""}
+      ${shadow && foe !== "climber" ? `<rect x="627" y="219" width="110" height="4" fill="${foe ? "#9fb35a" : "#b0443a"}" opacity="0.8"/>
+        <g fill="#000" opacity="0.62"><ellipse cx="682" cy="118" rx="14" ry="18"/><path d="M652 220 q0 -78 30 -84 q30 6 30 84 Z"/></g>
+        <path d="M668 224 L664 250 H678 L678 224 Z M688 224 L688 250 H702 L698 224 Z" fill="#000" opacity="0.55"/>
+        ${foe ? `<circle cx="677" cy="116" r="2.2" fill="#d7e37a" class="lamp"/><circle cx="688" cy="116" r="2.2" fill="#d7e37a" class="lamp"/>` : ""}` : ""}
     </svg>`;
   }
 
@@ -4586,7 +5021,38 @@ window.GAME_DATA.sideEvents = [
     </svg>`;
   }
 
-  window.Scene = { home, menu, peephole, ending, memory };
+  // Hình bóng từng loại biến dị H-17.
+  const ink = "#050607", eye = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#d7e37a" class="lamp"/>`;
+  const BEASTS = {
+    listener: ["#1a2228", `<rect x="250" y="0" width="150" height="150" fill="#2b353c"/>
+      <g fill="${ink}"><path d="M150 150 q0 -70 50 -86 q30 4 40 30 l-10 56 Z"/><ellipse cx="232" cy="62" rx="16" ry="22" transform="rotate(38 232 62)"/>
+      <path d="M218 48 q-22 -26 -6 -40 q10 18 18 30 Z"/><path d="M170 90 L140 150" stroke="${ink}" stroke-width="10"/></g>
+      <path d="M236 44 q14 6 10 24 q-8 6 -12 -2" stroke="#5d6b72" stroke-width="2.5" fill="none"/>
+      <path d="M262 40 q14 20 0 40 M274 30 q20 30 0 60" stroke="#7f9098" stroke-width="2" fill="none" opacity="0.6"/>`],
+    caller: ["#14110f", `<circle cx="200" cy="75" r="70" fill="#2a2621"/>
+      <g fill="${ink}"><path d="M150 150 q4 -70 50 -74 q46 4 50 74 Z"/><ellipse cx="200" cy="56" rx="18" ry="23"/></g>
+      <path d="M196 32 L204 48 L196 58 L205 72 L199 80" stroke="#a33b32" stroke-width="2" fill="none"/>${eye(192, 54)}${eye(208, 56)}
+      <path d="M190 68 q10 6 20 0" stroke="#a33b32" stroke-width="2" fill="none"/>`],
+    climber: ["#0b1016", `<rect x="120" y="14" width="160" height="130" fill="#1d2833"/><path d="M120 14 H280 V144 H120 Z M200 14 V144" stroke="#3b2e20" stroke-width="6" fill="none"/>
+      <g fill="${ink}"><ellipse cx="200" cy="78" rx="22" ry="30" transform="rotate(-20 200 78)"/><circle cx="214" cy="42" r="13"/>
+      <path d="M184 64 L148 40 L140 12 M216 66 L256 50 L268 14 M188 100 L156 126 L150 150 M212 102 L246 124 L252 150" stroke="${ink}" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+      ${eye(209, 41)}${eye(219, 41)}`],
+    fog: ["#2b332c", `${[60, 120, 200, 270, 340].map((x, i) => `<g fill="#0c0f0c" opacity="${0.5 + (i % 3) * 0.2}" transform="translate(${x} 140) scale(${0.8 + (i % 2) * 0.3})"><path d="M-18 0 q0 -56 18 -60 q18 4 18 60 Z"/><circle cy="-72" r="11"/>${eye(-4, -73)}${eye(4, -73)}</g>`).join("")}
+      ${range(7).map((i) => `<ellipse cx="${30 + i * 58}" cy="${120 + (i % 2) * 10}" rx="70" ry="22" fill="#c3cfb8" opacity="0.22"/>`).join("")}`],
+    shift: ["#1a0e0c", `<rect x="0" y="0" width="400" height="150" fill="#3a1410" opacity="0.5"/>
+      <g fill="${ink}"><path d="M110 150 q0 -92 60 -100 q30 -6 60 0 q60 8 60 100 Z"/><path d="M140 78 q-30 20 -40 74 M260 78 q30 20 40 74" stroke="${ink}" stroke-width="22" fill="none" stroke-linecap="round"/><ellipse cx="200" cy="38" rx="22" ry="26"/><path d="M174 28 q26 -34 52 0 h8 v6 h-68 v-6 Z"/></g>
+      <path d="M150 92 H250" stroke="#c06a2c" stroke-width="5" opacity="0.7"/><path d="M186 62 L200 104 L214 62" stroke="#777" stroke-width="2" fill="none"/><rect x="192" y="102" width="16" height="22" fill="#b9ad96"/>
+      ${eye(192, 40)}${eye(208, 40)}`],
+  };
+  function monster(id) {
+    const b = BEASTS[id];
+    if (!b) return "";
+    return `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hình bóng ${N.D.monsters[id].name}">
+      <defs><radialGradient id="beast"><stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.8"/></radialGradient></defs>
+      <rect width="400" height="150" fill="${b[0]}"/>${b[1]}<rect width="400" height="150" fill="url(#beast)"/></svg>`;
+  }
+
+  window.Scene = { home, menu, peephole, ending, memory, monster };
 })();
 </script>
   <script>
@@ -4652,6 +5118,9 @@ window.GAME_DATA.sideEvents = [
     knock: () => [0, 0.2, 0.4].forEach((t) => tone(130, t, 0.12, 0.5, "sine", 60)),
     page: () => { tone(620, 0, 0.09, 0.07, "triangle", 300); tone(500, 0.08, 0.1, 0.06, "triangle", 240); },
     siren: () => { tone(300, 0, 1.4, 0.16, "sawtooth", 620); tone(620, 1.4, 1.4, 0.14, "sawtooth", 300); },
+    dusk: () => { tone(392, 0, 0.7, 0.12, "sine", 294); tone(294, 0.35, 1.1, 0.12, "sine", 196); hiss(0, 1.3, 0.06, 500, 0.7); },
+    monster: () => { tone(90, 0, 1.1, 0.4, "sawtooth", 48); tone(95, 0.05, 1.0, 0.2, "square", 50); hiss(0.1, 0.9, 0.18, 700, 1.5); [0.4, 0.65].forEach((t) => tone(110, t, 0.15, 0.45, "sine", 55)); },
+    boss: () => { [0, 0.45, 0.9].forEach((t) => { tone(60, t, 0.4, 0.6, "sine", 32); hiss(t, 0.2, 0.25, 300, 1); }); tone(700, 0.2, 1.4, 0.06, "sawtooth", 640); },
     danger: () => { tone(70, 0, 0.8, 0.5, "sine", 42); tone(74, 0.1, 0.8, 0.3, "square", 40); },
     end: () => [330, 262, 196, 131].forEach((f, i) => tone(f, i * 0.35, 0.8, 0.2, "sine")),
     live: () => [262, 330, 392, 523].forEach((f, i) => tone(f, i * 0.28, 0.9, 0.18, "sine")),
@@ -4749,7 +5218,7 @@ window.GAME_DATA.sideEvents = [
   function houseHtml(s) {
     const h = s.home, cell = (label, value, bad, hint) => `<div class="cell ${bad ? "bad" : ""}"${hint ? ` title="${esc(hint)}"` : ""}><span>${label}</span><b>${value}</b></div>`;
     return `<div class="cells">
-      ${cell("Việc còn", s.clock.ap + "/" + (s.clock.apMax || 6), false)}
+      ${N.isNight() ? cell("Việc đêm", (s.night.done ? 0 : 1) + "/1", false) : cell("Việc còn", s.clock.ap + "/" + (s.clock.apMax || 6), false)}
       ${cell("Nước kho", h.cleanWaterL.toFixed(1) + "L", N.waterDays() < 1.5, "Đủ khoảng " + N.waterDays() + " ngày")}
       ${cell("Đồ ăn", N.foodPortions() + " phần", N.foodPortions() < 6)}
       ${cell("Cửa", h.door, h.door < 20, "Then cấp " + h.doorLevel)}
@@ -4766,6 +5235,10 @@ window.GAME_DATA.sideEvents = [
     const out = [];
     const add = (text, kind = "red") => out.push(`<p class="alert ${kind}">${esc(text)}</p>`);
     if (s.illness.length) add("Đang bệnh: " + s.illness.map((x) => ILL[x] || x).join(", "));
+    if (N.isNight() && s.night.done === "listen") {
+      const m = D.monsters[N.monsterAt(s.clock.day)];
+      add(m ? "Nghe ngóng: đêm nay " + m.name + " sẽ tới." : "Nghe ngóng: đêm nay không có dấu hiệu biến dị.", m ? "red" : "gold");
+    }
     if (threat) add(threat.warn);
     if (weather.warn) add(weather.warn);
     if (s.home.hygiene < 40) add("Nhà quá bẩn, dễ sinh bệnh.");
@@ -4787,8 +5260,13 @@ window.GAME_DATA.sideEvents = [
   function eventHtml(s) {
     const ev = s.pendingEvent;
     if (!ev) return "";
-    const choices = `<div class="stack">${(ev.choices || []).map((c) => { const why = N.choiceWhy(c), cost = ev.prep ? [c.money ? money(c.money) : "", c.minutes ? c.minutes + " phút" : ""].filter(Boolean).join(", ") : ""; return `<button class="btn choice" data-event="${c.id}" ${why ? "disabled" : ""}>${esc(c.label)}${why ? " (" + esc(why) + ")" : ""}${cost ? `<span class="note">${esc(cost)}</span>` : ""}</button>`; }).join("")}</div>`;
+    const choices = `<div class="stack">${(ev.choices || []).map((c) => { const why = N.choiceWhy(c), cost = ev.prep ? [c.money ? money(c.money) : "", c.minutes ? c.minutes + " phút" : ""].filter(Boolean).join(", ") : ""; const note = c.mark ? "✓ Đánh trúng điểm yếu" : cost; return `<button class="btn choice${c.mark ? " weak" : ""}" data-event="${c.id}" ${why ? "disabled" : ""}>${esc(c.label)}${why ? " (" + esc(why) + ")" : ""}${note ? `<span class="note">${esc(note)}</span>` : ""}</button>`; }).join("")}</div>`;
     if (ev.visitor) return visitorHtml(ev, choices);
+    if (ev.monster) return `<div class="modal-back"><div class="modal event monster${ev.boss ? " boss" : ""}" role="alertdialog" aria-label="${esc(ev.title)}">
+      <div class="monster-art">${window.Scene.monster(ev.monster)}</div>
+      <div class="monster-tag">${ev.boss ? "Đợt tấn công cuối" : "Biến dị H-17"}</div><h3>${esc(ev.title)}</h3><p>${esc(ev.text)}</p>
+      ${ev.weak ? `<p class="weak-note small"><b>Điểm yếu:</b> ${esc(ev.weak)}</p>` : `<p class="small muted">Bạn chưa biết điểm yếu của nó. Radio và hồ sơ H-17 có thể cho bạn biết.</p>`}
+      ${choices}</div></div>`;
     const carried = ev.prep ? `<p class="small muted">Còn ${s.clock.prepMinutes} phút và ${money(s.money)}.</p>` : ev.meet ? `<p class="small muted">Đồ mang theo: ${kitNames(s.scavenge && s.scavenge.kit)}. Nguy hiểm ${s.scavenge ? s.scavenge.danger : 0}/100.</p>` : "";
     return `<div class="modal-back"><div class="modal event" role="dialog" aria-label="${esc(ev.title || "Sự kiện")}"><h3>${esc(ev.title || "Sự kiện")}</h3><p>${esc(ev.text)}</p>${carried}${choices}</div></div>`;
   }
@@ -4840,7 +5318,8 @@ window.GAME_DATA.sideEvents = [
       return `<div class="item promise"><div class="promise-top"><b>${esc(p.who)}: ${esc(p.title)}</b><span class="small ${p.left <= 1 ? "bad" : "muted"}">${p.left <= 1 ? "Hạn cuối hôm nay" : "Còn " + p.left + " ngày"} · ${n}/${p.steps.length}</span></div>
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.steps.length}" aria-valuenow="${n}" aria-label="${esc(p.title)}"><span style="width:${(n / p.steps.length) * 100}%"></span></div>
         <div class="tasks">${p.steps.map((t) => t.done ? `<span class="task-done small ok">✓ ${esc(t.label)}</span>`
-          : t.at ? (N.placeWhy(D.scavengeLocations.find((l) => l.id === t.at)) ? `<span class="task-done small muted">${esc(t.label)}</span>` : `<button class="btn small" data-scavenge="${t.at}" ${canGo(s) ? "" : "disabled"}>${esc(t.label)}<span class="note">${canGo(s) ? "ra ngoài, lục 1 lần" : "chưa ra ngoài được"}</span></button>`)
+          : t.at ? (N.placeWhy(D.scavengeLocations.find((l) => l.id === t.at)) ? `<span class="task-done small muted">${esc(t.label)}</span>` : `<button class="btn small" data-scavenge="${t.at}" ${canGo(s) && !N.isNight() ? "" : "disabled"}>${esc(t.label)}<span class="note">${N.isNight() ? "dùng mục Lén ra ngoài" : canGo(s) ? "ra ngoài, lục 1 lần" : "chưa ra ngoài được"}</span></button>`)
+          : N.isNight() ? `<span class="task-done small muted">${esc(t.label)}</span>`
           : `<button class="btn small" data-task="${p.id}:${t.i}" ${t.why ? "disabled" : ""}>${esc(t.label)}${t.why ? `<span class="note">${esc(t.why)}</span>` : ""}</button>`).join("")}</div></div>`;
     }).join("")}${watch}</div></section>`;
   }
@@ -4997,16 +5476,17 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     const weather = N.skyAt(s.clock.day);
     const threat = N.threatAt(s.clock.day);
     const soon = s.upgrades.includes("weather_plus") && N.skyAt(s.clock.day + 1);
-    return `<div class="shell game">
+    const night = N.isNight();
+    return `<div class="shell game${night ? " at-night" : ""}">
       <header class="topbar">
         <div><div class="brand">${esc(s.playerName)} · Căn 4B${s.challenge ? " · Thử thách " + esc(D.challenges.find((c) => c.id === s.challenge).name) : ""}</div>
-          <h2>Ngày ${s.clock.day} · ${weather.today}<span class="tomorrow">Mai: ${s.flags.missForecast ? "sóng rè, không rõ" : weather.tomorrow}${soon ? " · Ngày kia: " + soon.tomorrow : ""}</span></h2></div>
+          <h2>Ngày ${s.clock.day} · <span class="slot">${night ? "☾ Ban đêm" : "☀ Ban ngày"}</span> · ${weather.today}<span class="tomorrow">Mai: ${s.flags.missForecast ? "sóng rè, không rõ" : weather.tomorrow}${soon ? " · Ngày kia: " + soon.tomorrow : ""}</span></h2></div>
         <div class="row tools">${phoneBtn(s)}<button class="btn ghost" data-act="sound">${soundLabel()}</button><button class="btn ghost" data-act="menu">Lưu và về menu</button></div>
       </header>
       <div class="layout">
         <div class="col-main">
         <div class="area-scene">${window.Scene.home(s, weather)}</div>
-        <section class="panel area-actions"><h3>Việc trong ngày</h3>${actionsHtml(s)}</section>
+        <section class="panel area-actions"><h3>${night ? "Việc ban đêm" : "Việc trong ngày"}</h3>${night ? nightHtml(s) : actionsHtml(s)}</section>
         </div>
         <aside class="area-side">
           <section class="panel status">
@@ -5015,17 +5495,17 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
             ${houseHtml(s)}
             ${alertsHtml(s, weather, threat)}
           </section>
-          ${goalsHtml()}
+          ${night ? loreHtml(s) : goalsHtml()}
           ${promisesHtml(s)}
           <section class="panel area-store">${storeHtml(s)}</section>
         </aside>
       </div>
       <footer class="endbar"><div class="endbar-in">
-        <div class="endbar-info">${morningNote()}<span class="small muted">Còn ${s.clock.ap}/${s.clock.apMax || 6} việc</span></div>
+        <div class="endbar-info">${morningNote()}<span class="small muted">${night ? (s.night.done ? "Đã chọn việc đêm nay" : "Còn 1 việc ban đêm") : "Còn " + s.clock.ap + "/" + (s.clock.apMax || 6) + " việc"}</span></div>
         <div class="row">
           ${s.clock.day >= 21 ? `<button class="btn" data-act="endings">Bảng kết thúc</button>` : ""}
-          <button class="btn" data-act="watch" title="Giảm một nửa thiệt hại cho cửa nhưng rất mệt">Canh đêm</button>
-          <button class="btn primary" data-act="sleep">Ngủ hết ngày</button>
+          ${night ? `<button class="btn" data-act="watch" title="Giảm một nửa thiệt hại cho cửa nhưng rất mệt">Canh đêm</button>
+          <button class="btn primary" data-act="sleep">Ngủ</button>` : `<button class="btn primary" data-act="dusk" title="Kết thúc ban ngày">Sang ban đêm</button>`}
         </div>
       </div></footer>
     </div>`;
@@ -5046,6 +5526,26 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     else body = stashList(s) + (s.flags.riceLeft ? `<p class="small muted">Gạo đang dùng: còn ${s.flags.riceLeft} phần</p>` : "");
     return `<div class="tabs side-tabs" role="tablist" aria-label="Thông tin">${tabs.map(([id, name]) => `<button class="tab ${id === side ? "on" : ""}" role="tab" aria-selected="${id === side}" data-side="${id}">${name}${id === "need" && missing ? `<small class="warn">${missing}</small>` : ""}</button>`).join("")}</div>
       <div role="tabpanel" class="store-body">${body}</div>`;
+  }
+
+  function nightHtml(s) {
+    const done = s.night.done, why = N.sneakWhy();
+    const cook = !N.actionInfo("cook").why ? btn("cook", "Nấu cơm") : "";
+    return `<div class="actions pinned">${btn("drink", "Uống nước")}${btn("eat", "Ăn món sẵn")}${cook}${s.illness.length ? btn("treat", "Dùng thuốc") : ""}</div>
+      <h4>${done ? "Đêm nay đã chuẩn bị xong" : "Chọn một việc cho đêm nay"}</h4>
+      <div class="actions">${D.nightActions.map((a) => {
+        const no = N.nightWhy(a.id), on = done === a.id;
+        return `<button class="btn${on ? " on" : ""}" data-night="${a.id}" ${no ? "disabled" : ""}>${on ? "✓ " : ""}${esc(a.name)}<span class="note">${esc(no || a.desc)}</span></button>`;
+      }).join("")}</div>
+      <h4 class="sneak-head">Lén ra ngoài</h4>
+      ${s.clock.day < D.sneakFrom ? `<p class="small muted">Mở từ ngày ${D.sneakFrom}.</p>` : `<p class="small muted lead">${why ? "Chưa đi được: " + esc(why) + "." : "Thay cho việc ngủ đêm nay. Nguy hiểm hơn và nhà bỏ trống, nhưng có thể tìm được đồ hiếm và ít bị theo dõi hơn. " + (N.totalCount("flashlight") ? "Có đèn pin: lục tối đa 4 lần." : "Không có đèn pin: chỉ lục được 2 lần.")}</p>
+      ${why ? "" : kitHtml()}
+      <div class="actions">${D.scavengeLocations.filter((l) => !N.placeWhy(l)).map((l) => `<button class="btn risky" data-scavenge="${l.id}" ${why ? "disabled" : ""}>${l.name}<span class="note">${esc([l.id === "dieu_home" ? (s.flags.dieuAlive ? l.note : "Đồ còn sót lại") : l.supply, N.placeNote(l.id)].filter(Boolean).join("; "))}</span></button>`).join("")}</div>`}`;
+  }
+  function loreHtml(s) {
+    const known = Object.keys(D.monsters).filter((id) => N.knowsWeak(id));
+    if (!known.length || !(s.cal && s.cal.monsters)) return "";
+    return `<details class="panel lore"><summary>Biến dị H-17 đã biết (${known.length})</summary><div class="stack">${known.map((id) => `<div class="item small"><b>${esc(D.monsters[id].name)}</b><div class="muted">${esc(D.monsters[id].weak)}</div></div>`).join("")}</div></details>`;
   }
 
   function outHtml(s) {
@@ -5143,18 +5643,18 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
 
   function scavenge(s) {
     const loc = D.scavengeLocations.find((l) => l.id === s.scavenge.locId);
-    const sc = s.scavenge, high = sc.danger >= 70, more = sc.searches < 4;
-    return `<div class="shell read">
-      <header class="topbar"><div><div class="brand">Đang ở bên ngoài</div><h2>${esc(loc.name)}</h2></div></header>
+    const sc = s.scavenge, high = sc.danger >= 70, max = N.searchLimit(), more = sc.searches < max;
+    return `<div class="shell read${sc.night ? " at-night" : ""}">
+      <header class="topbar"><div><div class="brand">${sc.night ? "☾ Lén ra ngoài ban đêm" : "Đang ở bên ngoài"}</div><h2>${esc(loc.name)}</h2></div></header>
       <section class="panel stack scout">
         <p class="small muted">${loc.id === "dieu_home" && !s.flags.dieuAlive ? "Đáng ngại · Đồ còn sót lại" : esc(loc.level + " · " + loc.supply)}</p>
         <div class="danger-meter ${high ? "bad" : sc.danger >= 45 ? "warn" : ""}"><div class="split"><b>Nguy hiểm</b><b>${sc.danger}/100</b></div><div class="bar"><span style="width:${sc.danger}%"></span></div></div>
         <div class="item"><div class="small muted">Đã tìm thấy</div>${sc.found.length ? `<div class="row loot">${sc.found.map((f) => `<span class="chip">${esc(f)}</span>`).join("")}</div>` : `<span class="muted">Chưa lục lần nào</span>`}</div>
         <p class="small muted">Đồ mang theo: ${kitNames(sc.kit)}</p>
-        <p class="small muted">Lục tối đa 4 lần. Về khi từ 70 trở lên dễ bị thương hoặc mất đồ. Chạm 100 thì phải bỏ chạy và mất sức khỏe.</p>
+        <p class="small muted">Lục tối đa ${max} lần${max < 4 ? " vì không có đèn pin" : ""}. Về khi từ 70 trở lên dễ bị thương hoặc mất đồ. Chạm 100 thì phải bỏ chạy và mất sức khỏe.</p>
         <div class="actions">
-          <button class="btn ${high ? "" : "primary"}" data-act="search" ${more ? "" : "disabled"}>Lục tiếp (${sc.searches}/4)<span class="note">${more ? "Nguy hiểm +" + N.searchRisk() : "Đã lục hết"}</span></button>
-          <button class="btn ${high ? "primary" : ""}" data-act="return">Về nhà</button>
+          <button class="btn ${high ? "" : "primary"}" data-act="search" ${more ? "" : "disabled"}>Lục tiếp (${sc.searches}/${max})<span class="note">${more ? "Nguy hiểm +" + N.searchRisk() : "Đã lục hết"}</span></button>
+          <button class="btn ${high ? "primary" : ""}" data-act="return">Về nhà${sc.night ? `<span class="note">rồi sang sáng hôm sau</span>` : ""}</button>
         </div>
       </section>
     </div>`;
@@ -5354,13 +5854,15 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       ["Mưa nhiễm H-17", "Ra ngoài lúc này cần khẩu trang. Nước mưa hứng được bị nhiễm, lọc an toàn cần vải, bông băng hoặc khẩu trang dư."],
       ["Thói quen", "Ở ngày 6, 12 và 18, bạn chọn một trong ba thói quen. Mỗi thói quen có mặt tốt lẫn mặt xấu."],
       ["Thử thách", "Có 5 thử thách tùy chọn khi tạo ván mới. Sống sót qua một thử thách được thêm 2 Mảnh Nhớ."],
-      ["Ban đêm", "Khi có cảnh báo đỏ, cửa và cửa sổ sẽ bị thử. Canh đêm giảm một nửa thiệt hại cho cửa nhưng rất mệt."],
+      ["Ban đêm", "Hết ban ngày, bấm Sang ban đêm. Mỗi đêm bạn chọn một việc: Chèn cửa, Nghe ngóng, Che đèn hoặc Ngồi nghỉ. Ăn, uống và dùng thuốc vẫn làm được. Khi có cảnh báo đỏ, cửa và cửa sổ sẽ bị thử. Canh đêm giảm một nửa thiệt hại cho cửa nhưng rất mệt."],
+      ["Biến dị H-17", "Vài đêm sau này có những ca H-17 biến dị tìm tới. Mỗi con có một điểm yếu riêng. Nghe radio hoặc tìm hồ sơ H-17 để biết cách đối phó tốt nhất. Đẩy lui được chúng thì cửa cũng đỡ hư hơn trong đêm đó."],
+      ["Lén ra ngoài", "Từ ngày 8, ban đêm bạn có thể lén ra ngoài thay vì ngủ. Nguy hiểm cao hơn, không có đèn pin chỉ lục được 2 lần, nhưng dễ gặp đồ hiếm và ít bị theo dõi. Nhà bỏ trống nên bị tấn công sẽ nặng hơn, và sáng hôm sau bạn hồi ít thể lực."],
       ["Tinh thần", "Xuống thấp thì mỗi ngày làm được ít việc hơn. Xem ảnh, nói chuyện, nghe đài và ăn ngon sẽ giúp hồi lại."],
       ["Ra ngoài", "Nằm trong nhóm Ra ngoài, cùng chỗ đổi đồ với hàng xóm. Từ ngày 4, mỗi ngày một chuyến. Lục càng lâu càng nguy hiểm, nhưng nhiều manh mối chỉ có ở bên ngoài. Chỗ đã lục sẽ cạn, sau 4 ngày mới có thêm ít đồ. Mỗi nơi có mức nguy hiểm và lượng đồ riêng: chỗ nhiều đồ thường nguy hiểm hơn."],
       ["Gặp chuyện bên ngoài", "Giữa chuyến bạn có thể gặp người hoặc tình huống bất ngờ. Trước khi đi, chọn tối đa 2 món mang theo để có thêm cách xử lý. Giúp người hay lấy trộm đều có thể để lại hậu quả về sau."],
       ["Những chuyện kéo dài", "Một số lựa chọn hôm nay sẽ quay lại sau vài ngày, như con mèo ngoài ban công, tiếng gõ trong tường hay chuyện con trai cô Diệu."],
       ["Hàng xóm", "Từ chối giúp ba lần liền thì mọi món đổi đều đắt hơn. Giúp một lần là hết."],
-      ["Người gõ cửa", "Từ ngày 7 có khách lạ tới cửa. Kiểm tra trước khi mở: người khỏe sẽ để lại đồ, người nhiễm H-17 sẽ làm bạn bị thương. Dấu hiệu đôi khi gây hiểu lầm nên hãy thử hai cách. Hồ sơ H-17 và Giao tiếp giúp đánh giá tốt hơn."],
+      ["Người gõ cửa", "Từ ngày 7 có khách lạ tới cửa lúc bắt đầu ban đêm. Kiểm tra trước khi mở: người khỏe sẽ để lại đồ, người nhiễm H-17 sẽ làm bạn bị thương. Dấu hiệu đôi khi gây hiểu lầm nên hãy thử hai cách. Hồ sơ H-17 và Giao tiếp giúp đánh giá tốt hơn."],
       ["Lời hứa có hạn", "Từ ngày 8, hàng xóm có thể nhờ bạn giúp trong vài ngày. Mục Lời hứa cho biết còn mấy ngày và từng việc cần làm. Giúp chú Lâm hoặc Hải Yến hai lần sẽ mở một kết thúc riêng. Muốn biết rõ chuyện của Khoa, hãy gom đủ manh mối và tìm người biết về tầng điều khiển."],
       ["Bị theo dõi", "Ra ngoài nhiều ngày liền và gây ồn khiến có người để ý bạn. Ở yên trong nhà thì mức này giảm dần."],
       ["Sức khỏe", "Đói, khát dưới 30 hoặc sốt làm thể lực không hồi đầy. Dưới 25 thể lực thì không ra ngoài được. Qua đêm mất khoảng 28 no và 31 nước. Ăn uống đủ giúp bệnh tự lui dần."],
@@ -5403,6 +5905,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   // So trạng thái trước và sau mỗi lần vẽ để chọn âm thanh.
   let last = { screen: "menu", event: null, phase: null };
   function eventSound(ev) {
+    if (ev.monster) return ev.boss ? "boss" : "monster";
     if (ev.visitor) return "knock";
     if (ev.id.startsWith("ask_")) return "knock";
     if (ev.id === "d09" || ev.id === "s_fuse") return "power";
@@ -5416,11 +5919,13 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   }
   function feedback(s) {
     const S = window.Sound;
-    const now = { screen: s.screen, event: s.pendingEvent ? s.pendingEvent.id : null, phase: s.clock ? s.clock.phase : null, radio: !!(s.daily && s.daily.radio), mood: s.screen === "journal" && !!(s.journal && s.journal.mood) };
+    const now = { screen: s.screen, event: s.pendingEvent ? s.pendingEvent.id : null, phase: s.clock ? s.clock.phase : null, radio: !!(s.daily && s.daily.radio), mood: s.screen === "journal" && !!(s.journal && s.journal.mood), slot: s.clock ? s.clock.slot : null };
     const inHouse = now.phase === "survive" && !s.summary && now.screen !== "menu";
     S.rain(inHouse ? (N.skyAt(s.clock.day) || {}).rain : 0);
     const moved = now.screen !== last.screen;
     if (moved) window.scrollTo(0, 0);
+    const dusk = last.slot === "day" && now.slot === "night" && inHouse;
+    if (dusk) { S.play("dusk"); if (!moved) window.scrollTo(0, 0); }
     if (now.screen === "summary" && last.screen !== "archive" && last.screen !== "memories" && last.screen !== "rank" && moved) S.play(s.summary.endingId === "lights_out" ? "end" : "live");
     else if (last.phase === "prep" && now.phase === "survive") S.play("siren");
     else if (now.screen === "home" && now.event && (now.event !== last.event || moved)) {
@@ -5439,7 +5944,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
   let createState = { origin: "night_shift", difficulty: "normal" };
 
   // Giữ vị trí bàn phím khi giao diện vẽ lại sau một thao tác.
-  const FOCUS_KEYS = ["home", "buy", "craft", "install", "trade", "kit", "up", "keep", "task", "check"];
+  const FOCUS_KEYS = ["night", "home", "buy", "craft", "install", "trade", "kit", "up", "keep", "task", "check"];
   function focusKey(el) {
     if (!el || !app.contains(el)) return null;
     const k = FOCUS_KEYS.find((x) => el.dataset && el.dataset[x] != null);
@@ -5474,7 +5979,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     if (s.screen === "home") { app.innerHTML = home(s) + eventHtml(s) + modalHtml(s); bind(); return; }
     if (s.screen === "scavenge") { app.innerHTML = scavenge(s) + eventHtml(s) + modalHtml(s); bind(); return; }
     if (s.screen === "phone") { app.innerHTML = phone(s) + modalHtml(s); bind(); return; }
-    if (s.screen === "journal") { app.innerHTML = journal(s); bind(); return; }
+    if (s.screen === "journal") { app.innerHTML = journal(s) + (s.modal && s.modal.dawn ? modalHtml(s) : ""); bind(); return; }
     if (s.screen === "endings") { app.innerHTML = endings(s) + modalHtml(s); bind(); return; }
     if (s.screen === "summary") { app.innerHTML = summary(s); bind(); return; }
     if (s.screen === "meta") { app.innerHTML = meta(); bind(); return; }
@@ -5547,6 +6052,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
       const now = app.querySelector(`[data-mode="${board.mode}"]`);
       if (now) now.focus({ preventScroll: true });
     }));
+    app.querySelectorAll("[data-night]").forEach((el) => el.addEventListener("click", () => N.nightAction(el.dataset.night)));
     app.querySelectorAll("[data-craft]").forEach((el) => el.addEventListener("click", () => N.craft(el.dataset.craft)));
     app.querySelectorAll("[data-salvage]").forEach((el) => el.addEventListener("click", () => guard(N.askBefore("salvage"), N.salvage)));
     app.querySelectorAll("[data-mood]").forEach((el) => el.addEventListener("click", () => N.chooseMood(Number(el.dataset.mood))));
@@ -5604,6 +6110,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div>
     if (act === "stash") N.stashBag();
     if (act === "finish-prep") guard(N.askBefore("finish"), N.finishPrep);
     if (act === "close-modal") N.closeModal();
+    if (act === "dusk") guard(N.askBefore("night", "dusk"), N.startNight);
     if (act === "sleep") guard(N.askBefore("night", "sleep"), () => N.endDay("sleep"));
     if (act === "watch") guard(N.askBefore("night", "watch"), () => N.endDay("watch"));
     if (act === "search") guard(N.askBefore("search"), N.searchLoot);
