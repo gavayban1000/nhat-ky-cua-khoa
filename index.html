@@ -918,7 +918,28 @@ button.cell:hover { background: var(--hover); }
   .toast.on, .modal.monster, .modal.visitor, .monster-art .beast-art, .stat-tip, .shell.enter { animation: none !important; }
   .banner { animation: bannerStill 2.4s steps(1, end) forwards; }
 }
-@keyframes bannerStill { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }</style>
+@keyframes bannerStill { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+/* K?t th?c ?n */
+.modal.twist { border-color: #8a7448; }
+.modal.twist.grim { border-color: #8e3b36; box-shadow: 0 0 40px rgba(140, 30, 30, 0.35); }
+.modal.twist.grim h3 { color: #ef9a90; }
+.twist-note { margin-top: 16px; font-style: italic; }
+.twist-tag, .twist-end .brand { color: #d9b36a; }
+.twist-end.grim .brand { color: #ef8f86; }
+.twist-locked { border-style: dashed; }
+.twist-locked .small { margin-top: 6px; font-style: italic; }
+.seen-end svg.ending { margin-bottom: 8px; border-radius: 6px; box-shadow: none; aspect-ratio: 16 / 9; background: #0c0c0e; }
+.twist-tale { white-space: normal; }
+.twist-tale span { display: block; }
+.twist-tale span:last-child { font-weight: 700; margin-top: 8px; }
+.twist-end.grim .twist-tale span:last-child { color: #8e2a22; }
+@media (prefers-reduced-motion: no-preference) {
+  .twist-tale span { animation: twistIn 0.6s ease-out both; animation-delay: calc(var(--i) * 0.35s); }
+  .twist-tale span:last-child { animation-delay: calc(var(--i) * 0.35s + 0.8s); }
+  .modal.twist.grim { animation: knockIn 0.6s ease-out; }
+}
+@keyframes twistIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+</style>
 </head>
 <body>
   <div id="app"></div>
@@ -2908,6 +2929,419 @@ window.GAME_DATA.sideEvents = [
 })();
 </script>
   <script>
+// Kết thúc ẩn: không nằm trong Bảng kết thúc mà xảy ra bất ngờ giữa lượt chơi.
+(function () {
+  const D = window.GAME_DATA;
+
+  // lost: người chơi không thoát được (không tính là sống sót, được quay lại một ngày).
+  // grim: còn sống nhưng cái kết nặng nề. from: ngày sớm nhất có thể xảy ra. points: điểm kết thúc.
+  // cause: hiện ở dòng lựa chọn. hint: lời khuyên sau lượt. rumor: gợi ý mơ hồ khi chưa mở.
+  const twists = [
+    {
+      id: "white_truck", name: "Chuyến Xe Cứu Hộ", lost: true, from: 12, points: 40,
+      cause: "Bạn đã lên chiếc xe cứu hộ màu trắng.",
+      hint: "Xe cứu hộ thật không biết trước tên bạn. Lần sau hãy để ý những dấu hiệu lạ trên xe.",
+      rumor: "Có những chuyến xe tới đón người đi, đúng lúc ai cũng mong được cứu.",
+      lines: [
+        "Ngày {day}. Mình bước lên xe và được phát một chai nước mát lạnh.",
+        "Người mặc đồ bảo hộ đọc đúng tên mình trước khi mình kịp khai.",
+        "Cửa sau đóng lại. Bên trong không có tay nắm.",
+        "Xe rẽ trái ở ngã tư. Đường ra khỏi thành phố nằm bên phải.",
+        "Qua lớp sơn trắng bong tróc trên vách xe, mình thấy hai chữ Đông Hải.",
+        "Người ngồi cạnh thì thầm: chuyến trước cũng đi lối này, chưa ai nhắn về.",
+        "Họ thu điện thoại, thu chìa khóa 4B, rồi đeo vào cổ tay mình một vòng giấy.",
+        "Trên vòng không có tên. Chỉ có một dãy số bắt đầu bằng H-17.",
+        "Xe dừng sau cổng phụ của nhà máy. Đèn trong khoang vụt tắt.",
+        "Cuốn sổ này được tìm thấy trong thùng đồ thu giữ.",
+      ],
+    },
+    {
+      id: "false_khoa", name: "Giọng Của Khoa", lost: true, from: 14, points: 40,
+      cause: "Bạn đã mở cửa cho giọng nói tự nhận là Minh Khoa.",
+      hint: "Khoa thật sẽ nhớ mình đã nhắn gì lúc 5:12. Hãy hỏi lại trước khi tin một giọng quen.",
+      rumor: "Nửa đêm, một người bạn rất mong gặp có thể đứng ngay ngoài cửa.",
+      lines: [
+        "Đêm ngày {day}, có người gọi tên mình qua cánh cửa.",
+        "Đúng giọng Khoa. Đúng cả cái cách Khoa ngập ngừng trước khi nói.",
+        "Mình kéo then nhanh tới mức làm trầy cả tay.",
+        "Ngoài hành lang có một chiếc áo cam của nhà máy.",
+        "Người mặc nó cao hơn Khoa cả một cái đầu.",
+        "“Mở cửa đi, mình về rồi.” Giọng nói phát ra từ đâu đó sau lưng nó.",
+        "Mình đẩy cửa lại. Một bàn tay lạnh ngắt đã chèn vào khe.",
+        "Nó nhắc lại câu mình vừa kêu lên, y hệt giọng mình.",
+        "Đêm hôm sau, ở một tầng khác, có người nghe thấy giọng mình ngoài cửa.",
+        "“Mở cửa đi. Mình ở 4B đây.”",
+      ],
+    },
+    {
+      id: "knocker", name: "Người Đứng Ngoài Cửa", lost: true, from: 12, points: 50,
+      cause: "H-17 ngấm quá sâu và bạn đã không chống lại nó.",
+      hint: "Mở cửa cho người nhiễm, hít hơi độc hay bị biến dị làm đau đều khiến H-17 ngấm dần. Khi thấy triệu chứng, hãy chữa ngay.",
+      rumor: "Nếu để H-17 ngấm vào người quá lâu, một ngày bạn sẽ sợ cả ánh đèn nhà mình.",
+      lines: [
+        "Ngày {day}. Ánh sáng ngoài cửa sổ làm mắt mình đau nhói.",
+        "Mình kéo rèm, rồi lấy chăn phủ kín cả khe cửa.",
+        "Ai đó làm rơi chiếc thìa ở tầng trên. Mình bật dậy trước khi kịp nghĩ.",
+        "Trong gương, đồng tử giãn to. Mình soi đèn vào và không thấy nó co lại.",
+        "Mình đã từng dùng đúng cách này để kiểm tra người khác.",
+        "Căn phòng bỗng chật chội. Mình tự tay mở then.",
+        "Hành lang tối và mát. Dễ chịu hơn mình tưởng.",
+        "Mình dừng trước một cánh cửa còn hơi ấm và gõ ba tiếng.",
+        "Bên trong có người hỏi vọng ra. Mình muốn trả lời, nhưng chỉ lặp lại câu hỏi của họ.",
+        "Tiếng then cài vang lên. Lần này mình đứng ở phía bên kia.",
+      ],
+    },
+    {
+      id: "empty_hall", name: "Không Ai Mở Cửa", lost: true, from: 18, points: 50,
+      cause: "Khi cần giúp, bạn không còn ai để gọi.",
+      hint: "Từ chối mọi người quá nhiều lần sẽ khiến cả tòa nhà quay lưng. Giúp một người đúng lúc là đủ để có người đứng về phía bạn.",
+      rumor: "Cánh cửa nào cũng từng đóng lại trước mặt người khác. Rồi sẽ có lúc tới lượt bạn gõ.",
+      lines: [
+        "Đêm ngày {day}, bản lề cửa 4B bật khỏi khung.",
+        "Mình chạy ra hành lang, chân trần, tay không.",
+        "Mình đập cửa căn gần nhất. Ánh đèn dưới khe cửa tắt phụt.",
+        "Căn thứ hai. Có tiếng thở rất gần, rồi im bặt.",
+        "Mình gọi tên từng người. Hóa ra mình chẳng nhớ được mấy cái tên.",
+        "Có người nói khẽ sau cánh cửa: “Hôm trước tôi cũng đứng ngoài đó.”",
+        "Mình nhận ra câu trả lời họ dành cho mình. Chính là sự im lặng mình từng dùng.",
+        "Dưới cầu thang, tiếng chân đang lên từng bậc.",
+        "Cả tòa nhà vẫn còn người. Chỉ là không cánh cửa nào mở ra.",
+      ],
+    },
+    {
+      id: "hush_money", name: "Cái Giá Của Im Lặng", grim: true, from: 14, points: 110,
+      cause: "Bạn đã bán những bằng chứng mình có cho người của Đông Hải.",
+      hint: "Có những lối thoát phải trả bằng sự thật. Lần sau thử giữ lại bằng chứng xem chuyện gì xảy ra.",
+      rumor: "Những gì bạn tìm được có giá với ai đó. Họ sẵn sàng trả rất hậu.",
+      lines: [
+        "Ngày {day}, mình giao hết những gì đã gom góp được.",
+        "Người đàn ông đếm từng trang, rồi thả tất cả vào thùng đốt ngay trước mặt mình.",
+        "Ông ta giữ lời. Một chiếc xe đưa mình qua chốt chặn mà không ai hỏi giấy tờ.",
+        "Phòng khách sạn có nước nóng, ga trải giường trắng và bữa sáng mang tới tận cửa.",
+        "Mình ký vào tờ cam kết dài bốn trang. Mình chỉ đọc trang cuối.",
+        "Trên tivi, bản tin nói Hải An vừa kết thúc một đợt diễn tập thành công.",
+        "Tên Minh Khoa nằm trong danh sách công nhân tự ý bỏ ca.",
+        "Mỗi tháng, một khoản tiền lại về tài khoản, đều đặn và đúng hẹn.",
+        "Mình đã sống sót. Mình có đủ mọi thứ.",
+        "Chỉ có điều, từ hôm ấy mình không dám nghe radio nữa.",
+      ],
+    },
+    {
+      id: "cat_road", name: "Lối Đi Của Mèo", from: 16, points: 130,
+      cause: "Bạn đã tin con mèo và đi theo nó.",
+      hint: "Con mèo biết nhiều đường hơn bạn nghĩ. Những kết thúc ẩn khác cũng đang chờ.",
+      rumor: "Con vật nhỏ trong nhà dường như biết một lối mà chẳng ai hay.",
+      lines: [
+        "Ngày {day}, con mèo tha chiếc tất của mình ra cửa và nhất quyết không nhả.",
+        "Mình đành khoác ba lô đi theo.",
+        "Nó dẫn xuống hầm, qua một khe tường mà mình đi ngang cả chục lần chưa từng thấy.",
+        "Bên dưới là đường cống cũ. Trên vách có những mũi tên vẽ bằng phấn.",
+        "Đi chừng hai tiếng, mình nghe tiếng sóng.",
+        "Cuối đường hầm là một xóm chài nằm ngoài vòng phong tỏa.",
+        "Một bà cụ đang ngồi gỡ lưới. Thấy con mèo, bà bật cười: “Mướp lại dẫn thêm người về à?”",
+        "Trong chòi có bảy người từ nội thành. Ai cũng kể rằng mình được một con mèo dẫn tới.",
+        "Mình cúi xuống định cảm ơn nó.",
+        "Nó đã quay vào đường hầm. Chắc trong thành phố vẫn còn ai đó cần được dẫn đi.",
+      ],
+    },
+    {
+      id: "other_diary", name: "Cuốn Sổ Của Người Khác", grim: true, from: 14, points: 140,
+      cause: "Bạn đã làm theo trang cuối của cuốn nhật ký lạ.",
+      hint: "Có những lời cảnh báo đến từ nơi không ai ngờ tới. Bạn đã chọn tin nó.",
+      rumor: "Đâu đó trong thành phố có một cuốn nhật ký viết về chính những ngày bạn đang sống.",
+      lines: [
+        "Ngày {day}, mình làm đúng từng chữ trong trang cuối của cuốn sổ lạ.",
+        "Đợi còi đổi gác. Men theo bờ kè. Đừng bật đèn ở cột mốc thứ ba.",
+        "Mọi thứ diễn ra y như đã viết. Cả vết chó cắn trên ống quần.",
+        "Tới rạng sáng, mình đứng bên kia hàng rào. Hải An nằm lại sau lưng.",
+        "Mình lật lại cuốn sổ để tìm tên người đã viết.",
+        "Trang bìa ghi số phòng 4B. Nét chữ là của mình.",
+        "Những trang trước đó kể về một lần mình đã không nghe theo, và đã không qua khỏi.",
+        "Mình không nhớ đã từng sống những ngày ấy.",
+        "Ở dòng cuối cùng có thêm một câu mà hôm qua chưa hề có:",
+        "“Lần này nhớ mang theo cuốn sổ. Sẽ còn người cần đọc nó.”",
+      ],
+    },
+    {
+      id: "new_tenant", name: "Chủ Mới Của 4B", lost: true, from: 14, points: 50,
+      cause: "Bạn đã để người khách ở nhờ giữ nhà một mình.",
+      hint: "Lòng tốt cần đi kèm sự cẩn thận. Khi khách lạ bắt đầu hỏi han về chìa khóa và kho đồ, đừng giao nhà cho họ.",
+      rumor: "Có người khách rất dễ mến, giúp được đủ thứ việc, và đặc biệt quan tâm tới chùm chìa khóa.",
+      lines: [
+        "Ngày {day}. Mình vác hai can nước lên tới tầng bốn thì trời đã sẩm tối.",
+        "Chìa tra vào ổ nhưng không xoay được. Then trong đã cài.",
+        "Mình gõ cửa, gọi tên Tâm. Bên trong có tiếng bát đũa và tiếng cười.",
+        "Không chỉ một người. Ít nhất là ba.",
+        "“Cảm ơn nhé,” Tâm nói vọng ra. “Nhà này chắc chắn thật, đúng như tôi nhắm.”",
+        "Hóa ra mấy hôm anh ta chăm chỉ sửa cửa là để sửa cho chính mình.",
+        "Mình đập cửa tới tê dại cả tay. Có người dội nước qua khe, thứ nước mình dành dụm từng ca.",
+        "Đêm xuống. Dưới cầu thang bắt đầu có tiếng chân kéo lê.",
+        "Qua mắt cửa, một con mắt nhìn mình rất lâu, đúng như mình từng nhìn người khác.",
+        "Rồi đèn trong căn 4B tắt. Ngoài hành lang chỉ còn lại mình.",
+      ],
+    },
+    {
+      id: "all_clear", name: "Lệnh Giới Nghiêm Đã Hết", lost: true, from: 21, points: 60,
+      cause: "Bạn đã tin bản tin báo hết phong tỏa và chạy ra đường.",
+      hint: "Tin mừng đến quá sớm thường có gì đó sai. Hãy nghe kỹ hoặc chờ xem động tĩnh trước khi mở cửa.",
+      rumor: "Vào những ngày cuối, có thể bạn sẽ nghe được tin mà ai cũng mong chờ.",
+      lines: [
+        "Ngày {day}. “Lệnh phong tỏa đã được dỡ bỏ.” Mình nghe tới lần thứ ba mới dám tin.",
+        "Mình bật khóc, vơ vội chiếc áo khoác rồi lao xuống cầu thang.",
+        "Ngoài phố đã có vài chục người. Họ ôm nhau, nheo mắt nhìn trời.",
+        "Không có xe cứu trợ. Không có ai phát nước. Đầu phố vẫn giăng rào thép.",
+        "Chiếc loa trên cột điện rè lên, phát lại đúng câu ấy, đúng cả tiếng ho giữa chừng.",
+        "Đó là một đoạn băng ghi sẵn.",
+        "Từ các ngõ tối, những bóng người lảo đảo bước ra, bị tiếng reo hò kéo tới.",
+        "Mình quay lại cổng chung cư. Ai đó bên trong đã kịp khóa chặt.",
+        "Trên mái nhà đối diện, một người cầm ống nhòm lặng lẽ ghi chép.",
+        "Chiếc loa vẫn đều đều: “Mời bà con ra đường. Mọi chuyện đã an toàn.”",
+      ],
+    },
+    {
+      id: "ambush", name: "Kẻ Bám Đuôi", lost: true, from: 13, points: 50,
+      cause: "Bạn ra ngoài quá nhiều, bị theo dõi mà vẫn tiếp tục đi một mình.",
+      hint: "Ra ngoài liên tục sẽ khiến bạn bị để ý. Khi thấy dấu hiệu bị theo dõi, hãy ở nhà vài hôm hoặc đổi đường.",
+      rumor: "Đi mãi một con đường thì sẽ có kẻ thuộc giờ giấc của bạn.",
+      lines: [
+        "Ngày {day}. Mình lại đi lối quen, rảo bước thật nhanh.",
+        "Sau lưng có tiếng bước. Mình dừng, tiếng bước cũng dừng.",
+        "Đầu hẻm phía trước đã bị một chiếc xe đẩy chắn ngang.",
+        "Ba kẻ bịt mặt bước ra. Một tên đọc vanh vách: căn 4B, sáng nào cũng đi lối này.",
+        "Chúng biết cả chỗ mình giấu đồ ăn, biết mình mang theo những gì.",
+        "Mình bỏ ba lô lại. Chúng không cần mỗi cái ba lô.",
+        "Chúng trói tay mình, lấy chùm chìa khóa rồi hỏi đường lên tầng bốn.",
+        "Cánh cửa kho kéo xuống. Tiếng chân xa dần về phía chung cư.",
+        "Trong bóng tối, mình nghe tiếng nước nhỏ giọt và đếm từng giọt cho đỡ sợ.",
+        "Tới giọt thứ một nghìn thì mình thôi đếm.",
+      ],
+    },
+    {
+      id: "next_shift", name: "Người Giữ Van", lost: true, from: 15, points: 60,
+      cause: "Bạn đã tới trạm bơm thay ca cho người đang giữ van.",
+      hint: "Có những lời cầu cứu thật lòng nhưng giấu đi phần quan trọng nhất. Hãy hỏi cho rõ trước khi nhận thay việc của ai.",
+      rumor: "Dưới lòng đất có người đã giữ một bánh van quá lâu và đang tìm người thay.",
+      lines: [
+        "Đêm ngày {day}, mình xuống trạm bơm ngầm theo lời chỉ dẫn trong bộ đàm.",
+        "Một người đàn ông gầy rộc đang ghì chặt bánh van bằng cả hai tay.",
+        "“Giữ giúp tôi một lát thôi. Tôi lên lấy dụng cụ rồi quay xuống ngay.”",
+        "Mình nắm lấy. Bánh van rung bần bật, chực xoay ngược lại.",
+        "Ông ta lùi dần về phía cầu thang, vừa đi vừa xin lỗi.",
+        "“Chốt hãm gãy rồi. Buông tay là khí độc tràn lên khu dân cư. Tôi giữ nó mười mấy ngày rồi.”",
+        "Cánh cửa sắt phía trên khép lại. Ông ta không quay xuống.",
+        "Trên tường chi chít vạch đếm ngày, bằng ba nét chữ khác nhau.",
+        "Cạnh chỗ mình đứng có một chiếc bộ đàm và tờ giấy ghi sẵn lời cầu cứu.",
+        "Đúng từng chữ mình đã nghe. Giờ tới lượt mình đọc nó.",
+      ],
+    },
+  ];
+
+  const at = D.endings.findIndex((e) => e.id === "lights_out");
+  twists.forEach((e, i) => D.endings.splice(at + i, 0, Object.assign({}, e, { twist: true, text: e.lines.join("\n") })));
+  D.twistOf = (id) => D.endings.find((e) => e.id === id && e.twist) || null;
+  D.lostRun = (id) => id === "lights_out" || !!(D.twistOf(id) || {}).lost;
+
+  // Sự kiện dẫn tới kết thúc ẩn. end: kết thúc ngay. tw: ghi nhớ diễn biến. cure: giảm mức nhiễm.
+  const LEAVE = "Rời căn 4B lúc này thì có thể sẽ không quay lại được. Lượt chơi có thể kết thúc tại đây.";
+  D.twistEvents = {
+    // ---- Xe cứu hộ ----
+    tw_truck_note: {
+      title: "Tờ rơi cứu hộ", sfx: "page",
+      text: "Một tờ rơi được luồn qua khe cửa từ lúc nào.\n\n“ĐỘI CỨU HỘ SỐ 9. Xe trắng sẽ đón người dân tới nơi an toàn. Có nước, thuốc và chỗ ngủ. Không cần mang theo gì.”\n\nGóc tờ rơi có mấy chữ viết vội bằng bút bi, bị gạch xóa gần hết.",
+      choices: [
+        { id: "keep", label: "Giữ tờ rơi lại", effects: {}, result: "Bạn gấp tờ rơi cất vào túi. Soi kỹ mấy chữ bị gạch, bạn chỉ đọc ra được hai chữ “đừng lên”." },
+        { id: "toss", label: "Vò nát vứt đi", effects: { morale: 1 } },
+      ],
+    },
+    tw_truck: {
+      title: "Chuyến xe màu trắng", sfx: "siren",
+      text: "Loa phóng thanh vang dưới sân: “Cư dân căn 4B, mời xuống xe. Chúng tôi đưa mọi người rời thành phố.”\n\nMột chiếc xe tải trắng mở sẵn cửa sau. Người mặc đồ bảo hộ cầm danh sách, đọc vanh vách tên bạn. Lớp sơn trên hông xe còn mới, bên dưới lờ mờ một dòng chữ cũ.",
+      choices: [
+        { id: "stay", label: "Ở lại, không xuống", effects: { morale: -2 }, result: "Loa gọi tên bạn thêm hai lần nữa. Rồi chiếc xe lặng lẽ lăn bánh, chở theo vài người hàng xóm." },
+        { id: "look", label: "Nhìn kỹ dòng chữ dưới lớp sơn", effects: { xp: "scavenge", morale: 3 }, result: "Bạn nheo mắt đọc được: “…NHÀ MÁY ĐÔNG HẢI”. Bạn lùi khỏi cửa sổ. Sao đội cứu hộ lại biết bạn ở căn 4B?" },
+        { id: "board", label: "Xuống sân và lên xe", effects: {}, end: "white_truck", ask: LEAVE, yes: "Lên xe" },
+      ],
+    },
+
+    // ---- Giọng của Khoa ----
+    tw_khoa: {
+      title: "Khoa đã về?", sfx: "knock",
+      text: "Cốc. Cốc. Cốc.\n\n“Là Khoa đây. Mình thoát ra được rồi. Mở cửa nhanh lên, ngoài này lạnh lắm.”\n\nĐúng giọng Minh Khoa. Qua mắt cửa chỉ thấy một bóng áo cam đứng quay lưng lại.",
+      choices: [
+        { id: "ask", label: "Hỏi vọng ra một câu để thử", effects: {}, tw: "khoaAsked", result: "Bạn hỏi sáng hôm ấy Khoa đã nhắn gì. Bên ngoài im lặng rất lâu. Rồi giọng ấy đáp: “Mình nhắn là… cứ mở cửa cho mình.”\n\nKhoa đã nhắn điều ngược lại. Bạn giữ chặt then cửa cho tới khi tiếng chân xa dần." },
+        { id: "silent", label: "Im lặng chờ", effects: { morale: -4 }, result: "Giọng nói gọi thêm vài lần, lần nào cũng giống hệt lần trước, tới từng hơi thở. Rồi nó bỏ đi." },
+        { id: "let", label: "Mở cửa đón Khoa", effects: {}, end: "false_khoa", ask: "Nếu thật sự là Khoa, hai người có thể sẽ cùng rời đi. Lựa chọn này có thể kết thúc lượt chơi.", yes: "Mở cửa" },
+      ],
+    },
+
+    // ---- Nhiễm H-17 ----
+    tw_fever: {
+      title: "Ánh đèn chói mắt", sfx: "heartbeat", dread: true,
+      text: "Bạn thức dậy giữa đêm vì tiếng ống nước va nhau. Âm thanh ấy kéo bạn ra khỏi giường lúc nào không hay.\n\nDa nóng ran, ánh đèn pin làm mắt đau buốt. Đây là những triệu chứng bạn từng dò tìm ở người gõ cửa.",
+      choices: [
+        { id: "kit", label: "Dùng túi sơ cứu", need: { medkit: 1 }, effects: { medkit: -1, health: 6 }, cure: 9, result: "Bạn xử lý vết thương và uống thuốc. Gần sáng, cơn sốt lui hẳn." },
+        { id: "med", label: "Uống thuốc hạ sốt", need: { fever_med: 1 }, effects: { fever_med: -1 }, cure: 9, result: "Thuốc đắng ngắt. Tới sáng, bạn lại nhìn được ra cửa sổ mà không nheo mắt." },
+        { id: "wash", label: "Rửa sạch người và nghỉ ngơi", need: { cleanWaterL: 1.5 }, effects: { water: -1.5, stamina: -15 }, cure: 9, result: "Bạn dội nước thật lâu rồi nằm im. Hơi nóng trong người dịu dần." },
+        { id: "yen", label: "Nhờ Hải Yến giúp", only: "yen", effects: { morale: 2 }, cure: 9, result: "Hải Yến tới trước cửa, hướng dẫn bạn từng bước. “May mà gọi chị sớm.”" },
+        { id: "ignore", label: "Chắc chỉ là cảm, cố chịu", effects: { health: -5 }, tw: "feverIgnored", result: "Bạn trùm chăn kín đầu. Tiếng kim loại ngoài kia nghe gần hơn mọi đêm." },
+      ],
+    },
+    tw_turn: {
+      title: "Không chịu nổi ánh sáng", sfx: "heartbeat", dread: true,
+      text: "Cơn sốt quay lại dữ dội hơn. Bạn thấy rõ mọi thứ trong bóng tối, còn chút ánh sáng le lói lại như kim châm.\n\nCó tiếng gõ kim loại vọng từ dưới phố. Chân bạn tự bước về phía cửa.",
+      choices: [
+        { id: "fight", label: "Buộc tay vào thành giường, cố qua đêm", effects: { health: -18, morale: -10 }, cure: 9, result: "Một đêm dài khủng khiếp. Sáng ra bạn kiệt sức, nhưng vẫn nhận ra tên mình." },
+        { id: "med", label: "Dốc hết thuốc còn lại", need: { fever_med: 1 }, effects: { fever_med: -1, health: -6 }, cure: 9, result: "Bạn nuốt vội viên thuốc. Cơn run kéo dài tới gần sáng rồi dứt." },
+        { id: "follow", label: "Đi theo âm thanh ấy", effects: {}, end: "knocker", ask: "Bước ra ngoài trong tình trạng này, bạn có thể không còn là mình nữa. Lượt chơi sẽ kết thúc.", yes: "Đi ra ngoài" },
+      ],
+    },
+
+    // ---- Bị cả tòa nhà bỏ mặc ----
+    tw_alone_warn: {
+      title: "Những cánh cửa đóng", sfx: "door",
+      text: "Hôm nay bạn đi ngang hành lang và nghe tiếng chốt cửa cài lại sau lưng, hết căn này tới căn khác.\n\nAi đó đã viết lên tường cạnh cửa 4B: “Nhà này không giúp ai. Đừng gõ.”",
+      choices: [
+        { id: "share", label: "Để dành chút nước và đồ ăn cho tầng dưới", needFood: true, need: { cleanWaterL: 1 }, effects: { water: -1, loseFood: true, morale: 4 }, tw: "amends", result: "Bạn đặt đồ ở đầu cầu thang kèm lời xin lỗi. Tối đó có người để lại mẩu giấy: “Nhận rồi.”" },
+        { id: "sorry", label: "Gõ cửa từng nhà xin lỗi", effects: { stamina: -12, ap: -1 }, tw: "amends", result: "Chẳng ai mở cửa. Nhưng ở căn cuối, có người đáp lại: “Biết rồi. Về đi.”" },
+        { id: "wipe", label: "Xóa dòng chữ, mặc kệ họ", effects: { morale: -3 }, tw: "shunned", result: "Bạn chà sạch bức tường. Hành lang còn im hơn trước." },
+      ],
+    },
+    tw_alone: {
+      title: "Cửa sắp bật", sfx: "danger", dread: true,
+      text: "Nhiều tiếng đập dồn dập. Khung cửa 4B nứt toác, không giữ nổi tới sáng.\n\nBạn hét gọi hàng xóm. Cả hành lang không một tiếng trả lời.",
+      choices: [
+        { id: "hold", label: "Một mình chống cửa tới sáng", effects: { health: -20, door: -25, stamina: -20 }, result: "Bạn tì vai vào cánh cửa suốt đêm. Trời sáng, đám người bỏ đi. Bạn gục xuống sàn, vai bầm tím." },
+        { id: "run", label: "Chạy sang cầu cứu nhà bên", effects: {}, end: "empty_hall", ask: "Lâu nay bạn đã từ chối gần như tất cả mọi người. Rời nhà lúc này có thể khiến lượt chơi kết thúc.", yes: "Chạy ra" },
+      ],
+    },
+
+    // ---- Bán bằng chứng ----
+    tw_buyer: {
+      title: "Người mua giấy tờ", sfx: "knock",
+      text: "Một người đàn ông mặc sơ mi phẳng phiu đứng ngoài cửa, thứ lạc lõng giữa những ngày này.\n\n“Tôi biết anh chị đang giữ vài thứ liên quan tới nhà máy. Giao cho tôi. Đổi lại là một chỗ trên xe rời Hải An và một khoản đủ sống vài năm.”",
+      choices: [
+        { id: "refuse", label: "Từ chối thẳng", effects: { morale: 4 }, tw: "refusedDeal", result: "Ông ta chỉnh lại cổ áo. “Ai rồi cũng có giá. Tôi sẽ quay lại.”" },
+        { id: "stall", label: "Hẹn hôm khác", effects: {}, result: "Ông ta mỉm cười, ghi gì đó vào sổ tay rồi đi." },
+        { id: "sell", label: "Giao bằng chứng và lên xe", effects: {}, end: "hush_money", ask: "Bán hết bằng chứng để rời thành phố. Lượt chơi sẽ kết thúc tại đây.", yes: "Bán" },
+      ],
+    },
+    tw_buyer2: {
+      title: "Cái giá cao hơn", sfx: "knock", dread: true,
+      text: "Người đàn ông ấy quay lại, lần này có hai gã to con đứng sau.\n\n“Giá gấp đôi. Kèm chỗ ở an toàn cho cả người thân của anh chị. Đây là lần cuối tôi hỏi tử tế.”",
+      choices: [
+        { id: "refuse", label: "Vẫn không bán", effects: { door: -12, morale: 5 }, result: "Một gã đạp mạnh vào cửa. Người đàn ông giơ tay ngăn lại. “Thôi. Cứ để họ ôm mớ giấy đó.” Rồi cả bọn rút đi." },
+        { id: "copy", label: "Đưa bản chép tay đã sửa sai", skill: "social", effects: { water: 2, can_meat: 1 }, result: "Ông ta lật qua vài trang rồi để lại ít đồ tiếp tế. Bản gốc vẫn nằm dưới gối bạn." },
+        { id: "sell", label: "Chấp nhận giao dịch", effects: {}, end: "hush_money", ask: "Bán hết bằng chứng để rời thành phố. Lượt chơi sẽ kết thúc tại đây.", yes: "Bán" },
+      ],
+    },
+
+    // ---- Mèo dẫn đường ----
+    tw_cat_out: {
+      title: "Con mèo đi đâu về", sfx: "page",
+      text: "Con mèo biến mất cả đêm, sáng ra mới về với bộ lông ướt và dính cát.\n\nCát biển. Mà từ đây ra biển phải qua ba chốt chặn. Trên cổ nó buộc một sợi dây lưới nhỏ.",
+      choices: [
+        { id: "watch", label: "Để ý xem nó hay đi lối nào", effects: { ap: -1 }, tw: "catWatch", result: "Bạn thấy nó chui xuống lối thông gió cạnh tầng hầm. Từ dưới đó thoảng lên mùi muối." },
+        { id: "feed", label: "Cho nó ăn rồi thôi", effects: { morale: 3 }, result: "Nó ăn no rồi nằm phơi bụng. Sợi dây lưới vẫn vướng trên cổ." },
+      ],
+    },
+    tw_cat_go: {
+      title: "Đi theo con mèo", sfx: "step",
+      text: "Con mèo cào cửa liên tục từ sáng sớm. Nó chạy vài bước về phía cầu thang rồi quay lại nhìn bạn, như muốn đợi.",
+      choices: [
+        { id: "stay", label: "Gọi nó vào nhà", effects: { morale: 2 }, result: "Nó ngồi ở bậc thang một lúc lâu rồi mới chịu quay vào." },
+        { id: "go", label: "Khoác ba lô đi theo nó", effects: {}, end: "cat_road", ask: LEAVE, yes: "Đi theo" },
+      ],
+    },
+
+    // ---- Cuốn nhật ký lạ ----
+    tw_diary: {
+      title: "Cuốn nhật ký không tên", sfx: "page",
+      text: "Dưới một tấm ván lỏng có cuốn sổ bọc nilon. Trang đầu ghi: “Ngày 1. Đài bảo đây là diễn tập.”\n\nCàng đọc bạn càng lạnh người. Cuốn sổ kể đúng những chuyện bạn đã trải qua, và còn viết tiếp sang cả những ngày chưa tới.",
+      choices: [
+        { id: "take", label: "Mang cuốn sổ về", effects: { morale: -2 }, tw: "diary", result: "Bạn nhét cuốn sổ vào ba lô. Trang cuối cùng bị gấp góc." },
+        { id: "leave", label: "Đặt lại chỗ cũ", effects: { morale: -1 }, result: "Bạn lấp tấm ván lại. Suốt đường về vẫn thấy gai người." },
+      ],
+    },
+    tw_diary_end: {
+      title: "Trang cuối cuốn sổ", sfx: "page",
+      text: "Mọi chuyện mấy hôm nay đều khớp với cuốn sổ lạ. Tối nay bạn mở trang bị gấp góc.\n\n“Đêm nay là cơ hội duy nhất. Đợi còi đổi gác, men theo bờ kè. Nếu ở lại, đừng đọc tiếp.”\n\nNgoài xa, một tiếng còi vừa rúc lên.",
+      choices: [
+        { id: "burn", label: "Gấp sổ lại, ở nhà", effects: { morale: -3 }, result: "Tiếng còi rúc thêm hai hồi rồi tắt. Sáng hôm sau, những trang phía sau đều để trắng." },
+        { id: "follow", label: "Làm theo chỉ dẫn trong sổ", effects: {}, end: "other_diary", ask: LEAVE, yes: "Làm theo" },
+      ],
+    },
+
+    // ---- Người khách chiếm nhà ----
+    tw_lodger: {
+      title: "Người xin ở nhờ", sfx: "knock",
+      text: "Một anh thanh niên tên Tâm đứng trước cửa, lễ phép cúi chào. Anh ta nói nhà mình ở khu bên đã bị phá.\n\n“Cho tôi ở nhờ vài hôm. Tôi biết sửa ống nước, biết chỗ lấy đồ. Đây, tôi góp trước.” Anh ta giơ ra hai hộp thịt.",
+      choices: [
+        { id: "no", label: "Xin lỗi, nhà không tiện", effects: { morale: -1 }, result: "Tâm gật đầu, không nài nỉ. Trước khi đi, anh ta liếc qua ổ khóa nhà bạn." },
+        { id: "host", label: "Cho Tâm ở nhờ", effects: { can_meat: 2, morale: 5 }, tw: "lodger", result: "Tâm xắn tay sửa ngay vòi nước và chèn lại cửa. Căn nhà vui hẳn lên. Tối đó anh ta hỏi bạn có mấy chìa khóa dự phòng." },
+      ],
+    },
+    tw_lodger_out: {
+      title: "Chỗ lấy nước của Tâm", sfx: "water",
+      text: "Tâm vẽ cho bạn đường tới một bể nước sạch gần chợ. “Anh chị đi đi, xa một chút nhưng bõ công. Để tôi ở nhà trông đồ.”\n\nSáng nay bạn thấy dưới gối anh ta có mẩu giấy ghi giờ giấc sinh hoạt của bạn.",
+      choices: [
+        { id: "send", label: "Bảo Tâm tự đi, mình ở nhà", effects: { morale: -2 }, result: "Mặt Tâm sa xuống. Anh ta bỏ đi từ trưa và không quay lại. Ngoài cửa sổ, hai gã lạ mặt đứng đợi rồi cùng đi với anh ta." },
+        { id: "search", label: "Lục túi đồ của Tâm", effects: { water: 1.5, morale: 2 }, result: "Trong túi có cả xâu chìa khóa ghi số phòng của nhiều nhà khác nhau. Bạn đuổi Tâm ra ngoài. Anh ta để lại một chai nước." },
+        { id: "go", label: "Đi lấy nước, để Tâm trông nhà", effects: {}, end: "new_tenant" },
+      ],
+    },
+
+    // ---- Tin hết phong tỏa ----
+    tw_clear: {
+      title: "Hết phong tỏa rồi!", sfx: "radio",
+      text: "Loa phường vang lên từ sáng sớm: “Thông báo khẩn. Lệnh phong tỏa đã được dỡ bỏ. Mời bà con ra đường nhận cứu trợ.”\n\nDưới phố có tiếng reo hò. Ai đó chạy rầm rập qua hành lang: “Ra thôi! Hết rồi!”",
+      choices: [
+        { id: "wait", label: "Chờ thêm, nghe lại lần nữa", effects: { morale: -3 }, result: "Bản tin lặp lại, giống hệt nhau tới từng tiếng ho. Nửa giờ sau, tiếng reo dưới phố chuyển thành tiếng la hét. Bạn cài chặt then cửa." },
+        { id: "check", label: "Hỏi hàng xóm xem có ai biết gì không", only: "ally", effects: { morale: 3 }, result: "Hàng xóm bảo đài bên ngoài chưa hề nhắc gì chuyện này. Hai nhà cùng chốt cửa. Chẳng bao lâu sau, dưới phố nổi lên tiếng la hét." },
+        { id: "rush", label: "Chạy ngay xuống phố", effects: {}, end: "all_clear", ask: "Bạn sẽ rời căn 4B và ra đường cùng mọi người. Lựa chọn này sẽ khép lại lượt chơi.", yes: "Ra đường" },
+      ],
+    },
+
+    // ---- Bị bám đuôi ----
+    tw_tailed: {
+      title: "Có người theo dõi", sfx: "step",
+      text: "Dạo này bạn ra ngoài liên tục. Sáng nay, trên tường đối diện có hình vẽ nguệch ngoạc con đường bạn hay đi, kèm số 4B.\n\nỞ góc phố, một kẻ đội mũ sụp vội quay mặt đi khi bạn nhìn xuống.",
+      choices: [
+        { id: "hide", label: "Nằm im ở nhà, xóa dấu vết", effects: { ap: -2, watched: -60 }, result: "Bạn ở lì trong nhà gần hết ngày và đổi chỗ cất đồ. Tới chiều, kẻ ở góc phố bỏ đi." },
+        { id: "ally", label: "Nhờ hàng xóm canh chừng giúp", only: "ally", effects: { watched: -60, morale: 2 }, result: "Hàng xóm cùng bạn ra đứng kín cầu thang. Kẻ đội mũ hiểu ý, lẳng lặng rút lui." },
+        { id: "brush", label: "Chắc chỉ là trò đùa, kệ nó", effects: {}, tw: "tailed", result: "Bạn xóa hình vẽ rồi chuẩn bị đồ như mọi ngày." },
+      ],
+    },
+    tw_ambush: {
+      title: "Tiếng bước phía sau", sfx: "danger", dread: true,
+      text: "Bạn vừa rẽ vào lối quen thì nghe tiếng bước phía sau. Phía trước, một chiếc xe đẩy chắn ngang lối đi. Sau xe thấp thoáng mấy cái bóng đang chờ sẵn.\n\nBên cạnh có một khe tường hẹp, phải chen thật mạnh mới lách qua được.",
+      choices: [
+        { id: "squeeze", label: "Cố lách qua khe tường", effects: { loseFood: true, stamina: -15, health: -5, watched: -60 }, home: true, result: "Bạn trầy cả lưng mới lách qua được và chạy vòng về nhà. Từ nay phải cẩn thận hơn." },
+        { id: "push", label: "Đẩy xe chắn ra, chạy thẳng", effects: {}, end: "ambush" },
+      ],
+    },
+
+    // ---- Thay ca giữ van ----
+    tw_valve_call: {
+      title: "Tiếng gọi trong bộ đàm", sfx: "radio",
+      text: "Chiếc bộ đàm ai đó bỏ quên ở hành lang bỗng kêu rè rè.\n\n“Có ai nghe không? Tôi đang giữ van ở trạm bơm ngầm. Cần một người thay tay một lát thôi. Ở đây có rất nhiều nước sạch, tôi chia cho một nửa.”",
+      choices: [
+        { id: "off", label: "Tắt bộ đàm", effects: { morale: -1 }, result: "Giọng nói tắt lịm. Bạn để chiếc bộ đàm lại chỗ cũ." },
+        { id: "reply", label: "Trả lời và hỏi đường", effects: {}, tw: "valveCall", result: "Người kia mừng rỡ đọc địa chỉ. “Tối mai nhé. Đi một mình thôi, đông người dễ gây chú ý.”" },
+      ],
+    },
+    tw_valve_go: {
+      title: "Lời hẹn ở trạm bơm", sfx: "radio",
+      text: "Bộ đàm lại vang lên đúng giờ hẹn. “Tôi để sẵn hai can nước ngay cửa trạm cho anh chị. Xuống nhanh giúp tôi, tay tôi sắp chuột rút rồi.”\n\nGiọng ông ta gấp gáp, nhưng câu nào cũng trơn tru như đã nói nhiều lần.",
+      choices: [
+        { id: "stay", label: "Đổi ý, ở nhà", effects: { morale: -3 }, result: "Ông ta nài nỉ thêm một lúc. Rồi bạn nghe ông ta lẩm bẩm: “Lại phải tìm đứa khác.”" },
+        { id: "probe", label: "Hỏi vì sao không khóa van lại được", effects: { xp: "repair", morale: 2 }, result: "Đầu dây bên kia im bặt rất lâu rồi ngắt. Bạn hiểu “một lát” ấy có lẽ dài hơn ông ta nói nhiều." },
+        { id: "go", label: "Xuống trạm bơm giúp ông ta", effects: {}, end: "next_shift", ask: LEAVE, yes: "Xuống trạm" },
+      ],
+    },
+  };
+})();
+</script>
+  <script>
 (function () {
   const D = window.GAME_DATA;
   const SAVE_KEY = "nkck_run_v1";
@@ -3852,7 +4286,7 @@ window.GAME_DATA.sideEvents = [
 
   function canRewind() {
     const s = Engine.state;
-    return !!(s.summary && !s.dayRun && s.summary.endingId === "lights_out" && !s.flags.rewindUsed && s.snaps && s.snaps.length);
+    return !!(s.summary && !s.dayRun && D.lostRun(s.summary.endingId) && !s.flags.rewindUsed && s.snaps && s.snaps.length);
   }
 
   // Mảnh Nhớ có từ trước lượt này. Có thì quay lại tốn 1; không có thì lượt này không được thưởng.
@@ -4076,6 +4510,7 @@ window.GAME_DATA.sideEvents = [
     addSkill("social");
     if (visit.lucid) {
       s.flags.heardWorker = true;
+      expose(1);
       s.flags.chemHint = true;
       const gift = totalCount("flashlight") ? { water: 1, battery: 2 } : v.give;
       applyEffects(gift);
@@ -4083,6 +4518,7 @@ window.GAME_DATA.sideEvents = [
       s.stats.morale = clamp(s.stats.morale + 6, 0, 100);
       report(v.name, v.thanks + "\n\nBạn nhận được: " + giftText(gift) + ".");
     } else if (visit.sick) {
+      expose(2);
       s.stats.health = clamp(s.stats.health - (v.id === "raincoat" ? 22 : 15) * (easy ? 0.6 : 1), 0, 100);
       if (Math.random() < (easy ? 0.4 : 0.7)) addIllness("wound");
       s.home.door = clamp(s.home.door - 6, 0, 100);
@@ -4100,6 +4536,8 @@ window.GAME_DATA.sideEvents = [
     const list = ["morning", "noon", "afternoon"].map((slot) => storyEventFor(day, slot)).filter(Boolean);
     chainEventsFor(day).forEach((ev) => list.push(ev));
     promiseEventsFor(day).forEach((ev) => list.push(ev));
+    const tw = twistFor(day, "day");
+    if (tw) list.push(tw);
     if (Engine.state.cal) {
       const habit = habitEvent(day);
       if (habit) list.unshift(habit);
@@ -4213,6 +4651,86 @@ window.GAME_DATA.sideEvents = [
       if (id) { f.sonAsked = true; out.push(chainEvent(id)); }
     }
     return out;
+  }
+
+  // ---- Kết thúc ẩn ----
+  // Mỗi ván bốc vài mạch truyện, ưu tiên mạch người chơi chưa thấy kết. Nhiễm H-17 và bị bỏ mặc thì tùy cách chơi.
+  const TWIST_ARCS = { truck: "white_truck", khoa: "false_khoa", buyer: "hush_money", cat: "cat_road", diary: "other_diary", lodger: "new_tenant", clear: "all_clear", valve: "next_shift" };
+  function twist() {
+    const s = Engine.state;
+    if (!s.twist) {
+      const seen = Engine.meta.endingsSeen || [];
+      const ids = shuffle(Object.keys(TWIST_ARCS)).sort((a, b) => seen.includes(TWIST_ARCS[a]) - seen.includes(TWIST_ARCS[b]));
+      s.twist = { arcs: ids.slice(0, 3), seen: {}, marks: {}, dose: 0, cold: 0, last: 0 };
+    }
+    return s.twist;
+  }
+  function expose(n) { if (Engine.state.cal) twist().dose += n; }
+  function twistEvent(id) {
+    const s = Engine.state, f = s.flags, t = twist();
+    const ev = Object.assign({ id, twist: true }, clone(D.twistEvents[id]));
+    ev.choices = ev.choices.filter((c) => !c.only || (c.only === "yen" && (f.metYen || f.yenBond)) || (c.only === "ally" && allies().length > 0));
+    if (id === "tw_truck" && f.clues.includes(2)) ev.text += "\n\nBạn nhớ dòng trong sổ ông Bảy: xe nhà máy cũng từng vào cổng phụ lặng lẽ như thế.";
+    if (id === "tw_truck" && f.cat) ev.text += "\n\nCon mèo trốn tít dưới gầm giường.";
+    if (id === "tw_khoa" && f.cat) ev.text += "\n\nCon mèo xù lông, rít lên giận dữ.";
+    if (id === "tw_khoa" && f.heardWorker) ev.text += "\n\nNgười công nhân hôm trước từng nói Khoa phải ở lại tầng điều khiển.";
+    if (id === "tw_lodger_out" && f.cat) ev.text += "\n\nMấy hôm nay con mèo nhất quyết không lại gần Tâm.";
+    if (id === "tw_clear" && f.clues.includes(5)) ev.text += "\n\nBạn chợt nhớ lời Khoa dặn trong cuộn băng: đừng ra đường.";
+    t.seen[id] = s.clock.day;
+    t.last = s.clock.day;
+    return ev;
+  }
+  function coldScore() {
+    const s = Engine.state, t = twist();
+    const shut = (s.visitLog || []).filter((v) => !v.sick && v.choice === "silent").length;
+    const kind = (s.visitLog || []).filter((v) => (!v.sick || v.lucid) && v.choice !== "silent").length;
+    const broken = Object.values(s.promises || {}).filter((p) => p.status === "declined" || p.status === "failed").length;
+    return t.cold + shut + broken - kind;
+  }
+  function twistFor(day, slot) {
+    const s = Engine.state, f = s.flags;
+    if (!s.cal || day < 10) return null;
+    const t = twist(), on = (a) => t.arcs.includes(a);
+    const had = (id) => t.seen[id] || 0, after = (id, n) => had(id) && day >= had(id) + n;
+    const pick = (id) => twistEvent(id);
+    // Hậu quả do cách chơi được ưu tiên.
+    if (slot === "night") {
+      if (t.dose >= 3 && !had("tw_fever") && day >= 11 && day <= 22) return pick("tw_fever");
+      if (t.marks.feverIgnored && after("tw_fever", 2) && !had("tw_turn")) return pick("tw_turn");
+      if (t.marks.shunned && after("tw_alone_warn", 2) && !had("tw_alone") && !allies().length) return pick("tw_alone");
+    } else if (day >= 16 && day <= 21 && !had("tw_alone_warn") && !allies().length && !f.naHome && coldScore() >= 3) return pick("tw_alone_warn");
+    else if (day >= 12 && day <= 20 && !had("tw_tailed") && ((s.watched || 0) >= 85 || ((t.streak || 0) >= 8 && (s.watched || 0) >= 50))) return pick("tw_tailed");
+    if (slot === "night") {
+      if (after("tw_buyer", 3) && !had("tw_buyer2")) return pick("tw_buyer2");
+      if (t.marks.diary && after("tw_diary", 3) && !had("tw_diary_end")) return pick("tw_diary_end");
+      if (t.marks.valveCall && after("tw_valve_call", 1) && !had("tw_valve_go")) return pick("tw_valve_go");
+    } else {
+      if (after("tw_truck_note", 3) && !had("tw_truck")) return pick("tw_truck");
+      if (t.marks.lodger && after("tw_lodger", 3) && !had("tw_lodger_out")) {
+        if (!f.naHome) return pick("tw_lodger_out");
+        delete t.marks.lodger;
+        addLog("Thấy nhà có thêm mẹ con chị Hạnh, Tâm lẳng lặng dọn đồ đi.");
+      }
+      if (on("clear") && !had("tw_clear") && day >= 22 + (s.cal.seed % 2)) return pick("tw_clear");
+      if (t.marks.catWatch && f.cat && after("tw_cat_out", 3) && day >= 16 && !had("tw_cat_go")) return pick("tw_cat_go");
+    }
+    // Các mạch mở đầu cách nhau ít nhất hai ngày.
+    if (day - t.last < 2 || day > 20) return null;
+    if (slot === "night") {
+      if (on("valve") && !had("tw_valve_call") && day >= 14 + (s.cal.seed % 3)) return pick("tw_valve_call");
+      return on("khoa") && !had("tw_khoa") && day >= 16 + (s.cal.seed % 3) ? pick("tw_khoa") : null;
+    }
+    if (on("truck") && !had("tw_truck_note") && day >= 10 + (s.cal.seed % 3)) return pick("tw_truck_note");
+    if (on("lodger") && !had("tw_lodger") && day >= 11 + (s.cal.seed % 4) && day <= 15) return pick("tw_lodger");
+    if (on("cat") && f.cat && !had("tw_cat_out") && day >= 13) return pick("tw_cat_out");
+    if (on("buyer") && !had("tw_buyer") && day >= 14 && f.clues.length >= 2) return pick("tw_buyer");
+    return null;
+  }
+  function twistAnswer(c) {
+    const t = twist();
+    if (c.tw) t.marks[c.tw] = true;
+    if (c.tw === "amends") { t.cold = 0; Engine.state.flags.refuseStreak = 0; }
+    if (c.cure) { t.dose = 0; delete t.marks.feverIgnored; }
   }
 
   // ---- Thói quen ----
@@ -4482,6 +5000,7 @@ window.GAME_DATA.sideEvents = [
     if (!no || choice.id === "promise") return;
     if (!no.includes(choice.id)) { s.flags.refuseStreak = 0; return; }
     s.flags.refuseStreak += 1;
+    if (s.cal) twist().cold += 1;
     if (originOf(s.origin).asked) s.stats.morale = clamp(s.stats.morale - 2, 0, 100);
     if (s.flags.refuseStreak === 3) addLog("Hàng xóm bắt đầu kháo nhau rằng nhà 4B không giúp ai.");
   }
@@ -4536,11 +5055,18 @@ window.GAME_DATA.sideEvents = [
       report(head, risk.elseText);
     }
     if (ev.dusk) nightFx(ev, choice);
+    if (ev.twist) twistAnswer(choice);
     if (ev.meet && (choice.use && (choice.kit === "food" || choice.kit === "water" || choice.kit === "med"))) Engine.state.flags.refuseStreak = 0;
     if (ev.id === "c_wall_friend" && choice.id === "give") Engine.state.flags.refuseStreak = 0;
     Engine.state.pendingEvent = null;
     checkDeath();
     if (Engine.state.summary) return;
+    if (choice.end) {
+      const s = Engine.state;
+      s.eventQueue = []; s.lateQueue = []; s._afterEvent = null; s.scavenge = null; s.modal = null;
+      finishRun(choice.end, D.twistOf(choice.end).cause);
+      return;
+    }
     if (ev.meet && leave && Engine.state.scavenge) { returnHome(); return; }
     if (Engine.state._afterEvent) {
       const mode = Engine.state._afterEvent;
@@ -4695,6 +5221,7 @@ window.GAME_DATA.sideEvents = [
     if (locId === "clinic" && !totalCount("mask")) {
       s.stats.health = clamp(s.stats.health - 8, 0, 100);
       addIllness("fever");
+      expose(1);
       checkDeath();
       if (s.summary) return;
     }
@@ -4712,6 +5239,7 @@ window.GAME_DATA.sideEvents = [
     }
     if (weather.toxic && locId !== "dieu_home" && locId !== "clinic" && !totalCount("mask")) {
       s.stats.health = clamp(s.stats.health - 6, 0, 100);
+      expose(1);
       if (Math.random() < 0.5) addIllness("fever");
       report("Mưa nhiễm H-17", "Không có khẩu trang, bạn hít phải hơi nước có mùi khét. Cổ họng rát lên.");
       checkDeath();
@@ -4796,6 +5324,12 @@ window.GAME_DATA.sideEvents = [
       s.screen = "home";
       s.scavenge = null;
       if (trip.night) { checkDeath(); if (!s.summary) sneakBack(); return; }
+    } else if (s.cal && !clues.length && s.stats.health > 0 && !inDieu && trip.locId !== "basement" && twist().marks.tailed && !twist().seen.tw_ambush && s.clock.day > twist().seen.tw_tailed) {
+      s.pendingEvent = Object.assign(twistEvent("tw_ambush"), { meet: true });
+      if (trip.meetAt === trip.searches) trip.meetAt += 1;
+    } else if (s.cal && !clues.length && s.stats.health > 0 && s.clock.day >= 12 && s.clock.day <= 20 && !inDieu && trip.locId !== "basement" && twist().arcs.includes("diary") && !twist().seen.tw_diary) {
+      s.pendingEvent = Object.assign(twistEvent("tw_diary"), { meet: true });
+      if (trip.meetAt === trip.searches) trip.meetAt += 1;
     } else if (trip.meetAt && trip.searches === trip.meetAt && s.stats.health > 0) s.pendingEvent = trip.night ? nightMeeting() : meetingFor(trip.locId);
     checkDeath();
     emit();
@@ -5203,6 +5737,7 @@ window.GAME_DATA.sideEvents = [
         s.dayNotes.push("uống nước mưa chưa lọc");
         if (s.home.rainToxic) {
           addIllness("fever");
+          expose(2);
           s.stats.health = clamp(s.stats.health - 4, 0, 100);
           if (s.home.rainWaterL < 0.5) { s.home.rainWaterL = 0; s.home.rainToxic = false; }
           s.modal = { title: "Sốt", text: "Bạn uống nước mưa nhiễm H-17 chưa lọc. Cơn sốt ập tới rất nhanh." };
@@ -5263,7 +5798,7 @@ window.GAME_DATA.sideEvents = [
           s.modal = { title: "Đã lọc sạch", text: "Bạn dùng " + low(item(pad).name) + " để lọc bỏ phần nhiễm H-17. Phần nước mưa còn lại giờ đã an toàn." };
         } else {
           got = built("purifier") ? 1.6 : 1.2;
-          if (Math.random() < (built("purifier") ? 0.1 : 0.3)) { addIllness("fever"); s.modal = { title: "Lọc chưa kỹ", text: "Nước mưa nhiễm H-17 được lọc qua loa. Người bạn bắt đầu nóng lên." }; }
+          if (Math.random() < (built("purifier") ? 0.1 : 0.3)) { addIllness("fever"); expose(1); s.modal = { title: "Lọc chưa kỹ", text: "Nước mưa nhiễm H-17 được lọc qua loa. Người bạn bắt đầu nóng lên." }; }
         }
         if (s.home.rainToxic && s.home.rainWaterL < 2) dropToxic();
       }
@@ -5533,6 +6068,8 @@ window.GAME_DATA.sideEvents = [
     const list = [storyEventFor(day, "evening")];
     if (s.cal && day !== 15 && !(s.visitLog || []).some((v) => v.day === day)) list.push(visitEvent(day));
     const out = list.filter(Boolean);
+    const tw = twistFor(day, "night");
+    if (tw) out.push(tw);
     if (out.length) s.flags["seenEvening" + day] = true;
     if (out.some((e) => e.id === "d09")) s.home.gridPower = false;
     return out;
@@ -5769,6 +6306,7 @@ window.GAME_DATA.sideEvents = [
     s.night.line = choice.right ? "Nửa đêm " + m.name + " tìm tới. Mình đã đẩy lui được nó." : "Nửa đêm " + m.name + " tìm tới. Đêm ấy khó khăn hơn mình nghĩ.";
     s.monstersFaced = (s.monstersFaced || []).concat([{ id, day: s.clock.day, ok: !!choice.right }]);
     if (id === "shift" && choice.right) s.flags.beatShift = true;
+    if (!choice.right) expose(1);
     if (choice.id === "trap") s.flags.decoyUsed = true;
     s.lore = s.lore || [];
     if (!s.lore.includes(id)) s.lore.push(id);
@@ -6030,6 +6568,7 @@ window.GAME_DATA.sideEvents = [
     s.plants.forEach((p) => { p.days = Math.max(0, p.days - (weather.cold && !s.flags.plantsInside && !built("greenhouse") && !bond("lan") ? 0.5 : 1)); });
     spoilFood();
     // Bị để ý quá lâu thì có người dò tới tận cửa.
+    if (s.cal) twist().streak = usedToday("scavenge") ? (twist().streak || 0) + 1 : 0;
     const caught = watchedDay() >= 100;
     if (caught) {
       s.watched = 30;
@@ -6229,12 +6768,14 @@ window.GAME_DATA.sideEvents = [
     const s = Engine.state;
     if (s.summary) return;
     const ending = D.endings.find((e) => e.id === endingId);
+    const lost = D.lostRun(endingId);
     let shards = 0;
     if (s.clock.day >= 8) shards += 1;
     if (s.clock.day >= 16) shards += 1;
-    if (endingId !== "lights_out") shards += 2;
+    if (!lost) shards += 2;
+    else if (ending.twist) shards += 1;
     if (s.flags.dieuAlive) shards += 1;
-    const trial = s.challenge && endingId !== "lights_out" ? D.challenges.find((c) => c.id === s.challenge) : null;
+    const trial = s.challenge && !lost ? D.challenges.find((c) => c.id === s.challenge) : null;
     if (trial) shards += 2;
     if (s.flags.rewindUsed && !s.flags.rewindPaid) shards = 0;
     if (trial) Engine.meta.trials = Array.from(new Set((Engine.meta.trials || []).concat([trial.id])));
@@ -6251,7 +6792,7 @@ window.GAME_DATA.sideEvents = [
       cause: cause || (endingId === "lights_out" ? deathCause() : "Bạn đã chọn hướng này."),
       days: s.clock.day,
       shards,
-      hint: hintFor(endingId === "lights_out" ? cause : null),
+      hint: ending.twist ? ending.hint : hintFor(endingId === "lights_out" ? cause : null),
       diary: diaryTone(),
       memory,
     };
@@ -6264,7 +6805,7 @@ window.GAME_DATA.sideEvents = [
   function rememberRun(endingId, cause) {
     const s = Engine.state, m = Engine.meta, f = s.flags;
     if (!s.runId) s.runId = Date.now().toString(36) + s.clock.day;
-    const died = endingId === "lights_out";
+    const died = D.lostRun(endingId), odd = D.twistOf(endingId);
     const marks = [];
     if (f.cat) marks.push("nuôi một con mèo");
     if (f.naHome) marks.push("cưu mang mẹ con chị Hạnh");
@@ -6275,11 +6816,11 @@ window.GAME_DATA.sideEvents = [
     const kept = D.promises.filter((p) => promiseIs(p.id, "done")).length;
     if (kept) marks.push("giữ " + kept + " lời hứa");
     if ((s.built || []).length) marks.push("tự chế " + s.built.length + " món");
-    const rec = { id: s.runId, name: s.playerName, origin: s.origin, days: s.clock.day, ending: endingId, cause: died ? cause : "", clues: f.clues.length, challenge: s.challenge || "", kept, difficulty: s.difficulty === "easy" ? "easy" : "normal", rewind: !!f.rewindUsed, marks, recalled: false, queued: true };
+    const rec = { id: s.runId, name: s.playerName, origin: s.origin, days: s.clock.day, ending: endingId, cause: died && !odd ? cause : "", clues: f.clues.length, challenge: s.challenge || "", kept, difficulty: s.difficulty === "easy" ? "easy" : "normal", rewind: !!f.rewindUsed, marks, recalled: false, queued: true };
     rec.score = runScore(rec).total;
     let memory = null;
     if (died) {
-      const next = D.memories[m.recall || 0], lesson = D.lessons.find((l) => cause.includes(l.match));
+      const next = D.memories[m.recall || 0], lesson = !odd && D.lessons.find((l) => cause.includes(l.match));
       memory = { recall: -1, need: next ? next.day : 0, lesson: "" };
       if (next && s.clock.day >= next.day) { memory.recall = m.recall || 0; m.recall = memory.recall + 1; rec.recalled = true; }
       if (s.clock.day >= 3 && lesson) { m.lesson = lesson.id; memory.lesson = lesson.id; }
@@ -6295,13 +6836,16 @@ window.GAME_DATA.sideEvents = [
   // ---- Điểm xếp hạng ----
   // tools/leaderboard.sql tính đúng công thức này ở phía máy chủ, sửa một nơi thì sửa cả nơi kia.
   const ENDING_POINTS = { lights_out: 0, light_on: 100, door_ajar: 140, harbor: 140, three_lamps: 150, lam_workshop: 150, yen_clinic: 150, truth_tape: 160, control_room: 170, khoa_valve: 180 };
+  D.endings.forEach((e) => { if (e.twist) ENDING_POINTS[e.id] = e.points; });
   function runScore(r) {
     const int = (v, hi) => Math.max(0, Math.min(hi, Math.floor(Number(v) || 0)));
     const days = int(r.days, 24), clues = int(r.clues, 6), kept = int(r.kept, 6);
-    const lived = r.ending !== "lights_out" && ENDING_POINTS[r.ending] != null && days >= 22;
+    const odd = D.twistOf(r.ending);
+    const scored = ENDING_POINTS[r.ending] > 0 && days >= (odd ? odd.from : 22);
+    const lived = scored && !D.lostRun(r.ending);
     const parts = [
       ["Sống " + days + " ngày", days * 10],
-      ["Kết thúc", lived ? ENDING_POINTS[r.ending] : 0],
+      ["Kết thúc", scored ? ENDING_POINTS[r.ending] : 0],
       [clues + " manh mối", clues * 15],
       [kept + " lời hứa", kept * 20],
       ["Hoàn thành thử thách", lived && D.challenges.some((c) => c.id === r.challenge) ? 100 : 0],
@@ -6335,6 +6879,21 @@ window.GAME_DATA.sideEvents = [
   function endingText(ending) {
     const s = Engine.state, f = s.flags, id = ending.id;
     let text = ending.text.replace("{day}", s.clock.day);
+    if (ending.twist) {
+      const extra = {
+        white_truck: f.naHome && "Trước khi xuống sân, mình dặn chị Hạnh ở lại giữ nhà. Giờ mình mừng vì điều đó.",
+        hush_money: f.naHome && "Mình xin thêm hai suất cho mẹ con chị Hạnh. Ông ta lắc đầu. Mình vẫn ký.",
+        cat_road: f.naHome && "Chị Hạnh cõng bé Na đi sát sau mình suốt quãng đường tối.",
+        other_diary: f.naHome && "Trong sổ có ghi cả tên chị Hạnh và bé Na. Mình đưa hai mẹ con cùng đi.",
+        all_clear: f.naHome && "May mà chị Hạnh còn bận thay đồ cho bé Na nên chưa kịp xuống cùng mình.",
+        next_shift: f.naHome && "Mình nghĩ tới bé Na đang ngủ ở 4B và lại ghì chặt bánh van.",
+        knocker: f.cat && "Con mèo lùi vào góc nhà, nhìn mình như nhìn một người lạ.",
+      }[id];
+      if (!extra) return text;
+      const rows = text.split("\n");
+      rows.splice({ hush_money: 4, other_diary: 4, all_clear: 8, next_shift: 8 }[id] || 2, 0, extra);
+      return rows.join("\n");
+    }
     if (id === "light_on" && f.naHome) text = text.replace("Sáng nay mình lau lại mặt bàn, dù không có ai ghé.", "Sáng nay chị Hạnh lau lại mặt bàn, còn bé Na xếp bút chì thành hàng.");
     if (id === "light_on" && !f.dieuAlive) text = text.replace("Điện thoại không có tin mới. Tin cũ mình vẫn để đó.", "Bên kia vách, căn 4A đã im lặng từ lâu.");
     const add = [];
@@ -6368,6 +6927,7 @@ window.GAME_DATA.sideEvents = [
   // Vài dòng cuối theo những chuyện đã trải qua trong lượt chơi.
   function endNotes(id) {
     const f = Engine.state.flags, lines = [];
+    if (D.twistOf(id)) return "";
     if (id === "lights_out") return f.cat ? "\nCon mèo vẫn ngồi chờ cạnh cửa." : "";
     if (f.sonTruth && (id === "truth_tape" || id === "control_room" || id === "door_ajar")) lines.push(id === "door_ajar" ? "Cô Diệu đặt ảnh Tuấn cạnh radio. Thỉnh thoảng mình thấy cô mỉm cười nhìn tấm ảnh." : "Mình ghi thêm tên Tuấn bên cạnh tên Khoa.");
     if (f.wallFriend && (id === "light_on" || id === "door_ajar" || id === "three_lamps")) lines.push("Từ tầng năm vẫn vọng xuống ba tiếng gõ quen thuộc.");
@@ -6387,7 +6947,7 @@ window.GAME_DATA.sideEvents = [
       : f.dieuTrust >= 60 ? "Cô vẫn khỏe và coi bạn như người trong nhà."
       : f.dieuTrust >= 30 ? "Cô vẫn ở 4A, thỉnh thoảng hỏi thăm bạn một câu."
       : "Cô giữ cửa 4A luôn khóa và ít khi nói chuyện với ai.");
-    if (day >= 5) add("Chị Hạnh và bé Na", f.naHome ? (id === "harbor" || id === "control_room" || id === "lights_out" ? "Hai mẹ con tiếp tục giữ căn 4B." : "Hai mẹ con ở cùng bạn và dần có lại một mái nhà.")
+    if (day >= 5) add("Chị Hạnh và bé Na", f.naHome ? (id === "cat_road" || id === "other_diary" ? "Hai mẹ con đã cùng bạn rời khỏi thành phố." : id === "harbor" || id === "control_room" || id === "lights_out" || D.twistOf(id) ? "Hai mẹ con tiếp tục giữ căn 4B." : "Hai mẹ con ở cùng bạn và dần có lại một mái nhà.")
       : day >= 19 && f.naTrust >= 0 && s.naAsked ? (s.naAsked === "food" ? "Hai mẹ con lên tầng năm với phần ăn bạn cho. Có người nghe tiếng em hát vọng xuống." : "Hai mẹ con rời tòa nhà sau đêm 19. Không ai biết họ đi đâu.")
       : f.naTrust >= 1 ? "Chị Hạnh đã qua cơn sốt. Hai mẹ con vẫn ở tầng ba."
       : "Căn 3B đóng cửa suốt. Bạn ít khi nghe tiếng bé Na.");
@@ -6477,7 +7037,7 @@ window.GAME_DATA.sideEvents = [
   function nearEnding() {
     const f = Engine.state.flags;
     const open = (id) => (id === "lam_workshop" ? f.lamBond || promiseIs("lam_dynamo", "active") : id === "yen_clinic" ? f.yenBond || promiseIs("yen_ward", "active") : true);
-    return D.endings.filter((e) => e.id !== "lights_out" && e.id !== "light_on" && open(e.id))
+    return D.endings.filter((e) => e.id !== "lights_out" && e.id !== "light_on" && !e.twist && open(e.id))
       .map((e) => ({ id: e.id, name: e.name, miss: endingMissing(e.id) })).sort((a, b) => a.miss.length - b.miss.length)[0];
   }
   const GOALS = [
@@ -6562,6 +7122,7 @@ window.GAME_DATA.sideEvents = [
     if (kind === "event") {
       const c = s.pendingEvent && s.pendingEvent.choices.find((x) => x.id === id);
       if (!c || !c.ask || !canChoose(c)) return null;
+      if (c.end) return { title: "Quyết định này không thể rút lại", text: c.ask, yes: c.yes || "Vẫn làm" };
       const v = s.pendingEvent.visitor;
       const hint = v && !v.seen.length ? " Bạn chưa kiểm tra người này lần nào." : "";
       return { title: "Mở cửa thật không?", text: c.ask + hint, yes: "Mở cửa" };
@@ -6624,19 +7185,22 @@ window.GAME_DATA.sideEvents = [
   const guarded = (s) => (s.visitLog || []).filter((v) => v.sick && !v.lucid && v.choice !== "open").length;
   const topSkill = (s) => Math.max(...D.skills.map((k) => s.skills[k.id] || 0));
   const trust = (s) => (s.flags.dieuAlive ? s.flags.dieuTrust : 0);
-  const lived = (r) => r.ending !== "lights_out";
+  const lived = (r) => !D.lostRun(r.ending);
+  const oddEnds = (m) => m.endingsSeen.filter((e) => D.twistOf(e)).length;
 
   // now: xét trong lúc chơi. end: xét khi kết thúc lượt. past: xét trên các lượt đã lưu.
   const list = [
     { id: "ready", name: "Chuẩn bị chu đáo", desc: "Đạt cả 6 mục cần có ngay khi lệnh phong tỏa bắt đầu.", now: (s) => !!tally(s, "ready") },
     { id: "day8", name: "Qua tuần đầu", desc: "Sống tới ngày 8.", now: (s) => s.clock.day >= 8, past: (m, runs) => runs.some((r) => r.days >= 8) },
     { id: "day16", name: "Bám trụ", desc: "Sống tới ngày 16.", now: (s) => s.clock.day >= 16, past: (m, runs) => runs.some((r) => r.days >= 16) },
-    { id: "survive", name: "Còn sống", desc: "Sống sót tới một kết thúc.", end: (s, r) => lived(r), past: (m, runs) => runs.some(lived) || m.endingsSeen.some((e) => e !== "lights_out") },
+    { id: "survive", name: "Còn sống", desc: "Sống sót tới một kết thúc.", end: (s, r) => lived(r), past: (m, runs) => runs.some(lived) || m.endingsSeen.some((e) => !D.lostRun(e)) },
     { id: "normal", name: "Bản lĩnh", desc: "Sống sót ở độ khó Thường mà không quay lại ngày trước.", end: (s, r) => lived(r) && r.difficulty === "normal" && !r.rewind, past: (m, runs) => runs.some((r) => lived(r) && r.difficulty === "normal" && !r.rewind) },
     { id: "origins", name: "Ba cảnh đời", desc: "Sống sót với 3 xuất thân khác nhau.", past: (m) => D.origins.filter((o) => (m.wonOrigins || []).includes(o.id)).length >= 3 },
     { id: "trial", name: "Vượt thử thách", desc: "Hoàn thành một thử thách.", past: (m) => (m.trials || []).length >= 1 },
     { id: "trials3", name: "Dày dạn", desc: "Hoàn thành 3 thử thách khác nhau.", past: (m) => (m.trials || []).length >= 3 },
     { id: "ends5", name: "Nhiều ngả đường", desc: "Mở được 5 kết thúc.", past: (m) => m.endingsSeen.length >= 5 },
+    { id: "twist1", name: "Ngoài dự tính", desc: "Gặp một kết thúc ẩn.", past: (m) => oddEnds(m) >= 1 },
+    { id: "twist4", name: "Lật mặt Hải An", desc: "Gặp 4 kết thúc ẩn khác nhau.", past: (m) => oddEnds(m) >= 4 },
     { id: "clues4", name: "Người lần dấu", desc: "Tìm được 4 manh mối trong một lượt.", now: (s) => s.flags.clues.length >= 4, past: (m, runs) => runs.some((r) => r.clues >= 4) },
     { id: "clues6", name: "Toàn bộ sự thật", desc: "Tìm đủ 6 manh mối trong một lượt.", now: (s) => s.flags.clues.length >= 6, past: (m, runs) => runs.some((r) => r.clues >= 6) },
     { id: "keep3", name: "Giữ lời", desc: "Hoàn thành 3 lời hứa trong một lượt.", now: (s) => kept(s) >= 3, past: (m, runs) => runs.some((r) => r.kept >= 3) },
@@ -7231,6 +7795,50 @@ window.ART = {
       <rect x="360" y="50" width="50" height="50" fill="#f2efe8"/><path d="M385 60 V90 M370 75 H400" stroke="#b5453a" stroke-width="9"/><path d="M560 0 V112" stroke="#222" stroke-width="2"/>${glow(560, 120, 100)}<rect x="552" y="112" width="16" height="22" rx="4" fill="#ffd27a"/>${person(170, 250, "#d5dcda", 1.5)}`],
     khoa_valve: ["Hai người cùng trở về trong ánh bình minh, phía sau là nhà máy", "#4b5f78", "#f0bd7c", (f) => `<circle cx="400" cy="175" r="55" fill="#f6d49a"/>${skyline("#5a5550", 190)}<g transform="translate(560 90) scale(0.45)" opacity="0.75">${factory.replace(/fill="#23262a"/, 'fill="#3a3f45"')}</g><rect y="190" width="800" height="70" fill="#3d342c"/>
       ${person(370, 245, "#c06a2c", 1.6)}${person(440, 245, "#48606b", 1.55)}${f.sonTruth ? person(305, 240, "#a8663a", 1.35) : ""}`],
+    white_truck: ["Chiếc xe tải trắng chờ dưới sân trong đêm", "#0b0e12", "#262a2e", () => `${skyline("#14181c", 200)}<rect y="200" width="800" height="60" fill="#121315"/>
+      <path d="M560 170 L800 120 V240 Z" fill="#e8eef2" opacity="0.12"/><rect x="250" y="95" width="230" height="105" fill="#c9cdd0"/><path d="M480 125 H540 L565 165 V200 H480 Z" fill="#b3b8bc"/><path d="M495 135 H535 L550 162 H495 Z" fill="#1d2329"/>
+      <rect x="300" y="135" width="130" height="16" fill="#c06a2c" opacity="0.35"/><rect x="250" y="100" width="34" height="95" fill="#07080a"/>
+      <circle cx="300" cy="205" r="20" fill="#0a0a0b"/><circle cx="520" cy="205" r="20" fill="#0a0a0b"/><rect x="556" y="168" width="10" height="10" fill="#fff6d8"/>
+      ${person(150, 240, "#8d949a", 1.3, "#9aa0a4", "#8d949a")}${person(205, 236, "#3d4a52", 1.2, "#8d7360")}`],
+    false_khoa: ["Bóng người mặc áo cam quá khổ đứng ngoài hành lang", "#0a0a0c", "#0a0a0c", () => `${room("#17161a", "#0e0d10")}<rect x="300" y="20" width="200" height="200" fill="#060608"/>
+      <g transform="translate(400 225)"><path d="M-38 0 Q-40 -120 0 -128 Q40 -120 38 0 Z" fill="#9a5222"/><rect x="-34" y="-70" width="68" height="8" fill="#b9b39a" opacity="0.6"/><ellipse cy="-148" rx="18" ry="24" fill="#1c1a1a"/><circle cx="-7" cy="-150" r="2.5" fill="#e8e2c0"/><circle cx="7" cy="-150" r="2.5" fill="#e8e2c0"/><path d="M34 -100 Q70 -90 92 -110" stroke="#1c1a1a" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+      <path d="M300 20 L250 0 V260 L300 220 Z" fill="#3a2c20"/><path d="M500 20 L550 0 V260 L500 220 Z" fill="#24201e"/>`],
+    knocker: ["Một bàn tay gõ lên cánh cửa còn ánh đèn bên trong", "#07090a", "#07090a", () => `${room("#121618", "#0b0d0e")}<rect x="320" y="25" width="170" height="195" fill="#3b2e22"/><rect x="320" y="216" width="170" height="5" fill="#f0b45a"/>${glow(405, 222, 90)}
+      <circle cx="405" cy="90" r="5" fill="#f0b45a"/><circle cx="465" cy="130" r="6" fill="#8a7a5a"/>
+      <path d="M120 260 Q150 120 230 110 Q290 120 300 260 Z" fill="#050607"/><circle cx="228" cy="82" r="30" fill="#050607"/><path d="M270 150 Q320 140 360 112" stroke="#050607" stroke-width="20" fill="none" stroke-linecap="round"/><circle cx="364" cy="110" r="13" fill="#050607"/>
+      ${[1, 2].map((i) => `<path d="M${378 + i * 10} ${92 - i * 6} q10 ${18 + i * 6} 0 ${36 + i * 12}" stroke="#c3d26e" stroke-width="2" fill="none" opacity="0.6"/>`).join("")}`],
+    empty_hall: ["Hành lang dài với mọi cánh cửa đều đóng kín", "#0c0c0e", "#0c0c0e", () => `<rect width="800" height="260" fill="#141417"/><path d="M0 0 L340 90 V160 L0 260 Z" fill="#1d1c20"/><path d="M800 0 L460 90 V160 L800 260 Z" fill="#1a191d"/><path d="M0 260 L340 160 H460 L800 260 Z" fill="#0e0e10"/>
+      <path d="M70 70 L140 92 V200 L70 225 Z M210 108 L250 118 V178 L210 190 Z M730 70 L660 92 V200 L730 225 Z M590 108 L550 118 V178 L590 190 Z" fill="#2c241e"/>
+      <rect x="375" y="100" width="50" height="60" fill="#050506"/>${person(400, 235, "#3a3f48", 1.3, "#7d6656")}`],
+    hush_money: ["Căn phòng khách sạn sáng sủa nhìn về thành phố tối", "#1a1d24", "#1a1d24", () => `${room("#3a3530", "#241f1b")}<rect x="230" y="25" width="340" height="150" fill="#0d1117"/>
+      <svg x="230" y="25" width="340" height="150" viewBox="0 60 800 150" preserveAspectRatio="none">${skyline("#1b2029", 210)}</svg><rect x="300" y="140" width="8" height="6" fill="#f0b45a"/>
+      <path d="M400 25 V175" stroke="#3a3530" stroke-width="6"/><rect x="210" y="20" width="30" height="170" fill="#6a2e2a"/><rect x="560" y="20" width="30" height="170" fill="#6a2e2a"/>
+      ${glow(680, 120, 110)}<path d="M660 130 L670 100 H690 L700 130 Z" fill="#e8c890"/><rect x="678" y="130" width="4" height="85" fill="#111"/>
+      <rect x="60" y="170" width="120" height="10" fill="#5a4632"/><rect x="90" y="160" width="50" height="10" fill="#e6e0d0"/>${person(400, 250, "#23262c", 1.5, "#6d5646")}`],
+    cat_road: ["Con mèo dẫn lối ra cửa hầm nhìn về biển lúc bình minh", "#3d5470", "#e8b27a", () => `<circle cx="400" cy="170" r="36" fill="#f6d49a"/><rect y="170" width="800" height="90" fill="#3c5866"/>
+      <path d="M470 172 h60 l-10 10 h-40 Z M500 172 V140 L520 168 Z" fill="#2a2a2a"/>
+      <path d="M0 0 H800 V260 H560 V150 Q560 40 400 40 Q240 40 240 150 V260 H0 Z" fill="#121214"/><path d="M240 260 L330 200 H470 L560 260 Z" fill="#6b5a48"/>
+      <g transform="translate(430 225) scale(1.6)">${cat(0, 0)}</g>${person(320, 255, "#2a3038", 1.4, "#6d5646")}`],
+    other_diary: ["Cuốn nhật ký mở ra với những trang viết trùng nét chữ", "#100e12", "#100e12", () => `${room("#1d1a20", "#121014")}${glow(400, 130, 190)}
+      <path d="M250 70 Q330 55 400 75 Q470 55 550 70 V200 Q470 185 400 205 Q330 185 250 200 Z" fill="#cfc4ac"/><path d="M400 75 V205" stroke="#7a6e58" stroke-width="3"/>
+      ${range(7).map((i) => `<rect x="270" y="${90 + i * 14}" width="${100 - (i % 3) * 12}" height="3" fill="#4a4036"/><rect x="420" y="${90 + i * 14}" width="${i < 5 ? 100 - (i % 2) * 16 : 0}" height="3" fill="#4a4036"/>`).join("")}
+      <rect x="420" y="160" width="90" height="4" fill="#9a2e26"/><path d="M520 70 H550 V100 Z" fill="#9c917a"/>`],
+    new_tenant: ["Người đứng ngoài hành lang nhìn vào căn 4B đã bị chiếm", "#0b0b0d", "#0b0b0d", () => `${room("#1a191c", "#100f11")}<rect x="420" y="30" width="150" height="190" fill="#4a3828"/><rect x="420" y="217" width="150" height="5" fill="#f0b45a"/>${glow(495, 222, 100)}
+      <rect x="470" y="55" width="50" height="24" fill="#c9b48a"/><text x="495" y="73" font-size="17" text-anchor="middle" fill="#2a2018" font-family="sans-serif">4B</text><circle cx="495" cy="105" r="5" fill="#f0b45a"/><circle cx="545" cy="135" r="6" fill="#b8a070"/>
+      ${person(330, 245, "#3d4a52", 1.6, "#8d7360")}<rect x="250" y="205" width="30" height="40" rx="5" fill="#5d7f96"/><rect x="258" y="198" width="12" height="8" fill="#3d5a6e"/><rect x="375" y="210" width="28" height="36" rx="5" fill="#5d7f96"/>`],
+    all_clear: ["Đám đông giữa phố và chiếc loa trên cột điện", "#3a3f46", "#8a8478", () => `${skyline("#2a2d31", 190)}<rect x="360" y="150" width="200" height="40" fill="#2a2d31"/><rect y="190" width="800" height="70" fill="#3b3936"/>
+      <rect x="560" y="30" width="8" height="200" fill="#1c1c1e"/><path d="M560 60 L510 40 V90 L560 72 Z" fill="#c8c4b8"/>${[1, 2, 3].map((i) => `<path d="M${505 - i * 16} ${50 - i * 6} q-12 ${15 + i * 6} 0 ${30 + i * 12}" stroke="#e8e2d0" stroke-width="3" fill="none" opacity="${0.9 - i * 0.2}"/>`).join("")}
+      ${[300, 350, 395, 440].map((x, i) => person(x, 240 + (i % 2) * 8, ["#5b6b4a", "#7d5a6a", "#48606b", "#8a6a3a"][i], 1.1)).join("")}
+      ${[60, 120, 175, 680, 740].map((x, i) => `<g transform="rotate(${i % 2 ? 8 : -8} ${x} 250)">${person(x, 250, "#111214", 1.25, "#1a1b1d", "#111214")}</g>`).join("")}`],
+    ambush: ["Con hẻm bị chặn bởi ba kẻ bịt mặt", "#1c1a18", "#4a4038", () => `<path d="M0 0 L300 70 V190 L0 260 Z" fill="#221f1c"/><path d="M800 0 L500 70 V190 L800 260 Z" fill="#1e1b19"/><path d="M0 260 L300 190 H500 L800 260 Z" fill="#2a2622"/>
+      <rect x="320" y="160" width="160" height="30" fill="#15130f"/><circle cx="345" cy="195" r="10" fill="#0c0b0a"/><circle cx="455" cy="195" r="10" fill="#0c0b0a"/>
+      ${person(250, 250, "#0e0d0c", 1.8, "#151413", "#0e0d0c")}${person(560, 250, "#0e0d0c", 1.8, "#151413", "#0e0d0c")}${person(400, 215, "#121110", 1.3, "#151413", "#0e0d0c")}
+      <rect x="238" y="128" width="24" height="4" fill="#8a7a66"/><rect x="548" y="128" width="24" height="4" fill="#8a7a66"/>`],
+    next_shift: ["Một người ghì bánh van dưới trạm bơm ngầm", "#0c1010", "#0c1010", () => `${room("#1b2222", "#111515")}<path d="M0 120 H800" stroke="#3c4646" stroke-width="34"/><path d="M620 0 V215" stroke="#343d3d" stroke-width="24"/>
+      <circle cx="620" cy="40" r="6" fill="#c0493c" class="lamp"/>${glow(400, 60, 150)}
+      ${range(14).map((i) => `<path d="M${90 + i * 9 + Math.floor(i / 5) * 12} 30 v28" stroke="${["#8a8a80", "#a08060", "#708a90"][Math.floor(i / 5)]}" stroke-width="3"/>`).join("")}
+      <g stroke="#a33a2e" stroke-width="8" fill="none"><circle cx="420" cy="120" r="42"/><path d="M378 120 H462 M420 78 V162"/></g>
+      ${person(350, 250, "#48606b", 1.7, "#a88468")}<path d="M370 175 L392 140" stroke="#48606b" stroke-width="12" stroke-linecap="round"/><rect x="500" y="200" width="16" height="28" rx="3" fill="#222"/><path d="M512 200 V186" stroke="#222" stroke-width="3"/>`],
     lights_out: ["Cuốn nhật ký bỏ dở cạnh ngọn nến đã tắt", "#08090b", "#08090b", () => `${room("#121214", "#0c0c0d")}<g transform="translate(300 200) skewX(-20)"><rect width="170" height="34" fill="#bfb49e"/><path d="M85 0 V34" stroke="#6f6656" stroke-width="2"/>${range(3).map((i) => `<rect x="12" y="${8 + i * 8}" width="60" height="2" fill="#6f6656"/>`).join("")}<rect x="97" y="8" width="40" height="2" fill="#6f6656"/></g>
       <rect x="520" y="190" width="9" height="26" fill="#9c9586"/><path d="M524 188 q-8 -14 2 -26 q8 -10 0 -22" stroke="#6d6d70" stroke-width="2" fill="none"/>`],
   };
@@ -7243,7 +7851,7 @@ window.ART = {
     return `<svg class="scene ending" viewBox="0 0 800 260" role="img" aria-label="${label}">
       <defs><linearGradient id="esky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
       <radialGradient id="eglow"><stop offset="0" stop-color="#ffd48a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd48a" stop-opacity="0"/></radialGradient></defs>
-      <rect width="800" height="260" fill="url(#esky)"/>${draw(f)}${f.cat && id !== "light_on" && id !== "harbor" && id !== "control_room" ? cat(60, 252) : ""}
+      <rect width="800" height="260" fill="url(#esky)"/>${draw(f)}${f.cat && !(window.GAME_DATA.twistOf && window.GAME_DATA.twistOf(id)) && id !== "light_on" && id !== "harbor" && id !== "control_room" ? cat(60, 252) : ""}
     </svg>`;
   }
 
@@ -7493,6 +8101,7 @@ window.ART = {
     boss: () => { [0, 0.45, 0.9].forEach((t) => { tone(60, t, 0.4, 0.6, "sine", 32); hiss(t, 0.2, 0.25, 300, 1); }); tone(700, 0.2, 1.4, 0.06, "sawtooth", 640); },
     danger: () => { tone(70, 0, 0.8, 0.5, "sine", 42); tone(74, 0.1, 0.8, 0.3, "square", 40); },
     end: () => [330, 262, 196, 131].forEach((f, i) => tone(f, i * 0.35, 0.8, 0.2, "sine")),
+    twist: () => { [294, 311, 233].forEach((f, i) => tone(f, i * 0.4, 1.1, 0.16, "triangle")); tone(73, 1.1, 1.6, 0.3, "sine", 55); },
     live: () => [262, 330, 392, 523].forEach((f, i) => tone(f, i * 0.28, 0.9, 0.18, "sine")),
     water: () => { [0, 0.09, 0.17].forEach((t, i) => tone(380 + i * 90, t, 0.08, 0.08, "sine", 700 + i * 120)); hiss(0, 0.3, 0.05, 1400, 1); },
     eat: () => [0, 0.11, 0.23].forEach((t) => hiss(t, 0.07, 0.12, 1800 + Math.random() * 800, 1.5)),
@@ -7806,6 +8415,7 @@ window.ART = {
     const choices = `<div class="stack">${(ev.choices || []).map((c) => { const why = N.choiceWhy(c), cost = ev.prep ? [c.money ? money(c.money) : "", c.minutes ? c.minutes + " phút" : ""].filter(Boolean).join(", ") : ""; const spend = ev.prep ? "" : choiceCost(c), tip = !why && !ev.visitor && !c.mark ? spend : "";
       const note = c.mark ? "✓ Đánh trúng điểm yếu" + (spend ? " · " + spend : "") : cost || tip; return `<button class="btn choice${c.mark ? " weak" : ""}" data-event="${c.id}" ${why ? "disabled" : ""}>${esc(c.label)}${why ? " (" + esc(why) + ")" : ""}${note ? `<span class="note">${esc(note)}</span>` : ""}</button>`; }).join("")}</div>`;
     if (ev.visitor) return visitorHtml(ev, choices);
+    if (ev.twist) return `<div class="modal-back${ev.dread ? " dread" : ""}"><div class="modal event twist${ev.dread ? " grim" : ""}" role="dialog" aria-label="${esc(ev.title)}"><h3>${esc(ev.title)}</h3><p>${esc(ev.text)}</p>${choices}</div></div>`;
     if (ev.monster) return `<div class="modal-back dread"><div class="modal event monster${ev.boss ? " boss" : ""}" role="alertdialog" aria-label="${esc(ev.title)}">
       <div class="monster-art">${window.Scene.monster(ev.monster)}</div>
       <div class="monster-tag">${ev.boss ? "Đợt tấn công cuối" : "Biến dị H-17"}</div><h3>${esc(ev.title)}</h3><p>${esc(ev.text)}</p>
@@ -8479,18 +9089,20 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
 
   function endings(s) {
     return `<div class="shell"><header class="topbar"><h2>Bảng kết thúc</h2><button class="btn" data-act="home">Về căn hộ</button></header>
-      <div class="cards">${D.endings.filter((e) => e.id !== "lights_out").map((e) => ({ e, miss: N.endingMissing(e.id) })).sort((a, b) => a.miss.length - b.miss.length).map(({ e, miss }) => {
+      <div class="cards">${D.endings.filter((e) => e.id !== "lights_out" && !e.twist).map((e) => ({ e, miss: N.endingMissing(e.id) })).sort((a, b) => a.miss.length - b.miss.length).map(({ e, miss }) => {
         const ok = !miss.length;
         return `<button class="btn loc ${ok ? "on" : ""}" data-ending="${e.id}" ${ok && s.clock.day >= 22 ? "" : "disabled"}><b>${e.name}</b><div class="small ${ok ? "ok" : ""}">${ok ? (s.clock.day >= 22 ? "Đủ điều kiện" : "Đủ điều kiện, chọn được từ ngày 22") : "Còn thiếu: " + esc(miss.join(", "))}</div></button>`;
       }).join("")}</div>
+      <p class="muted twist-note">Còn có những kết thúc ẩn không ghi ở đây. Chúng tự tìm tới giữa chừng, tùy vào cách bạn đã sống.</p>
     </div>`;
   }
 
   function summary(s) {
-    const sm = s.summary;
-    return `<div class="shell narrow"><div class="brand">Kết thúc</div><h2>${esc(sm.name)}</h2>
+    const sm = s.summary, odd = D.twistOf(sm.endingId);
+    const tale = odd ? `<div class="paper journal twist-tale">${sm.text.split("\n").map((l, i) => `<span style="--i:${i}">${esc(l)}</span>`).join("")}</div>` : `<div class="paper journal">${esc(sm.text)}</div>`;
+    return `<div class="shell narrow${odd ? " twist-end" + (odd.lost || odd.grim ? " grim" : "") : ""}"><div class="brand">${odd ? "Kết thúc ẩn" : "Kết thúc"}</div><h2>${esc(sm.name)}</h2>
       ${window.Scene.ending(sm.endingId, s)}
-      <div class="paper journal">${esc(sm.text)}</div>
+      ${tale}
       ${sm.trial ? `<div class="alerts"><p class="alert gold">${esc(sm.trial)}</p></div>` : ""}
       ${sm.diary ? `<p class="muted">${esc(sm.diary)}</p>` : ""}
       ${scoreHtml(s)}
@@ -8611,7 +9223,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
 
   function memories() {
     const m = E.meta, n = m.recall || 0, runs = m.runs || [], l = D.lessons.find((x) => x.id === m.lesson), back = !!E.state.summary;
-    const best = runs.reduce((a, r) => Math.max(a, r.days), 0), lived = runs.filter((r) => r.ending !== "lights_out").length;
+    const best = runs.reduce((a, r) => Math.max(a, r.days), 0), lived = runs.filter((r) => !D.lostRun(r.ending)).length;
     return `<div class="shell"><div class="topbar"><div><div class="brand">${n}/${D.memories.length} mảnh ký ức</div><h2>Ký Ức</h2></div><button class="btn" data-act="${back ? "memories-back" : "menu"}">${back ? "Quay lại" : "Về menu"}</button></div>
       ${window.Scene.memory(n, D.memories.length)}
       <p class="muted">Mỗi lần bạn ngã xuống, một mảnh ký ức của Minh Khoa lại hiện về. Sống càng lâu thì nhớ được càng sâu.</p>
@@ -8622,7 +9234,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
           ${runs.length ? `<p class="small muted">${m.runCount || runs.length} lượt · Lâu nhất ${best} ngày · Sống sót ${lived}/${runs.length} lượt gần đây</p>` : `<p class="muted">Chưa có lượt chơi nào được ghi lại.</p>`}
           <div class="stack">${runs.map((r) => {
             const e = D.endings.find((x) => x.id === r.ending), o = D.origins.find((x) => x.id === r.origin), c = D.challenges.find((x) => x.id === r.challenge);
-            return `<div class="item small run ${r.ending === "lights_out" ? "" : "won"}"><b>${esc(r.name)} · ${r.days} ngày</b><div>${esc(e ? e.name : "")}${r.cause ? " · " + esc(r.cause) : ""}</div><div class="muted">${esc([o && o.name, r.dayRun && "Hằng ngày", c && "Thử thách " + c.name, r.clues + "/6 manh mối"].filter(Boolean).join(" · "))}</div>${(r.marks || []).length ? `<div class="muted">Đã ${esc(r.marks.join(", "))}.</div>` : ""}</div>`;
+            return `<div class="item small run ${D.lostRun(r.ending) ? "" : "won"}"><b>${esc(r.name)} · ${r.days} ngày</b><div>${esc(e ? e.name : "")}${r.cause ? " · " + esc(r.cause) : ""}</div><div class="muted">${esc([o && o.name, r.dayRun && "Hằng ngày", c && "Thử thách " + c.name, r.clues + "/6 manh mối"].filter(Boolean).join(" · "))}</div>${(r.marks || []).length ? `<div class="muted">Đã ${esc(r.marks.join(", "))}.</div>` : ""}</div>`;
           }).join("")}</div></div>
       </div>${beastsHtml()}</div>`;
   }
@@ -8638,7 +9250,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
   function seen() {
     const got = E.meta.endingsSeen;
     return `<div class="shell"><header class="topbar"><div><div class="brand">${got.length}/${D.endings.length} đã mở</div><h2>Kết thúc</h2></div><button class="btn" data-act="menu">Về menu</button></header>
-      <div class="cards">${D.endings.map((e, i) => got.includes(e.id) ? `<div class="item memory-on seen-end">${window.ART ? window.Scene.ending(e.id, { thumb: true }) : ""}<b>${e.name}</b></div>` : `<div class="item muted">Kết thúc ${i + 1} · chưa mở</div>`).join("")}</div></div>`;
+      <div class="cards">${D.endings.map((e, i) => got.includes(e.id) ? `<div class="item memory-on seen-end">${window.ART ? window.Scene.ending(e.id, { thumb: true }) : ""}<b>${e.name}</b>${e.twist ? '<div class="small twist-tag">Kết thúc ẩn</div>' : ""}</div>` : e.twist ? `<div class="item muted twist-locked"><b>Kết thúc ẩn · chưa mở</b><div class="small">${esc(e.rumor)}</div></div>` : `<div class="item muted">Kết thúc ${i + 1} · chưa mở</div>`).join("")}</div></div>`;
   }
 
   function archive(s) {
@@ -8807,6 +9419,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
   function eventSound(ev) {
     if (ev.monster) return ev.boss ? "boss" : "monster";
     if (ev.visitor) return "knock";
+    if (ev.sfx) return ev.sfx;
     if (ev.id === "ne_voice") return "radio";
     if (ev.id.startsWith("ask_")) return "knock";
     if (ev.id === "d09" || ev.id === "s_fuse") return "power";
@@ -8831,7 +9444,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
     S.air(!inHouse ? "" : now.screen === "scavenge" ? "out" : now.slot === "night" ? "night" : sky.cold ? "cold" : "day");
     const weak = inHouse && now.screen === "home" && s.stats.health < 25;
     document.body.classList.toggle("hurt", weak);
-    S.tense(weak || !!(s.pendingEvent && s.pendingEvent.monster) || !!(s.scavenge && s.scavenge.danger >= 70));
+    S.tense(weak || !!(s.pendingEvent && (s.pendingEvent.monster || s.pendingEvent.dread)) || !!(s.scavenge && s.scavenge.danger >= 70));
     if (now.run && now.run === last.run && now.lv > last.lv && now.screen === last.screen) { S.play("level"); jolt("good"); }
     if (now.screen === "scavenge" && last.screen === "home") { S.play("step"); const l = s.scavenge && D.scavengeLocations.find((x) => x.id === s.scavenge.locId); if (l) banner(s.scavenge.night ? "Lén ra ngoài" : "Ra ngoài", l.name, l.level); }
     if (now.screen === "home" && last.screen === "journal") { S.play("dawn"); heldBanner = { run: now.run, day: s.clock.day, args: ["Ngày mới", "Ngày " + s.clock.day + "/24", sky.today] }; }
@@ -8846,7 +9459,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
       else if (!s.pendingEvent && !s.modal && !ask) { banner(...heldBanner.args); heldBanner = null; }
     }
     if ((moved || dusk) && !calm.matches) { const sh = app.querySelector(".shell"); if (sh) sh.classList.add("enter"); }
-    if (now.screen === "summary" && heardEnd !== s.summary) { heardEnd = s.summary; S.play(s.summary.endingId === "lights_out" ? "end" : "live"); }
+    if (now.screen === "summary" && heardEnd !== s.summary) { heardEnd = s.summary; { const odd = D.twistOf(s.summary.endingId); S.play(s.summary.endingId === "lights_out" ? "end" : odd && (odd.lost || odd.grim) ? "twist" : "live"); } }
     else if (last.phase === "prep" && now.phase === "survive") S.play("siren");
     else if (s.pendingEvent && s.pendingEvent !== heardEvent && ["home", "scavenge", "prep_loc"].includes(now.screen)) {
       heardEvent = s.pendingEvent;
