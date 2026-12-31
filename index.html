@@ -939,6 +939,67 @@ button.cell:hover { background: var(--hover); }
   .modal.twist.grim { animation: knockIn 0.6s ease-out; }
 }
 @keyframes twistIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Che do online */
+#app[hidden] { display: none; }
+#mp { min-height: 100vh; }
+#mp .col-main:empty, #mp-trade:empty, #mp-top:empty, #mp-hist:empty, #mp-err:empty { display: none; }
+#mp-top .alert { margin: 0; }
+.mp-gap { margin-top: var(--gap); }
+.mp-hero { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: var(--r); border: 1px solid var(--edge); margin-bottom: var(--gap); }
+.mp-hero.tall { height: 280px; }
+.mp-rules { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--soft); font-size: 14px; }
+.mp-rules b { color: var(--text); }
+.mp-enter { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.mp-join { flex-wrap: nowrap; margin-top: 8px; }
+.mp-enter .mp-join { margin-top: 0; }
+.mp-join input { flex: 1; min-width: 0; }
+#mp-code { text-transform: uppercase; letter-spacing: 0.12em; }
+.mp-cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.mp-codebox { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mp-code { font-size: 38px; font-weight: 700; letter-spacing: 0.18em; color: #f0c98a; line-height: 1.2; }
+.mp-who { display: flex; align-items: center; gap: 10px; }
+.mp-who > div { flex: 1; min-width: 0; }
+.mp-who.dead { opacity: 0.5; }
+.mp-clock { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: #f0c98a; }
+.mp-clock.hurry { color: #ff8a7d; }
+.mp-inv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mp-inv b { font-size: 18px; }
+.mp-inv span { white-space: normal; }
+.mp-locs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.mp-thumb { width: 100%; height: 84px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
+.mp-loc:disabled .mp-thumb { filter: grayscale(1) brightness(0.5); }
+.mp-loc .chip { font-size: 11px; padding: 1px 7px; }
+.mp-pickrow { margin-bottom: 10px; }
+.mp-threat { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: var(--r); border: 1px solid var(--edge-2); background: var(--card); }
+.mp-threat.mine { border-color: var(--danger); background: #2c1917; }
+.mp-threat.mine b { color: var(--bad); }
+.mp-threat img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: none; }
+.mp-door { border-color: var(--lamp); }
+.mp-wait { border-style: dashed; }
+.mp-trade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mp-trade select { width: 100%; }
+.mp-offer { border-color: var(--lamp) !important; }
+.mp-offer .row { margin-top: 8px; }
+.mp-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.mp-log .good { color: var(--good); }
+.mp-log .bad { color: var(--bad); }
+.mp-log .big { color: #f0c98a; font-weight: 600; }
+.mp-hist { max-height: 260px; overflow: auto; font-size: 13px; }
+.mp-chat { max-height: 200px; overflow: auto; font-size: 14px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.mp-row.won { border-left: 3px solid var(--ok) !important; }
+@media (max-width: 960px) {
+  .mp-cols { grid-template-columns: minmax(0, 1fr); }
+  #mp .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #mp .layout > .col-main { display: contents; }
+  #mp-side { display: contents; }
+  #mp-side > :first-child { order: -1; }
+}
+@media (max-width: 600px) {
+  .mp-enter, .mp-trade { grid-template-columns: 1fr; }
+  .mp-locs { grid-template-columns: 1fr 1fr; }
+  .mp-hero { height: 120px; }
+}
 </style>
 </head>
 <body>
@@ -8278,6 +8339,986 @@ window.ART = {
 })();
 </script>
   <script>
+// Luật chơi của chế độ online. Mọi máy trong phòng chạy cùng một chuỗi hành động nên ra cùng kết quả:
+// không dùng Math.random hay Date ở đây, mọi ngẫu nhiên lấy từ hạt giống trong trạng thái.
+(function (root) {
+  const DAYS = 10, MAX = 4, NEED_MAP = 2, STUCK = 120000;
+  const ITEMS = { water: "Nước", food: "Đồ ăn", med: "Thuốc", scrap: "Vật liệu", map: "Mảnh bản đồ" };
+  const KEYS = Object.keys(ITEMS);
+  const SHOP = { water: { cost: 2, per: 3 }, food: { cost: 2, per: 3 }, med: { cost: 3, per: 1 }, scrap: { cost: 2, per: 2 } };
+  const ROLES = {
+    guard: { name: "Bảo vệ ca đêm", face: "night_shift", desc: "Cửa chịu ít sát thương hơn, đánh nhau khỏe hơn." },
+    medic: { name: "Điều dưỡng", face: "medic", desc: "Thuốc hồi 45 máu. Có thêm 1 thuốc lúc đầu." },
+    scout: { name: "Sinh viên tháo vát", face: "student", desc: "Đi một mình hay nhặt thêm đồ, ít bị thương dọc đường." },
+    trader: { name: "Chủ sạp chợ", face: "stall", desc: "Có thêm 4 xu để mua đồ trước giờ phong tỏa." },
+  };
+  const LOCS = {
+    mart: { name: "Tạp hóa bỏ lại", art: "mart_ruin", risk: 0.15, loot: ["water", "water", "food", "food", "water"], per: 5 },
+    market: { name: "Chợ Hải Đăng", art: "market_ruin", risk: 0.2, loot: ["food", "food", "food", "water", "scrap"], per: 5 },
+    hardware: { name: "Kho điện nước", art: "hardware_ruin", risk: 0.2, loot: ["scrap", "scrap", "scrap", "water"], per: 5 },
+    clinic: { name: "Phòng khám", art: "clinic", risk: 0.3, loot: ["med", "water", "med", "food"], per: 3, maps: 1 },
+    school: { name: "Trường tiểu học", art: "school", risk: 0.35, loot: ["food", "water", "scrap", "med"], per: 4, maps: 1.5 },
+  };
+  const BEASTS = [["listener", "Kẻ Lắng Nghe"], ["caller", "Kẻ Gọi Cửa"], ["climber", "Kẻ Leo Tường"], ["gleam", "Kẻ Săn Đèn"], ["chill", "Kẻ Tìm Hơi Ấm"], ["shift", "Người Ca Đêm"]];
+  const BOTS = [["Tùng", "kind"], ["Vy", "sly"], ["Hùng", "mean"], ["Mai", "kind"]];
+  const SPEED = { normal: { prep: 45, day: 75, night: 50, door: 25 }, slow: { prep: 90, day: 150, night: 100, door: 45 }, free: null };
+  const NEWS = {
+    3: { id: "rain", text: "Trời mưa. Sáng nay nhà nào cũng hứng được 1 nước." },
+    5: { id: "drop", text: "Có thùng hàng cứu trợ rơi xuống. Hôm nay nơi được đánh dấu có thêm đồ." },
+    7: { id: "cold", text: "Đợt rét kéo về. Đêm nay ai ngủ một mình mất 8 máu, trừ khi ở cùng người khác." },
+    8: { id: "drop", text: "Thêm một chuyến hàng cứu trợ. Tranh thủ trước khi tàu tới." },
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const has = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+  const clean = (t, n) => String(t == null ? "" : t).replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, n);
+  function rnd(s) {
+    s.seed = (s.seed + 0x6D2B79F5) >>> 0;
+    let t = s.seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const pick = (s, a) => a[Math.floor(rnd(s) * a.length)];
+  function shuffle(s, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function hash(str) { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+  const bag = () => ({ water: 0, food: 0, med: 0, scrap: 0, map: 0 });
+  function listText(list) {
+    const c = {};
+    list.forEach((k) => { c[k] = (c[k] || 0) + 1; });
+    return KEYS.filter((k) => c[k]).map((k) => c[k] + " " + ITEMS[k].toLowerCase()).join(", ") || "không có gì";
+  }
+
+  function create(code) {
+    return { code, seed: hash(code), phase: "lobby", turn: 0, day: 0, deadline: 0, speed: "normal", host: "", seats: [], players: [], round: 0, log: [], chat: [], offers: [], oid: 0, secrets: [] };
+  }
+  const alive = (s) => s.players.filter((p) => p.alive);
+  const P = (s, id) => s.players.find((p) => p.id === id);
+  const seatsFor = (n) => Math.max(1, Math.floor(n / 2));
+  const say = (s, text, to, kind) => { s.log.push({ day: s.day, turn: s.turn, step: s.step || 0, text, to: to || null, kind: kind || "" }); if (s.log.length > 400) s.log.splice(0, 50); };
+  const secret = (s, text) => s.secrets.push({ day: s.day, text });
+  function hurt(s, p, n) { p.hp = clamp(p.hp - n, 0, 100); }
+  function heal(p, n) { p.hp = clamp(p.hp + n, 0, 100); }
+  const give = (p, list) => list.forEach((k) => { p.inv[k] += 1; });
+
+  // ---------- Phòng chờ ----------
+  function fixHost(s) { if (!s.seats.some((x) => x.id === s.host && !x.bot)) { const h = s.seats.find((x) => !x.bot); s.host = h ? h.id : ""; } }
+  function freeRole(s) { return Object.keys(ROLES).find((r) => !s.seats.some((x) => x.role === r)) || "guard"; }
+
+  function start(s, now) {
+    const n = s.seats.length;
+    s.round += 1;
+    Object.assign(s, { day: 0, log: [], offers: [], secrets: [], result: null, threat: null, knocks: [], picks: {}, drop: "", tower: { got: 0, need: 3 * n }, boat: seatsFor(n), n });
+    s.players = s.seats.map((x, i) => ({
+      id: x.id, name: x.name, bot: x.bot || "", role: x.role, room: ["4A", "4B", "4C", "4D"][i], alive: true, left: false,
+      hp: 100, door: 60, coins: 8 + (x.role === "trader" ? 4 : 0), inv: Object.assign(bag(), { water: 1, food: 1, med: x.role === "medic" ? 1 : 0 }),
+      rep: 0, gave: 0, robbed: 0, helped: 0, grabbed: 0, ghost: 0, diedOn: 0, noisy: false,
+    }));
+    s.shop = {};
+    Object.keys(SHOP).forEach((k) => { s.shop[k] = SHOP[k].per * n - (k === "water" || k === "food" ? 1 : 0); });
+    s.stock = {};
+    Object.keys(LOCS).forEach((id) => {
+      const L = LOCS[id], list = [];
+      for (let i = 0; i < L.per * n; i++) list.push(L.loot[i % L.loot.length]);
+      const maps = Math.round((L.maps || 0) * n);
+      for (let i = 0; i < maps; i++) list.push("map");
+      s.stock[id] = shuffle(s, list);
+    });
+    enter(s, "prep", now);
+    // Máy mua trước một nửa để người chơi vẫn phải nhanh tay.
+    s.players.filter((p) => p.bot).forEach((p) => botShop(s, p, 3));
+  }
+  function buy(s, p, k) {
+    if (!has(SHOP, k) || s.shop[k] <= 0 || p.coins < SHOP[k].cost) return false;
+    s.shop[k] -= 1; p.coins -= SHOP[k].cost; p.inv[k] += 1;
+    return true;
+  }
+  function botShop(s, p, times) {
+    const want = ["water", "food", "water", "food", p.bot === "kind" ? "scrap" : "med", "scrap", "food", "water"];
+    let got = 0;
+    for (const k of shuffle(s, want)) { if (got >= times) break; if (buy(s, p, k)) got++; }
+  }
+
+  // ---------- Chuyển pha ----------
+  function enter(s, phase, now) {
+    s.phase = phase; s.turn += 1; s.picks = {}; s.since = now;
+    if (phase !== "door") s.step = (s.step || 0) + 1;
+    const t = SPEED[s.speed];
+    s.deadline = t && t[phase] ? now + t[phase] * 1000 : 0;
+  }
+  // Những ai pha này đang chờ.
+  function waiting(s) {
+    if (s.phase === "door") return s.players.filter((p) => s.knocks.some((k) => k.to === p.id) && !s.picks[p.id]);
+    if (["prep", "day", "night"].includes(s.phase)) return alive(s).filter((p) => !s.picks[p.id]);
+    return [];
+  }
+  function advance(s, now, force) {
+    for (let i = 0; i < 6; i++) {
+      if (!["prep", "day", "night", "door"].includes(s.phase)) return;
+      waiting(s).forEach((p) => {
+        if (p.bot) botPick(s, p);
+        else if (force || p.left) s.picks[p.id] = idle(s, p);
+      });
+      const forced = force;
+      force = false;
+      if (waiting(s).length) return;
+      // Người thật đã gục hết thì chờ họ xem tiếp từng ngày.
+      if (!forced && ghostsOnly(s) && s.players.some((p) => !p.bot && p.ghost !== s.day)) return;
+      if (s.phase === "prep") { say(s, "Còi phong tỏa vang lên. Thành phố Hải An đóng cửa.", null, "big"); nextDay(s, now); }
+      else if (s.phase === "day") resolveDay(s, now);
+      else if (s.phase === "night") resolveNight(s, now);
+      else finishNight(s, now);
+    }
+  }
+  const ghostsOnly = (s) => s.phase === "day" && alive(s).length > 0 && alive(s).every((p) => p.bot) && s.players.some((p) => !p.bot);
+  function idle(s, p) { return s.phase === "prep" ? { a: "ready" } : s.phase === "day" ? { a: "rest" } : s.phase === "night" ? { a: "sleep" } : { a: "answer", open: [] }; }
+
+  function nextDay(s, now) {
+    if (s.day >= DAYS || !alive(s).length) return finish(s);
+    s.day += 1;
+    enter(s, "day", now);
+    s.drop = ""; s.knocks = [];
+    const news = NEWS[s.day];
+    if (news) {
+      say(s, news.text, null, "big");
+      if (news.id === "rain") alive(s).forEach((p) => { p.inv.water += 1; });
+      if (news.id === "drop") {
+        s.drop = pick(s, ["mart", "market", "hardware", "school"]);
+        const extra = [];
+        for (let i = 0; i < s.n; i++) extra.push("water", "food", i % 2 ? "med" : "scrap");
+        extra.push("map");
+        s.stock[s.drop] = shuffle(s, extra).concat(s.stock[s.drop]);
+      }
+    }
+    // Báo trước mục tiêu của quái ngay từ sáng để mọi người kịp tính.
+    s.threat = null;
+    const live = alive(s);
+    if (s.day >= 2 && (s.day % 2 === 0 || s.day >= 7 || rnd(s) < 0.3)) {
+      const count = s.day >= 8 && live.length >= 3 ? 2 : 1;
+      const b = s.day === DAYS ? BEASTS[5] : BEASTS[Math.floor(rnd(s) * 5)];
+      s.threat = { id: b[0], name: b[1], dmg: 25 + s.day * 4, on: shuffle(s, live).slice(0, count).map((p) => p.id) };
+    }
+  }
+
+  // ---------- Ban ngày ----------
+  function validDay(s, p, c) {
+    if (!c) return null;
+    if (c.a === "go" && has(LOCS, c.at)) return { a: "go", at: c.at, grab: !!c.grab };
+    if (c.a === "rest") return { a: "rest" };
+    if (c.a === "fix" && p.inv.scrap > 0 && p.door < 100) return { a: "fix" };
+    if (c.a === "build" && p.inv.scrap > 0 && s.tower.got < s.tower.need) return { a: "build" };
+    return null;
+  }
+  function validNight(s, p, c) {
+    if (!c) return null;
+    if (c.a === "sleep" || c.a === "guard") return { a: c.a };
+    const t = P(s, c.to);
+    if (!t || !t.alive || t === p) return null;
+    if (c.a === "knock") return { a: "knock", to: t.id, rob: !!c.rob && s.day >= 3 };
+    if (c.a === "raid" && s.day >= 4) return { a: "raid", to: t.id };
+    return null;
+  }
+  const power = (s, p) => p.hp / 20 + (p.role === "guard" ? 2 : 0) + rnd(s) * 4;
+
+  function resolveDay(s, now) {
+    const groups = {};
+    s.offers = [];
+    alive(s).forEach((p) => {
+      const c = validDay(s, p, s.picks[p.id]) || { a: "rest" };
+      p.noisy = false;
+      if (c.a === "go") (groups[c.at] = groups[c.at] || []).push({ p, grab: c.grab });
+      else if (c.a === "rest") { heal(p, 10); say(s, "Bạn ở nhà nghỉ ngơi, hồi 10 máu.", [p.id], "good"); }
+      else if (c.a === "fix") { p.inv.scrap -= 1; p.door = clamp(p.door + 35, 0, 100); say(s, "Bạn gia cố cửa, cửa chắc thêm 35.", [p.id], "good"); }
+      else if (c.a === "build") {
+        const n = Math.min(2, p.inv.scrap, s.tower.need - s.tower.got);
+        if (n > 0) {
+          p.inv.scrap -= n; p.gave += n; s.tower.got += n;
+          say(s, "Bạn lặng lẽ góp " + n + " vật liệu cho trạm phát sóng.", [p.id], "good");
+          if (s.tower.got >= s.tower.need) say(s, "Trạm phát sóng đã chạy! Nếu trụ được tới hết ngày " + DAYS + ", mọi người còn sống đều được cứu.", null, "big");
+        } else say(s, "Trạm phát sóng vừa được người khác hoàn thành. Bạn giữ lại vật liệu.", [p.id]);
+      }
+    });
+    Object.keys(LOCS).forEach((id) => { if (groups[id]) meet(s, id, groups[id]); });
+    bury(s);
+    if (!alive(s).length) return finish(s);
+    if (s.threat) {
+      s.threat.on = s.threat.on.filter((id) => P(s, id).alive);
+      alive(s).forEach((p) => { if (p.noisy && !s.threat.on.includes(p.id)) { s.threat.on.push(p.id); say(s, "Tiếng ồn bạn gây ra ban ngày đã kéo " + s.threat.name + " tới cửa nhà bạn.", [p.id], "bad"); } });
+      if (!s.threat.on.length) s.threat.on = [pick(s, alive(s)).id];
+    }
+    enter(s, "night", now);
+  }
+
+  function meet(s, id, g) {
+    const L = LOCS[id], st = s.stock[id], ids = g.map((x) => x.p.id);
+    const take = (n) => st.splice(0, Math.max(0, n));
+    const hand = (p, list, pre, bad) => { give(p, list); say(s, pre + " Nhận được: " + listText(list) + ".", [p.id], bad ? "bad" : list.length ? "good" : ""); };
+    let noise = 0;
+    if (g.length === 1) {
+      const p = g[0].p;
+      hand(p, take(p.role === "scout" && rnd(s) < 0.6 ? 4 : 3), "Bạn lục " + L.name + " một mình.");
+    } else {
+      const names = g.map((x) => x.p.name).join(", ");
+      const grabbers = g.filter((x) => x.grab).map((x) => x.p), sharers = g.filter((x) => !x.grab).map((x) => x.p);
+      say(s, names + " chạm mặt nhau ở " + L.name + ".");
+      if (!grabbers.length) {
+        const pool = take(g.length * 2 + 1), share = g.map(() => []);
+        const order = shuffle(s, g.map((_, i) => i));
+        pool.forEach((k, i) => share[order[i % g.length]].push(k));
+        g.forEach((x, i) => { x.p.rep += 1; x.p.helped += 1; hand(x.p, share[i], "Cả nhóm cùng tìm và chia nhau ở " + L.name + "."); });
+      } else if (grabbers.length === 1) {
+        const w = grabbers[0];
+        hand(w, take(4), "Bạn giành phần hơn ở " + L.name + ".");
+        sharers.forEach((p) => hand(p, take(1), w.name + " đã giành gần hết đồ ở " + L.name + ".", true));
+        w.rep -= 2; w.grabbed += 1; w.noisy = true; noise = 0.1;
+        say(s, w.name + " trở mặt giành đồ ở " + L.name + ".", null, "bad");
+      } else {
+        const rank = grabbers.map((p) => ({ p, v: power(s, p) })).sort((a, b) => b.v - a.v).map((x) => x.p);
+        rank.forEach((p, i) => { hurt(s, p, 15); p.rep -= 1; p.grabbed += 1; p.noisy = true; hand(p, take(i ? 1 : 3), "Hỗn chiến ở " + L.name + ", bạn mất 15 máu.", true); });
+        sharers.forEach((p) => hand(p, take(1), "Bạn đứng ngoài vụ giành giật ở " + L.name + "."));
+        noise = 0.15;
+        say(s, "Xô xát nổ ra ở " + L.name + " giữa " + grabbers.map((p) => p.name).join(" và ") + ".", null, "bad");
+      }
+    }
+    ids.forEach((pid) => {
+      const p = P(s, pid), calm = g.length > 1 && !noise ? 0.5 : 1;
+      if (rnd(s) < (L.risk + noise) * calm * (p.role === "scout" ? 0.6 : 1)) { hurt(s, p, 15); say(s, "Bạn bị thương trên đường rời " + L.name + ", mất 15 máu.", [p.id], "bad"); }
+    });
+  }
+
+  function bury(s) {
+    s.players.forEach((p) => {
+      if (!p.alive || p.hp > 0) return;
+      p.alive = false; p.diedOn = s.day;
+      const rest = [];
+      KEYS.forEach((k) => { for (let i = 0; i < p.inv[k]; i++) rest.push(k); p.inv[k] = 0; });
+      s.stock.mart = shuffle(s, rest).concat(s.stock.mart);
+      say(s, p.name + " đã gục ngã ở căn " + p.room + "." + (rest.length ? " Đồ còn sót bị tha xuống Tạp hóa bỏ lại." : ""), null, "big");
+    });
+  }
+
+  // ---------- Ban đêm ----------
+  function steal(s, from, to, n) {
+    const got = [];
+    for (let i = 0; i < n; i++) {
+      const opts = KEYS.filter((k) => from.inv[k] > 0);
+      if (!opts.length) break;
+      const k = i === 0 && from.inv.map > 0 && rnd(s) < 0.5 ? "map" : pick(s, opts);
+      from.inv[k] -= 1; to.inv[k] += 1; got.push(k);
+    }
+    return got;
+  }
+  function resolveNight(s, now) {
+    s.offers = [];
+    s.night = {};
+    alive(s).forEach((p) => { s.night[p.id] = validNight(s, p, s.picks[p.id]) || { a: "sleep" }; });
+    s.knocks = [];
+    alive(s).forEach((p) => {
+      const c = s.night[p.id];
+      if (c.a !== "knock") return;
+      const tc = s.night[c.to];
+      if (tc.a === "knock" || tc.a === "raid") { say(s, "Bạn gõ cửa nhà " + P(s, c.to).name + " nhưng không có ai ở nhà.", [p.id]); return; }
+      // Soi qua mắt cửa chỉ đúng khoảng 3/4 số lần.
+      const looks = rnd(s) < 0.75 ? c.rob : !c.rob;
+      s.knocks.push({ from: p.id, to: c.to, rob: c.rob, looks, peeked: false });
+    });
+    if (s.knocks.length) enter(s, "door", now);
+    else finishNight(s, now);
+  }
+  function finishNight(s, now) {
+    const away = {}, guests = {};
+    s.knocks.forEach((k) => {
+      const v = P(s, k.from), h = P(s, k.to), ans = s.picks[h.id];
+      const open = ans && ans.open && ans.open.includes(v.id);
+      if (!open) {
+        say(s, h.name + " không mở cửa cho bạn.", [v.id], "bad");
+        say(s, "Bạn để " + v.name + " đứng ngoài cửa.", [h.id]);
+        secret(s, h.name + " từ chối " + v.name + (k.rob ? " (đúng lúc " + v.name + " định trộm đồ)." : ", người thật lòng xin tá túc."));
+        return;
+      }
+      if (k.rob) {
+        const got = steal(s, h, v, 2);
+        v.robbed += 1; v.rep -= 2;
+        say(s, h.name + " mở cửa. Bạn lén lấy: " + listText(got) + ".", [v.id], "good");
+        say(s, "Bạn cho " + v.name + " vào nhà. Sáng ra mất: " + listText(got) + ".", [h.id], "bad");
+        secret(s, v.name + " giả vờ xin tá túc rồi trộm của " + h.name + ": " + listText(got) + ".");
+        return;
+      }
+      away[v.id] = h.id; (guests[h.id] = guests[h.id] || []).push(v.id);
+      heal(v, 10); heal(h, 10); h.rep += 1; h.helped += 1;
+      say(s, h.name + " mở cửa cho bạn ở nhờ. Cả hai hồi 10 máu.", [v.id], "good");
+      say(s, v.name + " thật lòng xin tá túc. Hai người cùng nhau qua đêm, hồi 10 máu.", [h.id], "good");
+      secret(s, h.name + " cưu mang " + v.name + " qua đêm.");
+    });
+    alive(s).forEach((p) => {
+      const c = s.night[p.id];
+      if (!c || c.a !== "raid") return;
+      const t = P(s, c.to), tc = s.night[t.id];
+      if (tc.a === "guard" || guests[t.id]) {
+        hurt(s, p, 15); p.rep -= 2;
+        say(s, "Nhà " + t.name + " có người canh. Bạn bị đánh bật ra, mất 15 máu.", [p.id], "bad");
+        say(s, p.name + " định đột nhập nhà " + t.name + " nhưng bị phát hiện.", null, "bad");
+        return;
+      }
+      const got = steal(s, t, p, t.door < 40 || tc.a !== "sleep" ? 2 : 1);
+      t.door = clamp(t.door - 15, 0, 100); p.robbed += 1;
+      say(s, "Bạn cạy cửa nhà " + t.name + " và lấy: " + listText(got) + ".", [p.id], "good");
+      say(s, "Có kẻ cạy cửa nhà bạn trong đêm. Mất: " + listText(got) + ". Cửa hư 15.", [t.id], "bad");
+      secret(s, p.name + " cạy cửa nhà " + t.name + ", lấy " + listText(got) + ".");
+    });
+    if (s.threat) s.threat.on.forEach((id) => {
+      const p = P(s, id), c = s.night[id] || { a: "sleep" };
+      let dmg = s.threat.dmg * (p.role === "guard" ? 0.7 : 1) * (c.a === "guard" ? 0.4 : 1) * (guests[id] ? 0.6 : 1);
+      dmg = Math.round(dmg);
+      const home = !away[id] && c.a !== "raid";
+      const over = dmg - p.door;
+      p.door = clamp(p.door - dmg, 0, 100);
+      if (over > 0 || p.door === 0) {
+        const pain = clamp(20 + Math.max(0, over), 20, 45);
+        if (home) { hurt(s, p, pain); (guests[id] || []).forEach((g) => hurt(s, P(s, g), 10)); say(s, s.threat.name + " phá tung cửa căn " + p.room + "! " + p.name + " mất " + pain + " máu.", null, "bad"); }
+        else say(s, s.threat.name + " phá cửa căn " + p.room + " lúc " + p.name + " vắng nhà.", null, "bad");
+      } else say(s, s.threat.name + " đập cửa căn " + p.room + " suốt đêm. Cửa mất " + dmg + ".", null, "bad");
+    });
+    const cold = NEWS[s.day] && NEWS[s.day].id === "cold";
+    alive(s).forEach((p) => {
+      const c = s.night[p.id] || { a: "sleep" }, lack = [];
+      if (p.inv.water > 0) p.inv.water -= 1; else { hurt(s, p, 20); lack.push("nước"); }
+      if (p.inv.food > 0) p.inv.food -= 1; else { hurt(s, p, 20); lack.push("đồ ăn"); }
+      if (lack.length) say(s, "Đêm nay bạn thiếu " + lack.join(" và ") + ", mất " + lack.length * 20 + " máu.", [p.id], "bad");
+      else if (c.a === "sleep") heal(p, 5);
+      if (cold && !away[p.id] && !guests[p.id]) { hurt(s, p, 8); say(s, "Đêm rét một mình, bạn mất 8 máu.", [p.id], "bad"); }
+    });
+    s.knocks = [];
+    bury(s);
+    nextDay(s, now);
+  }
+
+  // ---------- Kết thúc ----------
+  function finish(s) {
+    const live = alive(s), saved = s.tower.got >= s.tower.need && live.length > 0;
+    const order = live.filter((p) => p.inv.map >= NEED_MAP).sort((a, b) => b.inv.map - a.inv.map || b.hp - a.hp || b.rep - a.rep);
+    const aboard = saved ? live.map((p) => p.id) : order.slice(0, s.boat).map((p) => p.id);
+    const rows = s.players.map((p) => {
+      const out = aboard.includes(p.id), days = p.alive ? DAYS : p.diedOn;
+      const fate = out ? (saved ? "Được cứu cùng mọi người" : "Lên tàu rời Hải An") : !p.alive ? "Gục ngã ngày " + p.diedOn : p.inv.map < NEED_MAP ? "Không đủ bản đồ, kẹt lại" : "Tới cảng khi tàu đã hết chỗ";
+      const score = Math.max(0, days * 10 + (out ? 150 : p.alive ? 40 : 0) + p.inv.map * 10 + p.gave * 5 + p.helped * 5);
+      return { id: p.id, name: p.name, out, fate, score, gave: p.gave, helped: p.helped, robbed: p.robbed, grabbed: p.grabbed };
+    }).sort((a, b) => b.score - a.score);
+    s.result = { kind: saved ? "all" : aboard.length ? "boat" : "none", rows };
+    s.phase = "end"; s.turn += 1; s.deadline = 0; s.picks = {}; s.offers = [];
+  }
+
+  // ---------- Giao dịch ----------
+  function canPay(p, k) { return !k || p.inv[k] > 0; }
+  function addOffer(s, p, c) {
+    const t = P(s, c.to), g = has(ITEMS, c.give) ? c.give : "", w = has(ITEMS, c.want) ? c.want : "";
+    if (!t || !t.alive || t === p || (!g && !w) || g === w || !canPay(p, g)) return;
+    if (s.offers.filter((o) => o.from === p.id).length >= 3) return;
+    const o = { id: ++s.oid, from: p.id, to: t.id, give: g, want: w };
+    s.offers.push(o);
+    if (t.bot) answer(s, t, o.id, botDeal(s, t, o));
+  }
+  function answer(s, t, id, yes) {
+    const o = s.offers.find((x) => x.id === id && x.to === t.id);
+    if (!o) return;
+    s.offers = s.offers.filter((x) => x !== o);
+    const f = P(s, o.from);
+    if (!yes) { say(s, t.name + " từ chối đề nghị của bạn.", [f.id]); return; }
+    if (!f.alive || !canPay(f, o.give) || !canPay(t, o.want)) { say(s, "Giao dịch không thành vì thiếu đồ.", [f.id, t.id]); return; }
+    if (o.give) { f.inv[o.give] -= 1; t.inv[o.give] += 1; }
+    if (o.want) { t.inv[o.want] -= 1; f.inv[o.want] += 1; }
+    if (!o.want) { f.rep += 1; f.helped += 1; }
+    if (!o.give) { t.rep += 1; t.helped += 1; }
+    const text = offerDone(o, f.name, t.name);
+    say(s, text, [f.id, t.id], "good");
+    secret(s, text);
+  }
+  function offerDone(o, f, t) {
+    const g = o.give && "1 " + ITEMS[o.give].toLowerCase(), w = o.want && "1 " + ITEMS[o.want].toLowerCase();
+    return g && w ? f + " đổi " + g + " lấy " + w + " của " + t + "." : g ? f + " tặng " + t + " " + g + "." : t + " cho " + f + " " + w + ".";
+  }
+
+  // ---------- Người chơi máy ----------
+  function value(s, p, k) {
+    const left = DAYS - s.day + 1, n = p.inv[k];
+    if (k === "water" || k === "food") return n >= left ? 0.2 : n === 0 ? 5 : n === 1 ? 3.5 : n <= 3 ? 2.2 : 1;
+    if (k === "med") return p.hp < 50 ? 4 : n ? 0.8 : 1.8;
+    if (k === "scrap") return p.door < 40 && !n ? 3 : s.tower.got < s.tower.need && (p.bot === "kind" ? 2.6 : p.bot === "sly" ? 1.6 : 0.7);
+    return n < NEED_MAP ? 4 : 2.5;
+  }
+  function botDeal(s, b, o) {
+    const f = P(s, o.from);
+    if (o.want && b.inv[o.want] <= 0) return false;
+    if (!o.want) return true;
+    b.inv[o.want] -= 1; const cost = value(s, b, o.want); b.inv[o.want] += 1;
+    if (!o.give) return o.want !== "map" && cost < 2 && (b.bot === "kind" ? f.rep >= -1 : b.bot === "sly" && f.rep > 1 && rnd(s) < 0.5);
+    return value(s, b, o.give) - cost >= (b.bot === "kind" ? -0.3 : b.bot === "sly" ? 0.3 : 1) - f.rep * 0.1;
+  }
+  function botPick(s, p) {
+    const others = alive(s).filter((x) => x !== p);
+    if (s.phase === "prep") { botShop(s, p, 9); s.picks[p.id] = { a: "ready" }; return; }
+    if (s.phase === "door") {
+      s.picks[p.id] = { a: "answer", open: s.knocks.filter((k) => k.to === p.id && !k.looks && P(s, k.from).rep > -3 && rnd(s) < (p.bot === "kind" ? 0.9 : p.bot === "sly" ? 0.6 : 0.35)).map((k) => k.from) };
+      return;
+    }
+    while (p.inv.med > 0 && p.hp <= 60) useMed(s, p);
+    const hunted = s.threat && s.threat.on.includes(p.id);
+    if (s.phase === "day") {
+      // Xin hoặc đổi thứ đang thiếu.
+      const need = ["water", "food"].find((k) => p.inv[k] === 0);
+      if (need && others.length && rnd(s) < 0.6) {
+        const spare = ["water", "food", "scrap", "med"].filter((k) => k !== need && p.inv[k] > 1)[0] || "";
+        const t = pick(s, others);
+        if (spare || p.bot !== "mean") addOffer(s, p, { to: t.id, give: spare, want: need });
+      }
+      let c = null;
+      const starving = !p.inv.water || !p.inv.food;
+      if (!starving && p.inv.scrap && p.door < 45 && (hunted || p.door < 25)) c = { a: "fix" };
+      else if (!starving && p.hp < 35) c = { a: "rest" };
+      else if (!starving && p.inv.scrap && s.tower.got < s.tower.need && rnd(s) < (p.bot === "kind" ? 0.8 : p.bot === "sly" ? 0.4 : 0.1)) c = { a: "build" };
+      if (!c) {
+        let best = null, top = 0.8;
+        Object.keys(LOCS).forEach((id) => {
+          const L = LOCS[id], st = s.stock[id];
+          if (!st.length) return;
+          const kinds = L.loot.concat(L.maps || s.drop === id ? ["map", "map"] : []);
+          const v = kinds.reduce((a, k) => a + value(s, p, k), 0) / kinds.length - L.risk * (p.hp < 50 ? 4 : 1.5) + rnd(s) * 0.8 + (s.drop === id ? 0.8 : 0);
+          if (v > top) { top = v; best = id; }
+        });
+        c = best ? { a: "go", at: best, grab: rnd(s) < (p.bot === "kind" ? 0.05 : p.bot === "sly" ? 0.35 : 0.65) } : { a: "rest" };
+      }
+      s.picks[p.id] = c;
+      return;
+    }
+    let c = { a: "sleep" };
+    const r = rnd(s), t = others.length ? pick(s, others) : null;
+    if (hunted) c = t && r < 0.3 ? { a: "knock", to: t.id, rob: false } : { a: "guard" };
+    else if (t && s.day >= 4 && r < (p.bot === "mean" ? 0.35 : p.bot === "sly" ? 0.12 : 0)) c = { a: "raid", to: t.id };
+    else if (t && r > (s.day === 7 ? 0.4 : 0.8)) c = { a: "knock", to: t.id, rob: s.day >= 3 && rnd(s) < (p.bot === "kind" ? 0 : p.bot === "sly" ? 0.6 : 0.5) };
+    else if (s.day >= 4 && r > 0.6) c = { a: "guard" };
+    s.picks[p.id] = c;
+  }
+  function useMed(s, p) {
+    if (p.inv.med <= 0 || p.hp >= 100) return;
+    const n = p.role === "medic" ? 45 : 30;
+    p.inv.med -= 1; heal(p, n);
+    say(s, "Bạn dùng thuốc, hồi " + n + " máu.", [p.id], "good");
+  }
+
+  // ---------- Nhận hành động ----------
+  // act = { by, at, b: { t, turn, ... } }. Hành động sai hoặc trễ pha bị bỏ qua.
+  function apply(s, act) {
+    const c = act && act.b, by = act && act.by, now = Number(act && act.at) || 0;
+    if (!c || typeof c !== "object" || typeof by !== "string") return s;
+    const seat = s.seats.find((x) => x.id === by);
+    if (c.t === "join") {
+      if (seat || s.phase !== "lobby") return s;
+      if (s.seats.length >= MAX) { const i = s.seats.map((x) => !!x.bot).lastIndexOf(true); if (i < 0) return s; s.seats.splice(i, 1); }
+      s.seats.push({ id: by, name: clean(c.name, 16) || "Người chơi", role: freeRole(s), bot: "" });
+      fixHost(s);
+      return s;
+    }
+    if (!seat) return s;
+    if (c.t === "chat") {
+      const text = clean(c.text, 140);
+      if (text) { s.chat.push({ by, name: seat.name, text }); if (s.chat.length > 60) s.chat.shift(); }
+      return s;
+    }
+    if (c.t === "leave") {
+      const p = P(s, by);
+      if (s.phase === "lobby" || s.phase === "end" || !p) { s.seats = s.seats.filter((x) => x !== seat); fixHost(s); return s; }
+      // Rời giữa ván thì máy chơi thay.
+      if (!p.bot) { p.bot = "sly"; p.left = true; seat.bot = "sly"; seat.gone = true; say(s, p.name + " đã rời ván. Máy sẽ chơi thay."); fixHost(s); s.offers.filter((o) => o.to === by).forEach((o) => answer(s, p, o.id, false)); advance(s, now); }
+      return s;
+    }
+    if (s.phase === "lobby") {
+      if (c.t === "role" && has(ROLES, c.role)) { const b = s.seats.find((x) => x.bot && x.role === c.role); if (b && !s.seats.some((x) => x.role === seat.role && x !== seat)) b.role = seat.role; seat.role = c.role; }
+      if (by !== s.host) return s;
+      if (c.t === "bot" && s.seats.length < MAX) {
+        const used = shuffle(s, BOTS).find((x) => !s.seats.some((y) => y.id === "bot-" + x[0]));
+        s.seats.push({ id: "bot-" + used[0], name: used[0] + " (máy)", role: freeRole(s), bot: used[1] });
+      }
+      if (c.t === "kick") s.seats = s.seats.filter((x) => !(x.bot && x.id === c.id));
+      if (c.t === "speed" && has(SPEED, c.v)) s.speed = c.v;
+      if (c.t === "start" && s.seats.length >= 2) { s.seed = (s.seed ^ hash(now)) >>> 0; start(s, now); advance(s, now); }
+      return s;
+    }
+    if (s.phase === "end") {
+      if (c.t === "again" && by === s.host) { s.seats = s.seats.filter((x) => !x.gone); s.phase = "lobby"; s.turn += 1; s.players = []; s.result = null; }
+      return s;
+    }
+    const p = P(s, by);
+    if (!p || p.left) return s;
+    if (c.turn !== s.turn) return s;
+    if (c.t === "tick") { if (s.deadline && now >= s.deadline) advance(s, now, true); return s; }
+    if (c.t === "skip") { if (by === s.host || now - s.since >= STUCK) advance(s, now, true); return s; }
+    if (!p.alive) {
+      const t = P(s, c.to);
+      if (c.t === "watch" && s.phase === "day") { p.ghost = s.day; advance(s, now); return s; }
+      if (c.t === "ghost" && s.phase === "day" && p.ghost !== s.day && t && t.alive) {
+        p.ghost = s.day;
+        if (c.kind === "help") { const k = pick(s, ["water", "food", "scrap"]); t.inv[k] += 1; say(s, "Ai đó để trước cửa nhà bạn 1 " + ITEMS[k].toLowerCase() + ".", [t.id], "good"); secret(s, p.name + " gửi 1 " + ITEMS[k].toLowerCase() + " cho " + t.name + "."); }
+        else { t.door = clamp(t.door - 10, 0, 100); say(s, "Có thứ gì đó cào lên cửa nhà bạn. Cửa mất 10.", [t.id], "bad"); secret(s, p.name + " phá cửa nhà " + t.name + "."); }
+        advance(s, now);
+      }
+      return s;
+    }
+    const open = s.phase === "day" || s.phase === "night";
+    if (c.t === "buy" && s.phase === "prep" && !s.picks[by]) buy(s, p, c.k);
+    else if (c.t === "med" && open) useMed(s, p);
+    else if (c.t === "offer" && open) addOffer(s, p, c);
+    else if (c.t === "reply" && open) answer(s, p, c.id, !!c.yes);
+    else if (c.t === "peek" && s.phase === "door") { const k = s.knocks.find((x) => x.to === by && x.from === c.from); if (k) k.peeked = true; }
+    else if (c.t === "unpick" && s.phase !== "door") delete s.picks[by];
+    else if (c.t === "pick") {
+      let v = null;
+      if (s.phase === "prep") v = { a: "ready" };
+      else if (s.phase === "day") v = validDay(s, p, c.c);
+      else if (s.phase === "night") v = validNight(s, p, c.c);
+      else if (s.phase === "door" && s.knocks.some((k) => k.to === by)) v = { a: "answer", open: Array.isArray(c.c && c.c.open) ? c.c.open.filter((x) => typeof x === "string").slice(0, MAX) : [] };
+      if (v) { s.picks[by] = v; advance(s, now); }
+    }
+    return s;
+  }
+
+  const api = { STUCK, DAYS, MAX, NEED_MAP, ITEMS, KEYS, SHOP, ROLES, LOCS, SPEED, NEWS, create, apply, waiting, ghostsOnly, alive, seatsFor };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.OnlineCore = api;
+})(this);
+</script>
+  <script>
+// Giao diện và kết nối của chế độ chơi online. Tách riêng khỏi phần chơi đơn.
+(function () {
+  const C = window.OnlineCore, A = window.ART || {};
+  const KEY = "nkck_online_v1", NAME = "nkck_online_name";
+  const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} },
+  };
+  const sfx = (n) => { if (window.Sound) window.Sound.play(n); };
+  const ICON = { water: "💧", food: "🥫", med: "💊", scrap: "🔩", map: "🗺️" };
+  const item = (k) => ICON[k] + " " + C.ITEMS[k];
+  const low = (k) => C.ITEMS[k].toLowerCase();
+
+  const ERR = { no_room: "Không tìm thấy phòng này. Kiểm tra lại mã phòng nhé.", started: "Phòng này đang chơi dở. Chờ ván sau rồi vào lại nhé.", room_full: "Phòng đã đủ 4 người.", too_many: "Máy chủ đang bận. Thử lại sau ít phút.", too_fast: "Bạn bấm nhanh quá, chờ một chút nhé.", room_full_log: "Phòng này đã dùng quá lâu. Hãy tạo phòng mới." };
+  async function rpc(fn, body) {
+    const cfg = window.Leaderboard.config, stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
+    try {
+      const res = await fetch(cfg.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.key }, body: JSON.stringify(body), signal: stop.signal });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = (data && data.message) || "", code = Object.keys(ERR).sort((x, y) => y.length - x.length).find((k) => msg.includes(k));
+        const e = new Error(ERR[code] || "Máy chủ đang gặp trục trặc. Thử lại sau nhé."); e.code = code || "server"; throw e;
+      }
+      return data;
+    } catch (e) {
+      if (e.code) throw e;
+      const x = new Error("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."); x.code = "net"; throw x;
+    } finally { clearTimeout(timer); }
+  }
+  function token() { const a = new Uint8Array(28); crypto.getRandomValues(a); return Array.from(a, (b) => (b % 36).toString(36)).join(""); }
+
+  let root = null, onExit = null, net = null, S = null, me = "", ui = {}, poll = 0, clock = 0, skew = 0, cache = {};
+  const now = () => Date.now() + skew;
+  const fresh = () => ({ err: "", busy: false, grab: false, target: "", give: "", want: "", doors: {}, quit: false, name: store.get(NAME) || "", code: "", copied: false, offline: false });
+
+  // ---------- Kết nối ----------
+  function begin(conn) {
+    net = Object.assign({ seq: 0, queue: Promise.resolve(), loading: true }, conn);
+    me = conn.pid; S = C.create(conn.code); cache = {};
+    ui.err = ""; ui.quit = false;
+  }
+  function take(conn, data) {
+    if (net !== conn) return;
+    skew = data.now - Date.now();
+    const before = S.turn, phase = S.phase, offers = S.offers.length, chat = S.chat.length;
+    let any = false;
+    (data.acts || []).forEach((a) => { if (a.seq > conn.seq) { conn.seq = a.seq; C.apply(S, a); any = true; } });
+    if (ui.offline) { ui.offline = false; any = true; }
+    if (!conn.loading) cue(before, phase, offers, chat);
+    if (S.turn !== before) { ui.doors = {}; ui.grab = false; ui.stuck = false; if (!conn.loading) ui.lock = Date.now() + 450; }
+    if (any) draw();
+    if (S.turn !== before && !conn.loading) window.scrollTo(0, 0);
+  }
+  function cue(turn, phase, offers, chat) {
+    if (S.turn !== turn) {
+      if (S.phase === "end") sfx(S.result.rows.some((r) => r.id === me && r.out) ? "live" : "end");
+      else if (phase === "prep") sfx("siren");
+      else if (S.phase === "day") sfx("dawn");
+      else if (S.phase === "night") sfx(S.threat && S.threat.on.includes(me) ? "monster" : "dusk");
+      else if (S.phase === "door") sfx("knock");
+    } else if (S.offers.length > offers && S.offers.some((o) => o.to === me)) sfx("chime");
+    else if (S.chat.length > chat && S.chat[S.chat.length - 1].by !== me) sfx("page");
+  }
+  async function pull() {
+    const conn = net;
+    if (!conn || conn.local) return;
+    try {
+      let data;
+      do { data = await rpc("mp_pull", { p_code: conn.code, p_token: conn.token, p_since: conn.seq }); take(conn, data); } while (net === conn && data.acts.length >= 1000);
+    } catch (e) {
+      if (net !== conn) return;
+      if (e.code === "no_room") { drop(); ui.err = "Phòng chơi đã đóng."; draw(); return; }
+      if (!ui.offline) { ui.offline = true; draw(); }
+    }
+    if (net === conn) { clearTimeout(poll); poll = setTimeout(pull, document.hidden ? 4000 : 1500); }
+  }
+  function send(b) {
+    const conn = net;
+    if (!conn) return Promise.resolve();
+    const body = Object.assign({ turn: S.turn }, b);
+    if (conn.local) { take(conn, { now: Date.now(), acts: [{ seq: conn.seq + 1, by: me, at: Date.now(), b: body }] }); return Promise.resolve(); }
+    conn.queue = conn.queue.then(async () => {
+      if (net !== conn) return;
+      try { ui.err = ""; take(conn, await rpc("mp_push", { p_code: conn.code, p_token: conn.token, p_since: conn.seq, p_body: body })); }
+      catch (e) { if (net === conn) { ui.err = e.message; draw(); } }
+    });
+    return conn.queue;
+  }
+  async function enterRoom(conn) {
+    begin(conn);
+    const cur = net;
+    store.set(KEY, JSON.stringify(conn));
+    ui.busy = true; draw();
+    await pull();
+    if (net !== cur) { ui.busy = false; draw(); return; }
+    ui.busy = false;
+    if (ui.offline) { clearTimeout(poll); net = null; S = null; ui.offline = false; ui.err = "Không kết nối được máy chủ. Kiểm tra mạng rồi bấm Quay lại phòng."; draw(); return; }
+    cur.loading = false;
+    const seat = S.seats.find((x) => x.id === me);
+    if (!seat || seat.gone) { drop(); ui.err = "Bạn không còn ở trong phòng này."; }
+    draw();
+  }
+  function drop() { clearTimeout(poll); if (net && !net.local) store.set(KEY, null); net = null; S = null; cache = {}; ui.quit = false; ui.offline = false; }
+  async function connect(kind) {
+    if (ui.busy) return;
+    const name = ui.name.trim();
+    if (!name) { ui.err = "Bạn cần nhập tên trước."; draw(); const f = root.querySelector("#mp-name"); if (f) f.focus(); return; }
+    store.set(NAME, name);
+    if (kind === "solo") {
+      begin({ code: "TAP" + Math.floor(Math.random() * 1e6), pid: "p1", local: true });
+      skew = 0;
+      C.apply(S, { by: me, at: Date.now(), b: { t: "join", name } });
+      for (let i = 0; i < 3; i++) C.apply(S, { by: me, at: Date.now(), b: { t: "bot" } });
+      C.apply(S, { by: me, at: Date.now(), b: { t: "speed", v: "free" } });
+      net.loading = false; draw(); return;
+    }
+    const code = ui.code.trim().toUpperCase();
+    if (kind === "join" && !/^[A-Z0-9]{5}$/.test(code)) { ui.err = "Mã phòng gồm 5 ký tự."; draw(); return; }
+    ui.busy = true; ui.err = ""; draw();
+    const tk = token();
+    try {
+      const r = kind === "join" ? await rpc("mp_join", { p_code: code, p_token: tk, p_name: name }) : await rpc("mp_create", { p_token: tk, p_name: name });
+      ui.busy = false;
+      if (root) await enterRoom({ code: r.code, pid: r.pid, token: tk });
+    } catch (e) { ui.busy = false; ui.err = e.message; draw(); }
+  }
+  const stuck = () => !net.local && now() - S.since >= C.STUCK + 1000;
+  function tickClock() {
+    if (S && S.since && !ui.stuck && stuck()) { ui.stuck = true; draw(); }
+    if (!S || !S.deadline) return;
+    const left = Math.max(0, Math.ceil((S.deadline - now()) / 1000)), el = root.querySelector("#mp-clock");
+    if (el) { el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); el.classList.toggle("hurry", left <= 10); }
+    if (now() >= S.deadline + 300 && (!net.ticked || now() - net.ticked > 4000)) { net.ticked = now(); send({ t: "tick" }); }
+  }
+
+  // ---------- Thành phần ----------
+  const btn = (act, label, o = {}) => `<button class="btn ${o.cls || ""}" data-mp="${act}"${o.v != null ? ` data-v="${esc(o.v)}"` : ""}${o.off ? " disabled" : ""}${o.on != null ? ` aria-pressed="${!!o.on}"` : ""}>${label}${o.note ? `<span class="note">${o.note}</span>` : ""}</button>`;
+  const face = (role) => { const f = A.faces && A.faces[C.ROLES[role].face]; return f ? `<img class="face" src="${f}" alt="">` : ""; };
+  const P = (id) => S.players.find((p) => p.id === id);
+  const nm = (id) => (id === me ? "Bạn" : esc((P(id) || {}).name));
+  const bar = (label, v) => `<div class="stat ${v < 30 ? "low" : v < 55 ? "mid" : ""}"><b>${label}</b><strong>${v}</strong><div class="bar"><span style="width:${v}%"></span></div></div>`;
+  const img = (src, cls, alt) => (src ? `<img class="${cls}" src="${src}" alt="${esc(alt || "")}">` : "");
+
+  const RULES = `<ol class="mp-rules">
+    <li><b>Trụ ${C.DAYS} ngày.</b> Mỗi đêm bạn dùng 1 nước và 1 đồ ăn. Thiếu món nào mất 20 máu.</li>
+    <li><b>Ban ngày</b> mọi người bí mật chọn nơi đi lục. Đồ ở mỗi nơi có hạn. Gặp nhau thì cùng chia, hoặc giành phần hơn.</li>
+    <li><b>Ban đêm</b> quái có thể tới phá cửa. Bạn ngủ, canh cửa, sang gõ cửa xin ở nhờ, hoặc lẻn đi trộm.</li>
+    <li><b>Thoát thân:</b> tàu ở cảng chỉ có ít chỗ. Cần ít nhất ${C.NEED_MAP} mảnh bản đồ, ai nhiều hơn được ưu tiên. Nếu cả tòa nhà góp đủ vật liệu xây trạm phát sóng thì mọi người cùng được cứu.</li></ol>`;
+
+  function homeHtml() {
+    let saved = null;
+    try { saved = JSON.parse(store.get(KEY)); } catch (e) {}
+    return `<div class="shell narrow"><header class="topbar"><div><div class="brand">Chế độ mới · 2–4 người</div><h2>Chơi online</h2></div>${btn("exit", "Về menu")}</header>
+      ${img(A.places && A.places.lobby_ruin, "mp-hero", "Hành lang chung cư")}
+      <section class="panel form">
+        <p class="lead">Cùng bạn bè sống trong một chung cư bị phong tỏa. Vật tư có hạn, lòng tin cũng vậy. Mỗi ván khoảng 15–20 phút.</p>
+        ${saved && saved.code ? btn("resume", "Quay lại phòng " + esc(saved.code), { cls: "primary big", off: ui.busy }) : ""}
+        <label>Tên của bạn<input id="mp-name" type="text" maxlength="16" value="${esc(ui.name)}" placeholder="Nhập tên" autocomplete="nickname"></label>
+        ${ui.err ? `<p class="alert" role="alert">${esc(ui.err)}</p>` : ""}
+        <div class="mp-enter">
+          <div class="item stack"><b>Tạo phòng mới</b><span class="small muted">Nhận mã phòng rồi gửi cho bạn bè.</span>${btn("create", ui.busy ? "Đang kết nối…" : "Tạo phòng", { cls: "primary", off: ui.busy })}</div>
+          <div class="item stack"><label for="mp-code">Vào phòng của bạn bè</label><div class="row mp-join"><input id="mp-code" type="text" maxlength="5" value="${esc(ui.code)}" placeholder="MÃ PHÒNG" autocomplete="off">${btn("join", "Vào", { off: ui.busy })}</div></div>
+        </div>
+        ${btn("solo", "Chơi thử một mình với máy", { note: "Làm quen luật chơi, không cần mạng", off: ui.busy })}
+      </section>
+      <section class="panel mp-gap"><h3>Cách chơi</h3>${RULES}</section></div>`;
+  }
+
+  function lobbyHtml() {
+    const host = S.host === me, mine = S.seats.find((x) => x.id === me) || {};
+    const speeds = [["normal", "Nhanh", "75 giây mỗi ngày"], ["slow", "Thong thả", "150 giây mỗi ngày"], ["free", "Không giới hạn", "Chờ mọi người chọn xong"]];
+    return `<div class="mp-cols"><div class="stack">
+      ${net.local ? "" : `<section class="panel mp-codebox"><div><div class="brand">Mã phòng</div><div class="mp-code">${esc(S.code)}</div></div>${btn("copy", ui.copied ? "Đã chép ✓" : /^http/.test(location.protocol) ? "Chép link mời" : "Chép mã phòng")}</section>`}
+      <section class="panel"><h3>Người chơi<span class="count">${S.seats.length}/${C.MAX}</span></h3><div class="stack">
+        ${S.seats.map((x) => `<div class="item mp-who">${face(x.role)}<div><b>${esc(x.name)}</b>${x.id === me ? " (bạn)" : ""}<div class="small muted">${C.ROLES[x.role].name}${x.id === S.host ? " · chủ phòng" : ""}</div></div>${host && x.bot ? btn("kick", "Bỏ", { cls: "small ghost", v: x.id }) : ""}</div>`).join("")}
+        ${host && S.seats.length < C.MAX ? btn("bot", "+ Thêm người chơi máy") : ""}</div></section>
+      <section class="panel"><h3>Chọn vai của bạn</h3><div class="actions">${Object.keys(C.ROLES).map((r) => btn("role", `<span class="mp-who">${face(r)}<b>${C.ROLES[r].name}</b></span>`, { cls: "loc" + (mine.role === r ? " on" : ""), v: r, on: mine.role === r, note: C.ROLES[r].desc })).join("")}</div></section>
+    </div><div class="stack">
+      <section class="panel"><h3>Thời gian mỗi lượt</h3><div class="stack">${speeds.map(([k, n, d]) => btn("speed", n, { cls: "loc" + (S.speed === k ? " on" : ""), v: k, on: S.speed === k, off: !host, note: d })).join("")}</div>
+        <div class="mp-gap">${host ? btn("start", "Bắt đầu ván", { cls: "primary big wide", off: S.seats.length < 2, note: S.seats.length < 2 ? "Cần ít nhất 2 người chơi" : "Tàu cứu hộ có " + C.seatsFor(S.seats.length) + " chỗ" }) : `<p class="muted">Đang chờ chủ phòng bắt đầu…</p>`}</div></section>
+      <section class="panel"><h3>Cách chơi</h3>${RULES}</section>
+    </div></div>`;
+  }
+
+  function statusHtml(p) {
+    const open = (S.phase === "day" || S.phase === "night") && p.alive;
+    return `<section class="panel"><h3><span>Căn ${p.room} · ${esc(p.name)}</span><span class="count">${C.ROLES[p.role].name}</span></h3>
+      <div class="hud">${bar("Máu", p.hp)}${bar("Cửa", p.door)}</div>
+      <div class="mp-inv">${C.KEYS.map((k) => `<div class="cell ${(k === "water" || k === "food") && !p.inv[k] ? "bad" : ""}"><span>${ICON[k]} ${C.ITEMS[k]}</span><b>${p.inv[k]}</b></div>`).join("")}</div>
+      ${open && p.inv.med && p.hp < 100 ? `<div class="mp-gap">${btn("med", "Dùng thuốc", { cls: "small", note: "+" + (p.role === "medic" ? 45 : 30) + " máu" })}</div>` : ""}</section>`;
+  }
+  function goalHtml(p) {
+    const t = S.tower, done = t.got >= t.need;
+    return `<section class="panel"><h3>Lối thoát<span class="count">${C.DAYS > S.day ? "còn " + (C.DAYS - S.day) + " ngày" : "ngày cuối"}</span></h3>
+      <p class="small lead">🚢 Tàu có <b>${S.boat} chỗ</b>. Bạn có <b class="${p.inv.map >= C.NEED_MAP ? "ok" : ""}">${p.inv.map}/${C.NEED_MAP}</b> mảnh bản đồ.</p>
+      <div class="split small"><span>📻 Trạm phát sóng cứu tất cả</span><b>${t.got}/${t.need}</b></div><div class="bar"><span style="width:${(t.got / t.need) * 100}%"></span></div>
+      <p class="small muted hint">${done ? "Trạm đã chạy. Trụ tới cuối là được cứu." : "Không ai biết ai đã góp. Bạn đã góp " + p.gave + "."}</p></section>`;
+  }
+  function peopleHtml() {
+    const wait = C.waiting(S).map((p) => p.id);
+    return `<section class="panel"><h3>Hàng xóm</h3><div class="stack">${S.players.map((p) => {
+      const hunted = S.threat && S.threat.on.includes(p.id) && p.alive;
+      const st = !p.alive ? "Đã gục ngày " + p.diedOn : (p.hp > 65 ? "Khỏe" : p.hp > 35 ? "Mệt mỏi" : "Nguy kịch") + " · cửa " + (p.door > 60 ? "chắc" : p.door > 25 ? "lung lay" : "sắp bung");
+      const rep = p.rep >= 2 ? `<span class="ok">được tin tưởng</span>` : p.rep <= -2 ? `<span class="bad">bị nghi ngờ</span>` : "";
+      return `<div class="item mp-who ${p.alive ? "" : "dead"}">${face(p.role)}<div><b>${p.room} · ${nm(p.id)}</b>${hunted ? ` <span class="bad" title="Bị quái nhắm tới">⚠</span>` : ""}<div class="small muted">${st}${rep ? " · " + rep : ""}</div></div>${p.alive && S.phase !== "end" ? `<span class="small ${wait.includes(p.id) ? "muted" : "ok"}">${wait.includes(p.id) ? "đang chọn…" : "✓"}</span>` : ""}</div>`;
+    }).join("")}</div></section>`;
+  }
+
+  function pickText(c) {
+    return { ready: "Đã mua xong", rest: "Nghỉ ngơi", fix: "Gia cố cửa", build: "Góp vật liệu xây trạm", sleep: "Đi ngủ", guard: "Canh cửa", answer: "Đã trả lời" }[c.a]
+      || (c.a === "go" ? "Tới " + C.LOCS[c.at].name + (c.grab ? " (giành đồ)" : " (chia sẻ)") : c.a === "knock" ? (c.rob ? "Giả vờ xin ở nhờ nhà " : "Xin ở nhờ nhà ") + nm(c.to) : "Đột nhập nhà " + nm(c.to));
+  }
+  function waitHtml(text, undo) {
+    const w = C.waiting(S).filter((p) => p.id !== me).map((p) => esc(p.name));
+    return `<section class="panel mp-wait"><h3>${text}</h3><p class="muted">${w.length ? "Đang chờ " + w.join(", ") + "…" : "Đang xử lý…"}</p><div class="row">${undo ? btn("unpick", "Chọn lại") : ""}${(S.host === me || stuck()) && w.length ? btn("skip", "Bỏ qua lượt chờ", { cls: "ghost", note: "Ai chưa chọn sẽ nghỉ tại nhà" }) : ""}</div></section>`;
+  }
+
+  function prepHtml(p) {
+    if (S.picks[me]) return waitHtml("Bạn đã sẵn sàng", true);
+    if (ui.sending === S.turn) return `<section class="panel mp-wait"><h3>Đang gửi lựa chọn…</h3></section>`;
+    return `<section class="panel"><h3>Mua đồ trước giờ phong tỏa<span class="price">${p.coins} xu</span></h3><p class="small muted lead">Cả khu dùng chung một kho hàng. Ai nhanh tay thì còn đồ.</p>
+      <div class="actions">${Object.keys(C.SHOP).map((k) => btn("buy", `<b>${item(k)}</b> <span class="price">${C.SHOP[k].cost} xu</span>`, { cls: "loc", v: k, off: !S.shop[k] || p.coins < C.SHOP[k].cost, note: (S.shop[k] ? "Cửa hàng còn " + S.shop[k] : "Hết hàng") + " · bạn có " + p.inv[k] })).join("")}</div>
+      <div class="mp-gap">${btn("ready", "Xong, về nhà", { cls: "primary big wide" })}</div></section>`;
+  }
+
+  function dayHtml(p) {
+    const left = (n) => (n === 0 ? "Đã cạn" : n < 5 ? "Sắp cạn" : n < 12 ? "Còn ít" : "Còn nhiều");
+    const locs = Object.keys(C.LOCS).map((id) => {
+      const L = C.LOCS[id], n = S.stock[id].length, kinds = Array.from(new Set(L.loot)).concat(L.maps ? ["map"] : []);
+      return btn("go", `${img(A.places && A.places[L.art], "mp-thumb")}<b>${L.name}${S.drop === id ? ` <span class="chip gold">Hàng cứu trợ</span>` : ""}</b>`, { cls: "loc mp-loc" + (S.drop === id ? " on" : ""), v: id, off: !n, note: `${kinds.map((k) => ICON[k]).join(" ")} · ${left(n)} · nguy hiểm ${L.risk >= 0.3 ? "cao" : L.risk >= 0.2 ? "vừa" : "thấp"}` });
+    }).join("");
+    const full = S.tower.got >= S.tower.need;
+    return `<section class="panel"><h3>Hôm nay bạn làm gì?</h3>
+      <div class="tabs" role="group" aria-label="Khi gặp người khác"><button class="tab ${ui.grab ? "" : "on"}" data-mp="grab" data-v="0" aria-pressed="${!ui.grab}">🤝 Chia sẻ</button><button class="tab ${ui.grab ? "on" : ""}" data-mp="grab" data-v="1" aria-pressed="${ui.grab}">✊ Giành đồ</button></div>
+      <p class="small muted lead">${ui.grab ? "Gặp người khác, bạn ôm phần lớn nhưng mất uy tín và dễ kéo quái về. Hai người cùng giành sẽ đánh nhau." : "Gặp người cùng chia sẻ, cả nhóm tìm được nhiều hơn và an toàn hơn. Đi một mình thì kiểu nào cũng như nhau."}</p>
+      <div class="mp-locs">${locs}</div>
+      <h4>Hoặc ở nhà</h4><div class="actions">
+        ${btn("rest", "Nghỉ ngơi", { note: "+10 máu" })}
+        ${btn("fix", "Gia cố cửa", { off: !p.inv.scrap || p.door >= 100, note: p.inv.scrap ? "1 vật liệu → +35 cửa" : "Cần vật liệu" })}
+        ${btn("build", "Xây trạm phát sóng", { off: !p.inv.scrap || full, note: full ? "Đã hoàn thành" : p.inv.scrap ? "Góp kín " + Math.min(2, p.inv.scrap) + " vật liệu" : "Cần vật liệu" })}
+      </div></section>`;
+  }
+
+  function nightHtml(p) {
+    const others = C.alive(S).filter((x) => x.id !== me);
+    if (!others.some((x) => x.id === ui.target)) ui.target = others[0] ? others[0].id : "";
+    return `<section class="panel"><h3>Đêm nay bạn làm gì?</h3><div class="actions">
+      ${btn("sleep", "Đi ngủ", { note: "+5 máu nếu đủ ăn uống" })}${btn("guard", "Canh cửa", { note: "Giảm mạnh sức phá của quái, chặn kẻ trộm" })}</div>
+      ${others.length ? `<h4>Sang nhà hàng xóm</h4><div class="row mp-pickrow">${others.map((x) => btn("target", x.room + " · " + esc(x.name), { cls: "small" + (ui.target === x.id ? " on" : ""), v: x.id, on: ui.target === x.id })).join("")}</div>
+      <div class="actions">
+        ${btn("knock", "Xin ở nhờ", { note: "Nếu được mở cửa: cả hai +10 máu, bạn tránh được quái" })}
+        ${btn("rob", "Giả vờ xin ở nhờ", { cls: "risky", off: S.day < 3, note: S.day < 3 ? "Từ ngày 3" : "Lọt vào nhà thì trộm 2 món" })}
+        ${btn("raid", "Cạy cửa đột nhập", { cls: "risky", off: S.day < 4, note: S.day < 4 ? "Từ ngày 4" : "Lấy 1–2 món. Gặp người canh thì mất 15 máu" })}
+      </div>` : ""}</section>`;
+  }
+
+  function doorHtml() {
+    const ks = S.knocks.filter((k) => k.to === me);
+    if (!ks.length) return waitHtml(S.knocks.some((k) => k.from === me) ? "Bạn đứng chờ trước cửa…" : "Có tiếng gõ cửa đâu đó trong hành lang", false);
+    if (S.picks[me]) return waitHtml("Bạn đã trả lời", false);
+    if (ui.sending === S.turn) return `<section class="panel mp-wait"><h3>Đang gửi lựa chọn…</h3></section>`;
+    const all = ks.every((k) => ui.doors[k.from] != null);
+    return `<section class="panel mp-door"><h3>Có người gõ cửa!</h3><div class="stack">${ks.map((k) => {
+      const v = P(k.from), d = ui.doors[k.from];
+      return `<div class="item stack"><div class="mp-who">${face(v.role)}<div><b>${esc(v.name)}</b> ở căn ${v.room} xin vào ở nhờ đêm nay.<div class="small muted">${v.rep >= 2 ? "Mọi người khá tin người này." : v.rep <= -2 ? "Người này đang bị cả tòa nhà nghi ngờ." : "Chưa rõ người này có đáng tin không."}</div></div></div>
+        ${k.peeked ? `<p class="alert ${k.looks ? "" : "gold"}">${k.looks ? "Qua mắt cửa: người này liên tục liếc vào trong, tay giấu sau lưng." : "Qua mắt cửa: trông họ mệt mỏi và thật thà."} <span class="small">(Có thể bạn nhìn nhầm.)</span></p>` : btn("peek", "Soi qua mắt cửa", { cls: "small", v: k.from })}
+        <div class="actions">${btn("door", "Mở cửa", { cls: d === true ? "on" : "", v: k.from + "|1", on: d === true })}${btn("door", "Không mở", { cls: d === false ? "on" : "", v: k.from + "|0", on: d === false })}</div></div>`;
+    }).join("")}${ks.length > 1 ? btn("answer", "Quyết định", { cls: "primary", off: !all }) : ""}</div></section>`;
+  }
+
+  function ghostHtml(p) {
+    if (S.phase !== "day") return `<section class="panel"><h3>Bạn đã gục ngã</h3><p class="muted">Đang theo dõi những người còn lại…</p></section>`;
+    if (p.ghost === S.day) return `<section class="panel"><h3>Bạn đã gục ngã</h3><p class="muted">Hôm nay bạn đã ra tay. Chờ sang ngày mai.</p></section>`;
+    return `<section class="panel"><h3>Bạn đã gục ngã, nhưng vẫn dõi theo</h3><p class="small muted lead">Mỗi ngày bạn được âm thầm giúp hoặc phá một người.</p><div class="stack">${C.alive(S).map((x) => `<div class="item mp-who">${face(x.role)}<div><b>${esc(x.name)}</b></div>${btn("help", "Gửi đồ", { cls: "small", v: x.id })}${btn("haunt", "Phá cửa", { cls: "small risky", v: x.id })}</div>`).join("")}
+      ${C.ghostsOnly(S) ? btn("watch", "Bỏ qua, xem tiếp") : ""}</div></section>`;
+  }
+
+  function tradeHtml(p) {
+    const others = C.alive(S).filter((x) => x.id !== me);
+    if (!others.length) return "";
+    if (!others.some((x) => x.id === ui.target)) ui.target = others[0].id;
+    if (ui.give && !p.inv[ui.give]) ui.give = "";
+    const inc = S.offers.filter((o) => o.to === me), out = S.offers.filter((o) => o.from === me);
+    const desc = (o, mine) => o.give && o.want ? (mine ? `Đưa ${item(o.give)}, nhận ${item(o.want)}` : `Đưa bạn ${item(o.give)}, muốn lấy ${item(o.want)}`) : o.give ? `Tặng ${item(o.give)}` : `Xin ${item(o.want)}`;
+    const opts = (none, f) => `<option value="">${none}</option>` + C.KEYS.filter(f).map((k) => `<option value="${k}">${item(k)}</option>`).join("");
+    const sel = (id, val, html) => `<select id="${id}">${html.replace(`value="${val}"`, `value="${val}" selected`)}</select>`;
+    const ok = (ui.give || ui.want) && ui.give !== ui.want;
+    return `<section class="panel"><h3>Trao đổi</h3><div class="stack">
+      ${inc.map((o) => `<div class="item mp-offer"><b>${nm(o.from)}</b><div class="small">${desc(o)}</div><div class="row">${btn("yes", "Đồng ý", { cls: "small primary", v: o.id, off: o.want && !p.inv[o.want] })}${btn("no", "Từ chối", { cls: "small", v: o.id })}</div></div>`).join("")}
+      ${out.map((o) => `<div class="small muted">Chờ ${nm(o.to)}: ${desc(o, true)}</div>`).join("")}
+      <div class="mp-trade"><label>Với${sel("mp-to", ui.target, others.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(""))}</label>
+      <label>Bạn đưa${sel("mp-give", ui.give, opts("Không gì", (k) => p.inv[k] > 0))}</label>
+      <label>Bạn nhận${sel("mp-want", ui.want, opts("Không gì", () => true))}</label></div>
+      ${btn("offer", !ui.give && ui.want ? "Xin giúp đỡ" : ui.give && !ui.want ? "Tặng" : "Đề nghị đổi", { off: !ok || out.length >= 3 })}</div></section>`;
+  }
+
+  const seen = () => S.log.filter((l) => !l.to || l.to.includes(me));
+  const line = (l) => `<li class="${l.kind}">${esc(l.text)}</li>`;
+  function newsHtml() {
+    // Những gì xảy ra từ lúc chốt lượt trước tới giờ.
+    const list = seen().filter((l) => l.step >= S.step - 1);
+    return list.length ? `<section class="panel"><h3>Chuyện vừa xảy ra</h3><ul class="mp-log">${list.map(line).join("")}</ul></section>` : "";
+  }
+
+  function threatHtml() {
+    const t = S.threat;
+    if (!t || S.phase === "prep") return "";
+    const mine = t.on.includes(me);
+    return `<div class="mp-threat ${mine ? "mine" : ""}">${img(A.monsters && A.monsters[t.id], "")}<div><b>${mine ? t.name + " sẽ tới cửa nhà bạn đêm nay!" : "Đêm nay " + t.name + " lảng vảng"}</b><div class="small">Mục tiêu: ${t.on.map((id) => nm(id) + " (" + P(id).room + ")").join(", ")}. Sức phá khoảng ${t.dmg}.${mine ? " Hãy gia cố cửa, canh đêm hoặc sang nhà khác ở nhờ." : ""}</div></div></div>`;
+  }
+
+  function endHtml() {
+    const r = S.result, mine = r.rows.find((x) => x.id === me) || {};
+    const head = { all: ["Cả tòa nhà được cứu", "three_lamps", "Tín hiệu từ trạm phát sóng đã tới được đất liền. Trực thăng đáp xuống sân thượng và đón tất cả những ai còn trụ lại."], boat: ["Chuyến tàu cuối rời cảng số 3", "harbor", "Còi tàu vang lên lúc rạng sáng. Chỉ " + r.rows.filter((x) => x.out).length + " người có đủ bản đồ và giành được chỗ trên boong."], none: ["Không ai rời được Hải An", "lights_out", "Con tàu đợi một lúc rồi nhổ neo. Boong tàu trống không."] }[r.kind];
+    return `<div class="shell narrow">${img(A.endings && A.endings[head[1]], "mp-hero tall", head[0])}
+      <div class="brand">${mine.out ? "Bạn đã thoát" : "Bạn đã ở lại"}</div><h2>${head[0]}</h2><p>${head[2]}</p>
+      <section class="panel"><h3>Kết quả</h3><div class="stack">${r.rows.map((x, i) => `<div class="item mp-row ${x.out ? "won" : ""}"><div class="split"><b>${i + 1}. ${esc(x.name)}${x.id === me ? " (bạn)" : ""}</b><b>${x.score} điểm</b></div><div class="small ${x.out ? "ok" : "bad"}">${x.fate}</div><div class="small muted">Giúp đỡ ${x.helped} lần · góp ${x.gave} vật liệu · giành đồ ${x.grabbed} lần · trộm ${x.robbed} lần</div></div>`).join("")}</div></section>
+      <section class="panel mp-gap"><h3>Những chuyện giờ mới kể</h3>${S.secrets.length ? `<ul class="mp-log mp-hist">${S.secrets.map((x) => `<li><b>Ngày ${x.day}:</b> ${esc(x.text)}</li>`).join("")}</ul>` : `<p class="muted">Ván này chẳng ai giấu giếm điều gì.</p>`}</section>
+      <div class="row mp-gap">${S.host === me ? btn("again", "Chơi ván mới", { cls: "primary big" }) : `<span class="muted">Chủ phòng có thể mở ván mới.</span>`}${btn("leave", "Rời phòng")}</div></div>`;
+  }
+
+  // ---------- Vẽ ----------
+  // Chỉ thay phần nào có thay đổi để không làm mất thao tác đang bấm hay chữ đang gõ.
+  function patch(id, html) {
+    if (cache[id] === html) return;
+    const el = root.querySelector("#" + id);
+    if (!el) return;
+    const f = document.activeElement, key = f && el.contains(f) ? (f.id ? "#" + f.id : f.dataset.mp ? `[data-mp="${f.dataset.mp}"]` + (f.dataset.v != null ? `[data-v="${CSS.escape(f.dataset.v)}"]` : "") : "") : "";
+    el.innerHTML = html; cache[id] = html;
+    if (key) { const n = el.querySelector(key); if (n) n.focus({ preventScroll: true }); }
+  }
+  function frame(kind) {
+    if (cache.kind === kind) return;
+    cache = { kind };
+    const chat = net && !net.local ? `<section class="panel"><h3>Trò chuyện</h3><div id="mp-chat" class="mp-chat" aria-live="polite"></div><form id="mp-say" class="row mp-join"><input id="mp-text" type="text" maxlength="140" placeholder="Nhắn cho cả phòng…" autocomplete="off" aria-label="Tin nhắn"><button class="btn small">Gửi</button></form></section>` : "";
+    root.innerHTML = kind === "home" || kind === "end" ? `<div id="mp-main"></div>` : `<div class="shell"><header class="topbar"><div id="mp-title"></div><div class="row tools"><span id="mp-clock" class="mp-clock" role="timer" aria-label="Thời gian còn lại"></span><span id="mp-quit"></span></div></header><div id="mp-err"></div>
+      ${kind === "lobby" ? `<div id="mp-main"></div><div class="mp-gap">${chat}</div>` : `<div class="layout"><div class="col-main"><div id="mp-top" class="col-main"></div><div id="mp-main"></div><div id="mp-trade"></div></div><aside class="col-main"><div id="mp-side" class="col-main"></div>${chat}<div id="mp-hist"></div></aside></div>`}</div>`;
+    window.scrollTo(0, 0);
+  }
+  function draw() {
+    if (!root) return;
+    root.classList.toggle("at-night", !!S && (S.phase === "night" || S.phase === "door"));
+    if (!S || (net && net.loading && !S.seats.length)) { frame("home"); patch("mp-main", homeHtml()); return; }
+    if (S.phase === "end") { frame("end"); patch("mp-main", endHtml()); return; }
+    frame(S.phase === "lobby" ? "lobby" : "game");
+    const title = { lobby: net.local ? "Chơi thử với máy" : "Phòng chờ", prep: "Trước giờ phong tỏa", day: "Ngày " + S.day + "/" + C.DAYS, night: "Đêm " + S.day + "/" + C.DAYS, door: "Đêm " + S.day + " · Tiếng gõ cửa" }[S.phase];
+    patch("mp-title", `<div class="brand">${net.local ? "Chơi thử" : "Phòng " + esc(S.code)}</div><h2>${title}</h2>`);
+    const mid = !net.local && S.phase !== "lobby";
+    patch("mp-quit", ui.quit ? `<span class="row"><span class="small">Rời ván? Máy sẽ chơi thay bạn.</span>${btn("leave", "Rời", { cls: "small danger" })}${btn("stay", "Ở lại", { cls: "small" })}</span>` : btn(mid ? "quit" : "leave", "Rời phòng", { cls: "small" }));
+    patch("mp-err", (ui.offline ? `<p class="alert">Mất kết nối, đang thử lại…</p>` : "") + (ui.err ? `<p class="alert" role="alert">${esc(ui.err)}</p>` : ""));
+    const cl = root.querySelector("#mp-clock");
+    cl.hidden = !S.deadline;
+    if (S.deadline) tickClock();
+    const chatEl = root.querySelector("#mp-chat"), chatHtml = S.chat.map((m) => `<div><b>${esc(m.name)}:</b> ${esc(m.text)}</div>`).join("") || `<span class="muted small">Chưa có tin nhắn.</span>`;
+    if (chatEl && cache["mp-chat"] !== chatHtml) { patch("mp-chat", chatHtml); chatEl.scrollTop = chatEl.scrollHeight; }
+    if (S.phase === "lobby") { patch("mp-main", lobbyHtml()); return; }
+    const p = P(me);
+    if (!p) return;
+    const trading = p.alive && (S.phase === "day" || S.phase === "night");
+    const lack = p.alive && S.phase !== "prep" ? ["water", "food"].filter((k) => !p.inv[k]) : [];
+    const incoming = trading && S.offers.some((o) => o.to === me);
+    patch("mp-top", (S.phase === "prep" ? "" : threatHtml()) + (S.phase === "night" && S.day === 7 && p.alive ? `<p class="alert">Đêm nay rét. Ở một mình sẽ mất 8 máu, hãy xin ở nhờ hoặc mở cửa cho người khác.</p>` : "") + (lack.length ? `<p class="alert">Bạn hết ${lack.map(low).join(" và ")}. Đêm nay sẽ mất ${lack.length * 20} máu nếu không kiếm thêm.</p>` : "") + (incoming ? `<p class="alert gold">Có người gửi đề nghị cho bạn ở mục Trao đổi bên dưới.</p>` : "") + (S.phase === "prep" || S.phase === "door" ? "" : newsHtml()));
+    patch("mp-main", S.phase === "prep" ? prepHtml(p) : !p.alive ? ghostHtml(p) : S.phase === "door" ? doorHtml() : ui.sending === S.turn && !S.picks[me] ? `<section class="panel mp-wait"><h3>Đang gửi lựa chọn…</h3></section>` : S.picks[me] ? waitHtml("Đã chọn: " + pickText(S.picks[me]), true) : S.phase === "day" ? dayHtml(p) : nightHtml(p));
+    patch("mp-trade", trading ? tradeHtml(p) : "");
+    patch("mp-side", statusHtml(p) + (S.phase === "prep" ? "" : goalHtml(p)) + peopleHtml());
+    const hist = seen().slice(-40).reverse();
+    patch("mp-hist", hist.length ? `<section class="panel"><h3>Nhật ký</h3><ul class="mp-log mp-hist">${hist.map((l) => `<li class="${l.kind}"><span class="muted">${l.day ? "N" + l.day : "Đầu"}</span> ${esc(l.text)}</li>`).join("")}</ul></section>` : "");
+  }
+
+  // ---------- Thao tác ----------
+  const choose = (c, s) => {
+    if (ui.sending) return;
+    if (s) sfx(s);
+    const done = send({ t: "pick", c });
+    if (net && !net.local) { const turn = S.turn; ui.sending = turn; draw(); done.then(() => { if (ui.sending === turn) { ui.sending = 0; draw(); } }); }
+  };
+  const ACT = {
+    exit: () => close(),
+    create: () => connect("create"), join: () => connect("join"), solo: () => connect("solo"),
+    resume: () => { try { enterRoom(JSON.parse(store.get(KEY))); } catch (e) { store.set(KEY, null); draw(); } },
+    copy: async () => {
+      const text = /^http/.test(location.protocol) ? location.origin + location.pathname + "?phong=" + S.code : S.code;
+      try { await navigator.clipboard.writeText(text); ui.copied = true; draw(); setTimeout(() => { ui.copied = false; draw(); }, 2000); } catch (e) { ui.err = "Hãy gửi mã " + S.code + " cho bạn bè."; draw(); }
+    },
+    bot: () => send({ t: "bot" }), kick: (v) => send({ t: "kick", id: v }), role: (v) => send({ t: "role", role: v }), speed: (v) => send({ t: "speed", v }),
+    start: () => send({ t: "start" }), again: () => send({ t: "again" }),
+    quit: () => { ui.quit = true; draw(); }, stay: () => { ui.quit = false; draw(); },
+    leave: () => { if (!net.local) rpc("mp_push", { p_code: net.code, p_token: net.token, p_since: net.seq, p_body: { t: "leave" } }).catch(() => {}); drop(); ui.err = ""; draw(); },
+    buy: (v) => { sfx("coin"); send({ t: "buy", k: v }); }, ready: () => choose({ a: "ready" }),
+    unpick: () => send({ t: "unpick" }), skip: () => send({ t: "skip" }),
+    grab: (v) => { ui.grab = v === "1"; draw(); },
+    go: (v) => choose({ a: "go", at: v, grab: ui.grab }, "step"),
+    rest: () => choose({ a: "rest" }), fix: () => choose({ a: "fix" }, "hammer"), build: () => choose({ a: "build" }, "hammer"),
+    sleep: () => choose({ a: "sleep" }), guard: () => choose({ a: "guard" }, "door"),
+    target: (v) => { ui.target = v; draw(); },
+    knock: () => choose({ a: "knock", to: ui.target }, "knock"), rob: () => choose({ a: "knock", to: ui.target, rob: true }, "knock"), raid: () => choose({ a: "raid", to: ui.target }, "step"),
+    peek: (v) => send({ t: "peek", from: v }),
+    door: (v) => { const [id, o] = v.split("|"); ui.doors[id] = o === "1"; if (S.knocks.filter((k) => k.to === me).length === 1) ACT.answer(); else draw(); },
+    answer: () => choose({ open: Object.keys(ui.doors).filter((k) => ui.doors[k]) }, "door"),
+    med: () => { sfx("pill"); send({ t: "med" }); },
+    offer: () => { send({ t: "offer", to: ui.target, give: ui.give, want: ui.want }); ui.give = ui.want = ""; draw(); },
+    yes: (v) => { sfx("coin"); send({ t: "reply", id: Number(v), yes: true }); }, no: (v) => send({ t: "reply", id: Number(v), yes: false }),
+    help: (v) => send({ t: "ghost", to: v, kind: "help" }), haunt: (v) => send({ t: "ghost", to: v, kind: "haunt" }), watch: () => send({ t: "watch" }),
+  };
+
+  function open(exit, code) {
+    if (root) return;
+    onExit = exit; ui = fresh(); cache = {};
+    if (code) ui.code = code;
+    root = document.createElement("div"); root.id = "mp";
+    document.body.appendChild(root);
+    document.getElementById("app").hidden = true;
+    root.addEventListener("click", (e) => { const b = e.target.closest("[data-mp]"); if (b && !b.disabled && ACT[b.dataset.mp]) { if (Date.now() < (ui.lock || 0) && b.closest("#mp-main")) return; sfx("click"); ACT[b.dataset.mp](b.dataset.v); } });
+    root.addEventListener("input", (e) => { if (e.target.id === "mp-name") ui.name = e.target.value; if (e.target.id === "mp-code") ui.code = e.target.value; });
+    root.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "mp-code") connect("join"); });
+    root.addEventListener("change", (e) => { const k = { "mp-to": "target", "mp-give": "give", "mp-want": "want" }[e.target.id]; if (k) { ui[k] = e.target.value; draw(); } });
+    root.addEventListener("submit", (e) => { e.preventDefault(); const f = root.querySelector("#mp-text"); if (f.value.trim()) { send({ t: "chat", text: f.value }); f.value = ""; } });
+    clock = setInterval(tickClock, 500);
+    draw();
+  }
+  function close() {
+    clearTimeout(poll); clearInterval(clock);
+    net = null; S = null;
+    root.remove(); root = null;
+    document.getElementById("app").hidden = false;
+    if (onExit) onExit();
+  }
+  window.Online = { open, state: () => S };
+})();
+</script>
+  <script>
 (function () {
   const app = document.getElementById("app");
   const E = window.Engine;
@@ -8522,6 +9563,7 @@ window.ART = {
         </div>
         <div class="panel stack menu-box">
           ${saved ? `<button class="btn primary big" data-act="continue">Tiếp tục${saveText ? `<span class="note">${esc(saveText)}</span>` : ""}</button><button class="btn" data-act="new">Chơi mới</button>` : `<button class="btn primary big" data-act="new">Chơi mới</button>`}
+          <button class="btn" data-act="online">Chơi online<span class="note">Mới · 2–4 người cùng sinh tồn</span></button>
           ${dailyBtn()}
           <div class="menu-grid">
             <button class="btn" data-act="rank">Bảng xếp hạng<span class="note">Trực tuyến</span></button>
@@ -9756,6 +10798,7 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
 
   function onAct(act) {
     if (act === "sound") { window.Sound.toggle(); render(); return; }
+    if (act === "online") { window.Online.open(render); return; }
     if (act === "help") { E.state = { screen: "help" }; render(); }
     if (act === "phone") N.openPhone();
     if (act === "phone-back") N.setScreen(E.state.clock.phase === "prep" ? "prep_map" : "home");
@@ -9818,6 +10861,8 @@ Ngoài cửa sổ, xe bánh mì vẫn chạy.</div></div>
   E.listeners.push(render);
   E.state = { screen: "menu" };
   render();
+  const invited = new URLSearchParams(location.search).get("phong");
+  if (invited && /^[A-Za-z0-9]{5}$/.test(invited)) { history.replaceState(null, "", location.pathname); window.Online.open(render, invited.toUpperCase()); }
 })();
 </script>
 </body>
