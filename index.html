@@ -986,7 +986,30 @@ button.cell:hover { background: var(--hover); }
 .mp-log .bad { color: var(--bad); }
 .mp-log .big { color: #f0c98a; font-weight: 600; }
 .mp-hist { max-height: 260px; overflow: auto; font-size: 13px; }
-.mp-chat { max-height: 200px; overflow: auto; font-size: 14px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+#mp.has-talk .shell { padding-bottom: 84px; }
+#mp-talk { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+#mp-talk[hidden], .mp-box[hidden], #mp-toast:empty, #mp-fab:empty { display: none; }
+#mp-talk > * { pointer-events: auto; }
+.mp-fab { border-radius: 999px; padding: 10px 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important; }
+.mp-badge { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: #d0453a; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.mp-dm { flex: none; white-space: nowrap; padding-inline: 8px; }
+.mp-toast { display: grid; gap: 2px; max-width: min(300px, calc(100vw - 32px)); padding: 10px 12px; text-align: left; font: inherit; font-size: 14px; color: var(--text); background: var(--raised); border: 1px solid var(--lamp); border-radius: var(--r); cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); overflow-wrap: anywhere; }
+.mp-toast b { color: var(--lamp); font-size: 13px; }
+.mp-box { display: flex; flex-direction: column; width: min(370px, calc(100vw - 20px)); height: min(520px, calc(100dvh - 32px)); padding: 12px; background: var(--card); border: 1px solid var(--edge-2); border-radius: var(--r); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65); }
+.mp-boxhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.mp-chans, .mp-quick { display: flex; gap: 6px; overflow-x: auto; flex: none; padding-bottom: 4px; }
+.mp-chans .tab { flex: none; white-space: nowrap; padding: 6px 10px; font-size: 13px; border: 1px solid var(--edge); border-radius: 999px; }
+.mp-chans .tab.on { border-color: var(--lamp); }
+.mp-chnote { margin: 4px 0 8px; }
+.mp-chat { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--inset); border-radius: var(--r-sm); font-size: 14px; overflow-wrap: anywhere; }
+.mp-empty { margin: auto; }
+.mp-msg { align-self: flex-start; max-width: 85%; padding: 6px 10px; border-radius: 12px 12px 12px 3px; background: var(--raised); }
+.mp-msg b { display: block; font-size: 12px; color: var(--lamp); }
+.mp-msg.mine { align-self: flex-end; border-radius: 12px 12px 3px 12px; background: #5a3d1c; }
+.at-night .mp-msg.mine { background: #34467a; }
+.mp-quick { margin-top: 8px; }
+.mp-quick button { flex: none; padding: 4px 10px; font-size: 12px; color: var(--soft); background: transparent; border: 1px solid var(--edge-2); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.mp-quick button:hover { color: var(--text); border-color: var(--lamp); }
 .mp-row.won { border-left: 3px solid var(--ok) !important; }
 @media (max-width: 960px) {
   .mp-cols { grid-template-columns: minmax(0, 1fr); }
@@ -999,6 +1022,8 @@ button.cell:hover { background: var(--hover); }
   .mp-enter, .mp-trade { grid-template-columns: 1fr; }
   .mp-locs { grid-template-columns: 1fr 1fr; }
   .mp-hero { height: 120px; }
+  #mp-talk { right: 10px; bottom: 10px; }
+  .mp-box { width: calc(100vw - 20px); height: min(480px, 75dvh); }
 }
 </style>
 </head>
@@ -8342,7 +8367,7 @@ window.ART = {
 // Luật chơi của chế độ online. Mọi máy trong phòng chạy cùng một chuỗi hành động nên ra cùng kết quả:
 // không dùng Math.random hay Date ở đây, mọi ngẫu nhiên lấy từ hạt giống trong trạng thái.
 (function (root) {
-  const DAYS = 10, MAX = 4, NEED_MAP = 2, STUCK = 120000;
+  const DAYS = 10, MAX = 4, NEED_MAP = 2, STUCK = 120000, ASSAULT_DAY = 5;
   const ITEMS = { water: "Nước", food: "Đồ ăn", med: "Thuốc", scrap: "Vật liệu", map: "Mảnh bản đồ" };
   const KEYS = Object.keys(ITEMS);
   const SHOP = { water: { cost: 2, per: 3 }, food: { cost: 2, per: 3 }, med: { cost: 3, per: 1 }, scrap: { cost: 2, per: 2 } };
@@ -8390,7 +8415,7 @@ window.ART = {
   }
 
   function create(code) {
-    return { code, seed: hash(code), phase: "lobby", turn: 0, day: 0, deadline: 0, speed: "normal", host: "", seats: [], players: [], round: 0, log: [], chat: [], offers: [], oid: 0, secrets: [] };
+    return { code, seed: hash(code), phase: "lobby", turn: 0, day: 0, deadline: 0, speed: "normal", host: "", seats: [], players: [], round: 0, log: [], chat: [], mid: 0, offers: [], oid: 0, secrets: [] };
   }
   const alive = (s) => s.players.filter((p) => p.alive);
   const P = (s, id) => s.players.find((p) => p.id === id);
@@ -8412,7 +8437,7 @@ window.ART = {
     s.players = s.seats.map((x, i) => ({
       id: x.id, name: x.name, bot: x.bot || "", role: x.role, room: ["4A", "4B", "4C", "4D"][i], alive: true, left: false,
       hp: 100, door: 60, coins: 8 + (x.role === "trader" ? 4 : 0), inv: Object.assign(bag(), { water: 1, food: 1, med: x.role === "medic" ? 1 : 0 }),
-      rep: 0, gave: 0, robbed: 0, helped: 0, grabbed: 0, ghost: 0, diedOn: 0, noisy: false,
+      rep: 0, gave: 0, robbed: 0, helped: 0, grabbed: 0, ghost: 0, diedOn: 0, noisy: false, assaults: 0, kills: 0, lastAssault: 0, marked: false, killedBy: "",
     }));
     s.shop = {};
     Object.keys(SHOP).forEach((k) => { s.shop[k] = SHOP[k].per * n - (k === "water" || k === "food" ? 1 : 0); });
@@ -8493,10 +8518,14 @@ window.ART = {
     // Báo trước mục tiêu của quái ngay từ sáng để mọi người kịp tính.
     s.threat = null;
     const live = alive(s);
-    if (s.day >= 2 && (s.day % 2 === 0 || s.day >= 7 || rnd(s) < 0.3)) {
+    // Kẻ vừa tấn công hàng xóm sẽ bị quái lần theo vào đêm sau.
+    const marked = live.filter((p) => p.marked).map((p) => p.id);
+    s.players.forEach((p) => { p.marked = false; });
+    if (marked.length || (s.day >= 2 && (s.day % 2 === 0 || s.day >= 7 || rnd(s) < 0.3))) {
       const count = s.day >= 8 && live.length >= 3 ? 2 : 1;
       const b = s.day === DAYS ? BEASTS[5] : BEASTS[Math.floor(rnd(s) * 5)];
       s.threat = { id: b[0], name: b[1], dmg: 25 + s.day * 4, on: shuffle(s, live).slice(0, count).map((p) => p.id) };
+      if (marked.length) { s.threat.on = marked; say(s, "Mùi máu từ vụ tấn công đêm qua đã dẫn " + b[1] + " tới căn " + marked.map((id) => P(s, id).room).join(", ") + ".", null, "bad"); }
     }
   }
 
@@ -8516,8 +8545,10 @@ window.ART = {
     if (!t || !t.alive || t === p) return null;
     if (c.a === "knock") return { a: "knock", to: t.id, rob: !!c.rob && s.day >= 3 };
     if (c.a === "raid" && s.day >= 4) return { a: "raid", to: t.id };
+    if (c.a === "assault" && canAssault(s, p)) return { a: "assault", to: t.id };
     return null;
   }
+  const canAssault = (s, p) => s.day >= ASSAULT_DAY && (!p.lastAssault || s.day - p.lastAssault > 1);
   const power = (s, p) => p.hp / 20 + (p.role === "guard" ? 2 : 0) + rnd(s) * 4;
 
   function resolveDay(s, now) {
@@ -8593,7 +8624,7 @@ window.ART = {
       const rest = [];
       KEYS.forEach((k) => { for (let i = 0; i < p.inv[k]; i++) rest.push(k); p.inv[k] = 0; });
       s.stock.mart = shuffle(s, rest).concat(s.stock.mart);
-      say(s, p.name + " đã gục ngã ở căn " + p.room + "." + (rest.length ? " Đồ còn sót bị tha xuống Tạp hóa bỏ lại." : ""), null, "big");
+      if (!p.killedBy) say(s, p.name + " đã gục ngã ở căn " + p.room + "." + (rest.length ? " Đồ còn sót bị tha xuống Tạp hóa bỏ lại." : ""), null, "big");
     });
   }
 
@@ -8617,13 +8648,79 @@ window.ART = {
       const c = s.night[p.id];
       if (c.a !== "knock") return;
       const tc = s.night[c.to];
-      if (tc.a === "knock" || tc.a === "raid") { say(s, "Bạn gõ cửa nhà " + P(s, c.to).name + " nhưng không có ai ở nhà.", [p.id]); return; }
+      if (tc.a === "knock" || tc.a === "raid" || tc.a === "assault") { say(s, "Bạn gõ cửa nhà " + P(s, c.to).name + " nhưng không có ai ở nhà.", [p.id]); return; }
       // Soi qua mắt cửa chỉ đúng khoảng 3/4 số lần.
       const looks = rnd(s) < 0.75 ? c.rob : !c.rob;
       s.knocks.push({ from: p.id, to: c.to, rob: c.rob, looks, peeked: false });
     });
     if (s.knocks.length) enter(s, "door", now);
     else finishNight(s, now);
+  }
+  function lootAll(from, to) {
+    const got = [];
+    KEYS.forEach((k) => { for (let i = 0; i < from.inv[k]; i++) got.push(k); to.inv[k] += from.inv[k]; from.inv[k] = 0; });
+    return got;
+  }
+  function fell(s, w, l) {
+    l.killedBy = w.name; w.kills += 1;
+    const got = lootAll(l, w);
+    say(s, w.name + " đã hạ gục " + l.name + " trong một vụ tấn công!", null, "big");
+    say(s, "Bạn lấy toàn bộ đồ của " + l.name + ": " + listText(got) + ".", [w.id], "good");
+    secret(s, w.name + " hạ gục " + l.name + " và lấy " + listText(got) + ".");
+  }
+  function assault(s, away, guests) {
+    const done = {};
+    const list = shuffle(s, alive(s).filter((p) => s.night[p.id] && s.night[p.id].a === "assault"));
+    list.forEach((p) => { p.assaults += 1; p.lastAssault = s.day; p.marked = true; p.rep -= 3; });
+    list.forEach((p) => {
+      if (done[p.id]) return;
+      done[p.id] = true;
+      const t = P(s, s.night[p.id].to), tc = s.night[t.id];
+      if (p.hp <= 0) return;
+      if (t.hp <= 0) { say(s, "Khi bạn tới nhà " + t.name + " thì đã có người ra tay trước.", [p.id]); return; }
+      if (tc.a === "assault" && tc.to === p.id) {
+        // Hai bên cùng nhắm vào nhau.
+        done[t.id] = true;
+        const [w, l] = power(s, p) >= power(s, t) ? [p, t] : [t, p];
+        hurt(s, w, 15); hurt(s, l, 35);
+        say(s, p.name + " và " + t.name + " cùng định ra tay và đụng độ giữa hành lang.", null, "bad");
+        say(s, "Bạn thắng thế trong cuộc đụng độ, mất 15 máu.", [w.id]);
+        say(s, "Bạn thua trong cuộc đụng độ, mất 35 máu.", [l.id], "bad");
+        if (l.hp <= 0 && w.hp > 0) fell(s, w, l);
+        else if (l.hp > 0) say(s, "Bạn giật được: " + listText(steal(s, l, w, 2)) + ".", [w.id], "good");
+        return;
+      }
+      if (away[t.id] || tc.a === "raid" || tc.a === "assault") {
+        t.door = clamp(t.door - 20, 0, 100);
+        say(s, "Bạn phá cửa xông vào nhưng " + t.name + " không có nhà.", [p.id], "bad");
+        say(s, p.name + " phá cửa xông vào nhà " + t.name + " lúc vắng người. Cửa hư 20.", null, "bad");
+        return;
+      }
+      const help = (guests[t.id] || []).length;
+      const atk = power(s, p) + 3.5 + rnd(s) * 2;
+      const def = power(s, t) + t.door / 30 + (tc.a === "guard" ? 3.5 : 0) + help * 2 + rnd(s) * 2;
+      if (atk >= def) {
+        hurt(s, t, 40); hurt(s, p, 10); t.door = clamp(t.door - 20, 0, 100);
+        if (t.hp > 0 || p.hp <= 0) say(s, p.name + " xông vào tấn công " + t.name + " ở căn " + t.room + ".", null, "bad");
+        say(s, p.name + " phá cửa xông vào! Bạn mất 40 máu, cửa hư 20.", [t.id], "bad");
+        say(s, "Bạn áp đảo " + t.name + " nhưng cũng mất 10 máu.", [p.id]);
+        if (t.hp <= 0 && p.hp > 0) fell(s, p, t);
+        else if (t.hp > 0 && p.hp > 0) {
+          const got = listText(steal(s, t, p, 3));
+          say(s, "Bạn cướp được: " + got + ".", [p.id], "good");
+          say(s, "Bạn bị cướp: " + got + ".", [t.id], "bad");
+          secret(s, p.name + " tấn công " + t.name + " và cướp " + got + ".");
+        }
+      } else {
+        hurt(s, p, 25); hurt(s, t, 10); t.door = clamp(t.door - 10, 0, 100);
+        say(s, t.name + " đã đẩy lùi vụ tấn công của " + p.name + ".", null, "bad");
+        say(s, t.name + " chống trả quyết liệt. Bạn tháo chạy, mất 25 máu.", [p.id], "bad");
+        say(s, "Bạn đẩy lùi " + p.name + ", mất 10 máu, cửa hư 10.", [t.id]);
+        secret(s, t.name + " đẩy lùi vụ tấn công của " + p.name + ".");
+        if (p.hp <= 0 && t.hp > 0) fell(s, t, p);
+      }
+    });
+    bury(s);
   }
   function finishNight(s, now) {
     const away = {}, guests = {};
@@ -8666,11 +8763,13 @@ window.ART = {
       say(s, "Có kẻ cạy cửa nhà bạn trong đêm. Mất: " + listText(got) + ". Cửa hư 15.", [t.id], "bad");
       secret(s, p.name + " cạy cửa nhà " + t.name + ", lấy " + listText(got) + ".");
     });
+    assault(s, away, guests);
     if (s.threat) s.threat.on.forEach((id) => {
       const p = P(s, id), c = s.night[id] || { a: "sleep" };
+      if (!p.alive) return;
       let dmg = s.threat.dmg * (p.role === "guard" ? 0.7 : 1) * (c.a === "guard" ? 0.4 : 1) * (guests[id] ? 0.6 : 1);
       dmg = Math.round(dmg);
-      const home = !away[id] && c.a !== "raid";
+      const home = !away[id] && c.a !== "raid" && c.a !== "assault";
       const over = dmg - p.door;
       p.door = clamp(p.door - dmg, 0, 100);
       if (over > 0 || p.door === 0) {
@@ -8700,9 +8799,9 @@ window.ART = {
     const aboard = saved ? live.map((p) => p.id) : order.slice(0, s.boat).map((p) => p.id);
     const rows = s.players.map((p) => {
       const out = aboard.includes(p.id), days = p.alive ? DAYS : p.diedOn;
-      const fate = out ? (saved ? "Được cứu cùng mọi người" : "Lên tàu rời Hải An") : !p.alive ? "Gục ngã ngày " + p.diedOn : p.inv.map < NEED_MAP ? "Không đủ bản đồ, kẹt lại" : "Tới cảng khi tàu đã hết chỗ";
+      const fate = out ? (saved ? "Được cứu cùng mọi người" : "Lên tàu rời Hải An") : !p.alive ? (p.killedBy ? "Bị " + p.killedBy + " hạ gục ngày " : "Gục ngã ngày ") + p.diedOn : p.inv.map < NEED_MAP ? "Không đủ bản đồ, kẹt lại" : "Tới cảng khi tàu đã hết chỗ";
       const score = Math.max(0, days * 10 + (out ? 150 : p.alive ? 40 : 0) + p.inv.map * 10 + p.gave * 5 + p.helped * 5);
-      return { id: p.id, name: p.name, out, fate, score, gave: p.gave, helped: p.helped, robbed: p.robbed, grabbed: p.grabbed };
+      return { id: p.id, name: p.name, out, fate, score, gave: p.gave, helped: p.helped, robbed: p.robbed, grabbed: p.grabbed, assaults: p.assaults, kills: p.kills };
     }).sort((a, b) => b.score - a.score);
     s.result = { kind: saved ? "all" : aboard.length ? "boat" : "none", rows };
     s.phase = "end"; s.turn += 1; s.deadline = 0; s.picks = {}; s.offers = [];
@@ -8758,7 +8857,7 @@ window.ART = {
     const others = alive(s).filter((x) => x !== p);
     if (s.phase === "prep") { botShop(s, p, 9); s.picks[p.id] = { a: "ready" }; return; }
     if (s.phase === "door") {
-      s.picks[p.id] = { a: "answer", open: s.knocks.filter((k) => k.to === p.id && !k.looks && P(s, k.from).rep > -3 && rnd(s) < (p.bot === "kind" ? 0.9 : p.bot === "sly" ? 0.6 : 0.35)).map((k) => k.from) };
+      s.picks[p.id] = { a: "answer", open: s.knocks.filter((k) => k.to === p.id && ((p.promise && p.promise.to === k.from && p.promise.day === s.day) || !k.looks && P(s, k.from).rep > -3 && (rnd(s) < (p.bot === "kind" ? 0.9 : p.bot === "sly" ? 0.6 : 0.35)))).map((k) => k.from) };
       return;
     }
     while (p.inv.med > 0 && p.hp <= 60) useMed(s, p);
@@ -8792,7 +8891,9 @@ window.ART = {
     }
     let c = { a: "sleep" };
     const r = rnd(s), t = others.length ? pick(s, others) : null;
-    if (hunted) c = t && r < 0.3 ? { a: "knock", to: t.id, rob: false } : { a: "guard" };
+    const prey = canAssault(s, p) && p.hp >= 60 && p.bot !== "kind" ? others.filter((x) => x.hp <= 60 || x.inv.map >= NEED_MAP && x.door < 50 || x.assaults > 0).sort((x, y) => x.hp - y.hp)[0] : null;
+    if (prey && !hunted && rnd(s) < (p.bot === "mean" ? 0.3 : 0.1) + (prey.assaults ? 0.1 : 0)) c = { a: "assault", to: prey.id };
+    else if (hunted) c = t && r < 0.3 ? { a: "knock", to: t.id, rob: false } : { a: "guard" };
     else if (t && s.day >= 4 && r < (p.bot === "mean" ? 0.35 : p.bot === "sly" ? 0.12 : 0)) c = { a: "raid", to: t.id };
     else if (t && r > (s.day === 7 ? 0.4 : 0.8)) c = { a: "knock", to: t.id, rob: s.day >= 3 && rnd(s) < (p.bot === "kind" ? 0 : p.bot === "sly" ? 0.6 : 0.5) };
     else if (s.day >= 4 && r > 0.6) c = { a: "guard" };
@@ -8803,6 +8904,50 @@ window.ART = {
     const n = p.role === "medic" ? 45 : 30;
     p.inv.med -= 1; heal(p, n);
     say(s, "Bạn dùng thuốc, hồi " + n + " máu.", [p.id], "good");
+  }
+
+  // ---------- Trò chuyện ----------
+  // to rỗng là tin chung cả khu, có to là tin riêng.
+  function post(s, from, to, text) {
+    s.chat.push({ n: ++s.mid, by: from.id, to, name: from.name, text });
+    if (s.chat.length > 200) s.chat.splice(0, 20);
+  }
+  const fold = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  const SPOTS = { mart: /tap hoa/, market: /\bcho (hai dang|nhe|khong|di)|hai dang|\b(o|ra|toi|den) cho\b/, hardware: /\bkho\b|dien nuoc/, clinic: /phong kham|benh vien/, school: /truong|tieu hoc/ };
+  const TALK = {
+    kind: { hi: ["Chào bạn, cố cùng nhau sống sót nhé.", "Có gì cần cứ nói với tôi."], meet: "Được, tôi sẽ tới đó. Mình chia nhau nhé.", stay: "Cứ gõ cửa, tôi sẽ mở.", trade: "Bạn cứ gửi đề nghị, tôi xem nhé.", build: "Tôi đồng ý. Có vật liệu là tôi góp.", ask: "Để tôi xem còn dư không. Bạn gửi lời xin nhé." },
+    sly: { hi: ["Ừ, chào. Ở đây ai cũng phải cẩn thận.", "Tôi nghe đây."], meet: "Được thôi, hẹn gặp ở đó.", stay: "Cứ thử gõ cửa xem.", trade: "Có lợi thì tôi đổi.", build: "Để xem đã. Tôi còn phải lo cho mình.", ask: "Đồ giờ quý lắm. Bạn có gì đổi không?" },
+    mean: { hi: ["Đừng làm phiền tôi.", "Nói nhanh đi."], meet: "Tôi sẽ tới. Đừng có giở trò.", stay: "Tôi không hứa đâu.", trade: "Phải hời thì tôi mới đổi.", build: "Tự lo thân mình đi.", ask: "Tự đi mà kiếm." },
+  };
+  function botTalk(s, from, to, text) {
+    const bots = s.seats.filter((x) => x.bot && !x.gone);
+    const b = to ? (to.bot ? to : null) : bots[hash(text + s.mid) % (bots.length || 1)];
+    if (!b) return;
+    const back = to ? from.id : "", t = fold(text), T = TALK[b.bot] || TALK.sly, me = P(s, b.id), them = P(s, from.id);
+    const reply = (x) => post(s, b, back, x);
+    if (me && !me.alive) { if (to) reply("…"); return; }
+    if (!me || !them || s.phase === "end") { reply(s.phase === "end" ? "Ván này căng thật. Chơi thêm ván nữa nhé?" : T.hi[s.mid % 2]); return; }
+    if (them.rep <= -3) { reply("Sau những gì bạn làm, tôi không tin bạn nữa."); return; }
+    const spot = Object.keys(SPOTS).find((k) => SPOTS[k].test(t));
+    if (spot) {
+      if (!s.stock[spot].length) { reply(LOCS[spot].name + " cạn đồ rồi."); return; }
+      if (s.phase !== "day") { reply("Đợi sáng mai rồi tính."); return; }
+      if (b.bot !== "kind" && hash(text + s.mid + b.id) % 3 === 0) { reply("Hôm nay tôi bận việc khác."); return; }
+      s.picks[b.id] = { a: "go", at: spot, grab: b.bot === "mean" || (b.bot === "sly" && hash(s.mid + b.id + s.code) % 3 === 0) };
+      reply(T.meet); return;
+    }
+    if (/o nho|mo cua|go cua|ta tuc/.test(t)) {
+      if (b.bot === "kind" || (b.bot === "sly" && hash(s.mid + b.id) % 2)) {
+        me.promise = { to: from.id, day: s.day };
+        if (s.phase === "night" && !(s.threat && s.threat.on.includes(b.id))) s.picks[b.id] = { a: "sleep" };
+        reply(TALK.kind.stay);
+      } else reply(T.stay);
+      return;
+    }
+    if (/tram|xay|gop|vat lieu/.test(t)) { reply(T.build); return; }
+    if (/\bdoi\b|trao doi|mua ban/.test(t)) { reply(T.trade); return; }
+    if (/nuoc|do an|thuc an|thuoc|\bxin\b|giup/.test(t)) { reply(T.ask); return; }
+    reply(T.hi[s.mid % 2]);
   }
 
   // ---------- Nhận hành động ----------
@@ -8819,9 +8964,12 @@ window.ART = {
       return s;
     }
     if (!seat) return s;
-    if (c.t === "chat") {
+    if (c.t === "chat" || c.t === "dm") {
       const text = clean(c.text, 140);
-      if (text) { s.chat.push({ by, name: seat.name, text }); if (s.chat.length > 60) s.chat.shift(); }
+      if (!text || seat.gone) return s;
+      if (c.t === "chat") { post(s, seat, "", text); botTalk(s, seat, null, text); return s; }
+      const to = s.seats.find((x) => x.id === c.to && !x.gone);
+      if (to && to !== seat) { post(s, seat, to.id, text); botTalk(s, seat, to, text); }
       return s;
     }
     if (c.t === "leave") {
@@ -8881,7 +9029,7 @@ window.ART = {
     return s;
   }
 
-  const api = { STUCK, DAYS, MAX, NEED_MAP, ITEMS, KEYS, SHOP, ROLES, LOCS, SPEED, NEWS, create, apply, waiting, ghostsOnly, alive, seatsFor };
+  const api = { ASSAULT_DAY, canAssault, STUCK, DAYS, MAX, NEED_MAP, ITEMS, KEYS, SHOP, ROLES, LOCS, SPEED, NEWS, create, apply, waiting, ghostsOnly, alive, seatsFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.OnlineCore = api;
 })(this);
 </script>
@@ -8919,25 +9067,31 @@ window.ART = {
   }
   function token() { const a = new Uint8Array(28); crypto.getRandomValues(a); return Array.from(a, (b) => (b % 36).toString(36)).join(""); }
 
-  let root = null, onExit = null, net = null, S = null, me = "", ui = {}, poll = 0, clock = 0, skew = 0, cache = {};
+  let root = null, onExit = null, net = null, S = null, me = "", ui = {}, poll = 0, clock = 0, skew = 0, cache = {}, view = null, talk = null, tcache = {}, toastT = 0;
   const now = () => Date.now() + skew;
-  const fresh = () => ({ err: "", busy: false, grab: false, target: "", give: "", want: "", doors: {}, quit: false, name: store.get(NAME) || "", code: "", copied: false, offline: false });
+  const fresh = () => ({ err: "", busy: false, grab: false, target: "", give: "", want: "", doors: {}, quit: false, name: store.get(NAME) || "", code: "", copied: false, offline: false, talk: false, ch: "", read: {}, drafts: {}, toast: null });
 
   // ---------- Kết nối ----------
   function begin(conn) {
     net = Object.assign({ seq: 0, queue: Promise.resolve(), loading: true }, conn);
     me = conn.pid; S = C.create(conn.code); cache = {};
+    Object.assign(ui, { talk: false, ch: "", read: {}, drafts: {}, toast: null }); resetTalk();
     ui.err = ""; ui.quit = false;
   }
   function take(conn, data) {
     if (net !== conn) return;
     skew = data.now - Date.now();
-    const before = S.turn, phase = S.phase, offers = S.offers.length, chat = S.chat.length;
+    const before = S.turn, phase = S.phase, offers = S.offers.length, chat = S.mid;
     let any = false;
     (data.acts || []).forEach((a) => { if (a.seq > conn.seq) { conn.seq = a.seq; C.apply(S, a); any = true; } });
     if (ui.offline) { ui.offline = false; any = true; }
-    if (!conn.loading) cue(before, phase, offers, chat);
-    if (S.turn !== before) { ui.doors = {}; ui.grab = false; ui.stuck = false; if (!conn.loading) ui.lock = Date.now() + 450; }
+    if (conn.loading) S.chat.forEach((m) => { const k = chOf(m); if (k != null) ui.read[k] = m.n; });
+    else {
+      cue(before, phase, offers, chat);
+      const inc = S.chat.filter((m) => m.n > chat && m.by !== me && chOf(m) != null).pop();
+      if (inc && !(ui.talk && ui.ch === chOf(inc))) { ui.toast = inc; clearTimeout(toastT); toastT = setTimeout(() => { ui.toast = null; drawTalk(); }, 6000); }
+    }
+    if (S.turn !== before) { ui.doors = {}; ui.grab = false; ui.arm = false; ui.stuck = false; if (!conn.loading) ui.lock = Date.now() + 450; }
     if (any) draw();
     if (S.turn !== before && !conn.loading) window.scrollTo(0, 0);
   }
@@ -8949,7 +9103,7 @@ window.ART = {
       else if (S.phase === "night") sfx(S.threat && S.threat.on.includes(me) ? "monster" : "dusk");
       else if (S.phase === "door") sfx("knock");
     } else if (S.offers.length > offers && S.offers.some((o) => o.to === me)) sfx("chime");
-    else if (S.chat.length > chat && S.chat[S.chat.length - 1].by !== me) sfx("page");
+    else if (S.mid > chat && S.chat.some((m) => m.n > chat && m.by !== me && chOf(m) != null)) sfx("page");
   }
   async function pull() {
     const conn = net;
@@ -9034,7 +9188,7 @@ window.ART = {
   const RULES = `<ol class="mp-rules">
     <li><b>Trụ ${C.DAYS} ngày.</b> Mỗi đêm bạn dùng 1 nước và 1 đồ ăn. Thiếu món nào mất 20 máu.</li>
     <li><b>Ban ngày</b> mọi người bí mật chọn nơi đi lục. Đồ ở mỗi nơi có hạn. Gặp nhau thì cùng chia, hoặc giành phần hơn.</li>
-    <li><b>Ban đêm</b> quái có thể tới phá cửa. Bạn ngủ, canh cửa, sang gõ cửa xin ở nhờ, hoặc lẻn đi trộm.</li>
+    <li><b>Ban đêm</b> quái có thể tới phá cửa. Bạn ngủ, canh cửa, sang gõ cửa xin ở nhờ, lẻn đi trộm, hoặc từ ngày ${C.ASSAULT_DAY} thì tấn công người khác.</li>
     <li><b>Thoát thân:</b> tàu ở cảng chỉ có ít chỗ. Cần ít nhất ${C.NEED_MAP} mảnh bản đồ, ai nhiều hơn được ưu tiên. Nếu cả tòa nhà góp đủ vật liệu xây trạm phát sóng thì mọi người cùng được cứu.</li></ol>`;
 
   function homeHtml() {
@@ -9062,7 +9216,7 @@ window.ART = {
     return `<div class="mp-cols"><div class="stack">
       ${net.local ? "" : `<section class="panel mp-codebox"><div><div class="brand">Mã phòng</div><div class="mp-code">${esc(S.code)}</div></div>${btn("copy", ui.copied ? "Đã chép ✓" : /^http/.test(location.protocol) ? "Chép link mời" : "Chép mã phòng")}</section>`}
       <section class="panel"><h3>Người chơi<span class="count">${S.seats.length}/${C.MAX}</span></h3><div class="stack">
-        ${S.seats.map((x) => `<div class="item mp-who">${face(x.role)}<div><b>${esc(x.name)}</b>${x.id === me ? " (bạn)" : ""}<div class="small muted">${C.ROLES[x.role].name}${x.id === S.host ? " · chủ phòng" : ""}</div></div>${host && x.bot ? btn("kick", "Bỏ", { cls: "small ghost", v: x.id }) : ""}</div>`).join("")}
+        ${S.seats.map((x) => `<div class="item mp-who">${face(x.role)}<div><b>${esc(x.name)}</b>${x.id === me ? " (bạn)" : ""}<div class="small muted">${C.ROLES[x.role].name}${x.id === S.host ? " · chủ phòng" : ""}</div></div>${x.id !== me ? dmBtn(x.id) : ""}${host && x.bot ? btn("kick", "Bỏ", { cls: "small ghost", v: x.id }) : ""}</div>`).join("")}
         ${host && S.seats.length < C.MAX ? btn("bot", "+ Thêm người chơi máy") : ""}</div></section>
       <section class="panel"><h3>Chọn vai của bạn</h3><div class="actions">${Object.keys(C.ROLES).map((r) => btn("role", `<span class="mp-who">${face(r)}<b>${C.ROLES[r].name}</b></span>`, { cls: "loc" + (mine.role === r ? " on" : ""), v: r, on: mine.role === r, note: C.ROLES[r].desc })).join("")}</div></section>
     </div><div class="stack">
@@ -9092,13 +9246,13 @@ window.ART = {
       const hunted = S.threat && S.threat.on.includes(p.id) && p.alive;
       const st = !p.alive ? "Đã gục ngày " + p.diedOn : (p.hp > 65 ? "Khỏe" : p.hp > 35 ? "Mệt mỏi" : "Nguy kịch") + " · cửa " + (p.door > 60 ? "chắc" : p.door > 25 ? "lung lay" : "sắp bung");
       const rep = p.rep >= 2 ? `<span class="ok">được tin tưởng</span>` : p.rep <= -2 ? `<span class="bad">bị nghi ngờ</span>` : "";
-      return `<div class="item mp-who ${p.alive ? "" : "dead"}">${face(p.role)}<div><b>${p.room} · ${nm(p.id)}</b>${hunted ? ` <span class="bad" title="Bị quái nhắm tới">⚠</span>` : ""}<div class="small muted">${st}${rep ? " · " + rep : ""}</div></div>${p.alive && S.phase !== "end" ? `<span class="small ${wait.includes(p.id) ? "muted" : "ok"}">${wait.includes(p.id) ? "đang chọn…" : "✓"}</span>` : ""}</div>`;
+      return `<div class="item mp-who ${p.alive ? "" : "dead"}">${face(p.role)}<div><b>${p.room} · ${nm(p.id)}</b>${hunted ? ` <span class="bad" title="Bị quái nhắm tới">⚠</span>` : ""}<div class="small muted">${st}${rep ? " · " + rep : ""}</div></div>${p.alive && S.phase !== "end" ? `<span class="small ${wait.includes(p.id) ? "muted" : "ok"}">${wait.includes(p.id) ? "đang chọn…" : "✓"}</span>` : ""}${p.id !== me && !p.left ? dmBtn(p.id) : ""}</div>`;
     }).join("")}</div></section>`;
   }
 
   function pickText(c) {
     return { ready: "Đã mua xong", rest: "Nghỉ ngơi", fix: "Gia cố cửa", build: "Góp vật liệu xây trạm", sleep: "Đi ngủ", guard: "Canh cửa", answer: "Đã trả lời" }[c.a]
-      || (c.a === "go" ? "Tới " + C.LOCS[c.at].name + (c.grab ? " (giành đồ)" : " (chia sẻ)") : c.a === "knock" ? (c.rob ? "Giả vờ xin ở nhờ nhà " : "Xin ở nhờ nhà ") + nm(c.to) : "Đột nhập nhà " + nm(c.to));
+      || (c.a === "go" ? "Tới " + C.LOCS[c.at].name + (c.grab ? " (giành đồ)" : " (chia sẻ)") : c.a === "knock" ? (c.rob ? "Giả vờ xin ở nhờ nhà " : "Xin ở nhờ nhà ") + nm(c.to) : (c.a === "assault" ? "Tấn công nhà " : "Đột nhập nhà ") + nm(c.to));
   }
   function waitHtml(text, undo) {
     const w = C.waiting(S).filter((p) => p.id !== me).map((p) => esc(p.name));
@@ -9135,12 +9289,13 @@ window.ART = {
     const others = C.alive(S).filter((x) => x.id !== me);
     if (!others.some((x) => x.id === ui.target)) ui.target = others[0] ? others[0].id : "";
     return `<section class="panel"><h3>Đêm nay bạn làm gì?</h3><div class="actions">
-      ${btn("sleep", "Đi ngủ", { note: "+5 máu nếu đủ ăn uống" })}${btn("guard", "Canh cửa", { note: "Giảm mạnh sức phá của quái, chặn kẻ trộm" })}</div>
+      ${btn("sleep", "Đi ngủ", { note: "+5 máu nếu đủ ăn uống" })}${btn("guard", "Canh cửa", { note: "Giảm mạnh sức phá của quái, chặn kẻ trộm" + (S.day >= C.ASSAULT_DAY ? ", dễ đẩy lùi kẻ tấn công" : "") })}</div>
       ${others.length ? `<h4>Sang nhà hàng xóm</h4><div class="row mp-pickrow">${others.map((x) => btn("target", x.room + " · " + esc(x.name), { cls: "small" + (ui.target === x.id ? " on" : ""), v: x.id, on: ui.target === x.id })).join("")}</div>
       <div class="actions">
         ${btn("knock", "Xin ở nhờ", { note: "Nếu được mở cửa: cả hai +10 máu, bạn tránh được quái" })}
         ${btn("rob", "Giả vờ xin ở nhờ", { cls: "risky", off: S.day < 3, note: S.day < 3 ? "Từ ngày 3" : "Lọt vào nhà thì trộm 2 món" })}
         ${btn("raid", "Cạy cửa đột nhập", { cls: "risky", off: S.day < 4, note: S.day < 4 ? "Từ ngày 4" : "Lấy 1–2 món. Gặp người canh thì mất 15 máu" })}
+        ${btn("assault", ui.arm ? "Bấm lần nữa để tấn công " + nm(ui.target) : "Tấn công", { cls: ui.arm ? "danger" : "risky", off: !C.canAssault(S, p), note: S.day < C.ASSAULT_DAY ? "Từ ngày " + C.ASSAULT_DAY : !C.canAssault(S, p) ? "Cần nghỉ một đêm sau lần tấn công trước" : "Thắng: đối thủ mất 40 máu, bạn cướp 3 món, hạ gục thì lấy hết. Thua: mất 25 máu. Cả tòa nhà sẽ biết và đêm sau quái tìm tới bạn" })}
       </div>` : ""}</section>`;
   }
 
@@ -9204,10 +9359,67 @@ window.ART = {
     const head = { all: ["Cả tòa nhà được cứu", "three_lamps", "Tín hiệu từ trạm phát sóng đã tới được đất liền. Trực thăng đáp xuống sân thượng và đón tất cả những ai còn trụ lại."], boat: ["Chuyến tàu cuối rời cảng số 3", "harbor", "Còi tàu vang lên lúc rạng sáng. Chỉ " + r.rows.filter((x) => x.out).length + " người có đủ bản đồ và giành được chỗ trên boong."], none: ["Không ai rời được Hải An", "lights_out", "Con tàu đợi một lúc rồi nhổ neo. Boong tàu trống không."] }[r.kind];
     return `<div class="shell narrow">${img(A.endings && A.endings[head[1]], "mp-hero tall", head[0])}
       <div class="brand">${mine.out ? "Bạn đã thoát" : "Bạn đã ở lại"}</div><h2>${head[0]}</h2><p>${head[2]}</p>
-      <section class="panel"><h3>Kết quả</h3><div class="stack">${r.rows.map((x, i) => `<div class="item mp-row ${x.out ? "won" : ""}"><div class="split"><b>${i + 1}. ${esc(x.name)}${x.id === me ? " (bạn)" : ""}</b><b>${x.score} điểm</b></div><div class="small ${x.out ? "ok" : "bad"}">${x.fate}</div><div class="small muted">Giúp đỡ ${x.helped} lần · góp ${x.gave} vật liệu · giành đồ ${x.grabbed} lần · trộm ${x.robbed} lần</div></div>`).join("")}</div></section>
+      <section class="panel"><h3>Kết quả</h3><div class="stack">${r.rows.map((x, i) => `<div class="item mp-row ${x.out ? "won" : ""}"><div class="split"><b>${i + 1}. ${esc(x.name)}${x.id === me ? " (bạn)" : ""}</b><b>${x.score} điểm</b></div><div class="small ${x.out ? "ok" : "bad"}">${esc(x.fate)}</div><div class="small muted">Giúp đỡ ${x.helped} lần · góp ${x.gave} vật liệu · giành đồ ${x.grabbed} lần · trộm ${x.robbed} lần${x.assaults ? " · tấn công " + x.assaults + " lần" : ""}${x.kills ? " · hạ gục " + x.kills + " người" : ""}</div></div>`).join("")}</div></section>
       <section class="panel mp-gap"><h3>Những chuyện giờ mới kể</h3>${S.secrets.length ? `<ul class="mp-log mp-hist">${S.secrets.map((x) => `<li><b>Ngày ${x.day}:</b> ${esc(x.text)}</li>`).join("")}</ul>` : `<p class="muted">Ván này chẳng ai giấu giếm điều gì.</p>`}</section>
       <div class="row mp-gap">${S.host === me ? btn("again", "Chơi ván mới", { cls: "primary big" }) : `<span class="muted">Chủ phòng có thể mở ván mới.</span>`}${btn("leave", "Rời phòng")}</div></div>`;
   }
+
+  // ---------- Trò chuyện ----------
+  const chOf = (m) => (!m.to ? "" : m.by === me ? m.to : m.to === me ? m.by : null);
+  const msgs = (k) => S.chat.filter((m) => chOf(m) === k);
+  const unread = (k) => msgs(k).filter((m) => m.by !== me && m.n > (ui.read[k] || 0)).length;
+  const badge = (n) => (n ? `<span class="mp-badge">${n > 9 ? "9+" : n}</span>` : "");
+  const who = (id) => S.seats.find((x) => x.id === id) || P(id) || { name: "Người đã rời" };
+  const dmBtn = (id) => `<button class="btn small ghost mp-dm" data-mp="dm" data-v="${esc(id)}" title="Nhắn riêng" aria-label="Nhắn riêng cho ${esc(who(id).name)}">💬${badge(unread(id))}</button>`;
+  function quick() {
+    const live = S.phase === "day" || S.phase === "night" || S.phase === "door";
+    if (!live) return ["Chào mọi người!", "Sẵn sàng chưa?", "Chơi vui nhé!"];
+    if (!ui.ch) return S.phase === "day" ? ["Cùng góp vật liệu xây trạm nhé!", "Ai dư nước không?", "Cẩn thận, có kẻ gian trong khu!"] : ["Chúc mọi người qua đêm bình an.", "Đừng mở cửa cho người lạ!", "Ai vừa gây ồn ngoài hành lang?"];
+    return S.phase === "day" ? ["Gặp nhau ở Chợ Hải Đăng nhé?", "Gặp nhau ở Trường tiểu học nhé?", "Đổi đồ với tôi không?"] : ["Đêm nay cho tôi ở nhờ nhé?", "Đổi đồ với tôi không?", "Tôi sẽ không làm hại bạn đâu."];
+  }
+  function resetTalk() {
+    tcache = {};
+    if (talk) talk.innerHTML = `<div id="mp-toast"></div><div id="mp-fab"></div><section id="mp-box" class="mp-box" aria-label="Trò chuyện" hidden>
+      <div class="mp-boxhead"><b>Trò chuyện</b><button class="btn small ghost" data-mp="talk" aria-label="Đóng khung trò chuyện">✕</button></div>
+      <div id="mp-chans" class="mp-chans" role="tablist"></div><div id="mp-chnote" class="small muted mp-chnote"></div>
+      <div id="mp-chat" class="mp-chat" aria-live="polite"></div><div id="mp-quick" class="mp-quick"></div>
+      <form id="mp-say" class="row mp-join"><input id="mp-text" type="text" maxlength="140" autocomplete="off" aria-label="Tin nhắn"><button class="btn small primary">Gửi</button></form></section>`;
+  }
+  function tpatch(id, html) { if (tcache[id] === html) return false; talk.querySelector("#" + id).innerHTML = html; tcache[id] = html; return true; }
+  function drawTalk() {
+    if (!talk) return;
+    const on = !!S && !!net && !net.loading && S.seats.some((x) => x.id === me);
+    talk.hidden = !on;
+    root.classList.toggle("has-talk", on);
+    if (!on) return;
+    const peers = S.seats.filter((x) => x.id !== me && !x.gone);
+    if (ui.ch && !peers.some((x) => x.id === ui.ch)) ui.ch = "";
+    const list = msgs(ui.ch);
+    if (ui.talk && list.length) ui.read[ui.ch] = list[list.length - 1].n;
+    const total = [""].concat(peers.map((x) => x.id)).reduce((n, k) => n + unread(k), 0);
+    talk.querySelector("#mp-box").hidden = !ui.talk;
+    tpatch("mp-fab", ui.talk ? "" : `<button class="btn primary mp-fab" data-mp="talk" aria-expanded="false">💬 Trò chuyện${badge(total)}</button>`);
+    const t = ui.toast;
+    tpatch("mp-toast", t && !ui.talk ? `<button class="mp-toast" data-mp="dm" data-v="${esc(chOf(t))}"><b>${t.to ? "🔒 " : ""}${esc(t.name)}${t.to ? " (nhắn riêng)" : ""}</b><span>${esc(t.text)}</span></button>` : "");
+    if (!ui.talk) return;
+    const tab = (k, label) => `<button class="tab ${ui.ch === k ? "on" : ""}" role="tab" aria-selected="${ui.ch === k}" data-mp="dm" data-v="${esc(k)}">${label}${badge(unread(k))}</button>`;
+    tpatch("mp-chans", tab("", "📢 Cả khu") + peers.map((x) => tab(x.id, "🔒 " + esc(x.name))).join(""));
+    const peer = ui.ch ? esc(who(ui.ch).name) : "";
+    tpatch("mp-chnote", ui.ch ? "Chỉ bạn và " + peer + " thấy tin nhắn ở đây." : "Mọi người trong khu đều thấy tin nhắn ở đây.");
+    if (tpatch("mp-chat", list.map((m) => `<div class="mp-msg ${m.by === me ? "mine" : ""}">${m.by === me ? "" : `<b>${esc(m.name)}</b>`}<span>${esc(m.text)}</span></div>`).join("") || `<p class="muted small mp-empty">${ui.ch ? "Hãy gửi lời đầu tiên cho " + peer + "." : "Chưa có tin nhắn nào."}</p>`)) { const el = talk.querySelector("#mp-chat"); el.scrollTop = el.scrollHeight; }
+    tpatch("mp-quick", quick().map((q) => `<button data-mp="quick" data-v="${esc(q)}">${esc(q)}</button>`).join(""));
+    talk.querySelector("#mp-text").placeholder = ui.ch ? "Nhắn riêng cho " + who(ui.ch).name + "…" : "Nhắn cho cả khu…";
+  }
+  function openTalk(k) {
+    const f = talk.querySelector("#mp-text");
+    ui.drafts[ui.ch] = f.value;
+    if (k == null) { const t = ui.toast || S.chat.filter((m) => m.by !== me && chOf(m) != null && m.n > (ui.read[chOf(m)] || 0)).pop(); k = t ? chOf(t) : ui.ch; }
+    ui.talk = true; ui.ch = k; ui.toast = null; tcache["mp-chat"] = null;
+    draw();
+    f.value = ui.drafts[ui.ch] || "";
+    if (window.matchMedia("(hover: hover)").matches) f.focus({ preventScroll: true });
+  }
+  function sayIt(text) { if (text.trim()) send(ui.ch ? { t: "dm", to: ui.ch, text } : { t: "chat", text }); }
 
   // ---------- Vẽ ----------
   // Chỉ thay phần nào có thay đổi để không làm mất thao tác đang bấm hay chữ đang gõ.
@@ -9222,13 +9434,16 @@ window.ART = {
   function frame(kind) {
     if (cache.kind === kind) return;
     cache = { kind };
-    const chat = net && !net.local ? `<section class="panel"><h3>Trò chuyện</h3><div id="mp-chat" class="mp-chat" aria-live="polite"></div><form id="mp-say" class="row mp-join"><input id="mp-text" type="text" maxlength="140" placeholder="Nhắn cho cả phòng…" autocomplete="off" aria-label="Tin nhắn"><button class="btn small">Gửi</button></form></section>` : "";
-    root.innerHTML = kind === "home" || kind === "end" ? `<div id="mp-main"></div>` : `<div class="shell"><header class="topbar"><div id="mp-title"></div><div class="row tools"><span id="mp-clock" class="mp-clock" role="timer" aria-label="Thời gian còn lại"></span><span id="mp-quit"></span></div></header><div id="mp-err"></div>
-      ${kind === "lobby" ? `<div id="mp-main"></div><div class="mp-gap">${chat}</div>` : `<div class="layout"><div class="col-main"><div id="mp-top" class="col-main"></div><div id="mp-main"></div><div id="mp-trade"></div></div><aside class="col-main"><div id="mp-side" class="col-main"></div>${chat}<div id="mp-hist"></div></aside></div>`}</div>`;
+    view.innerHTML = kind === "home" || kind === "end" ? `<div id="mp-main"></div>` : `<div class="shell"><header class="topbar"><div id="mp-title"></div><div class="row tools"><span id="mp-clock" class="mp-clock" role="timer" aria-label="Thời gian còn lại"></span><span id="mp-quit"></span></div></header><div id="mp-err"></div>
+      ${kind === "lobby" ? `<div id="mp-main"></div>` : `<div class="layout"><div class="col-main"><div id="mp-top" class="col-main"></div><div id="mp-main"></div><div id="mp-trade"></div></div><aside class="col-main"><div id="mp-side" class="col-main"></div><div id="mp-hist"></div></aside></div>`}</div>`;
     window.scrollTo(0, 0);
   }
   function draw() {
     if (!root) return;
+    drawTalk();
+    drawView();
+  }
+  function drawView() {
     root.classList.toggle("at-night", !!S && (S.phase === "night" || S.phase === "door"));
     if (!S || (net && net.loading && !S.seats.length)) { frame("home"); patch("mp-main", homeHtml()); return; }
     if (S.phase === "end") { frame("end"); patch("mp-main", endHtml()); return; }
@@ -9241,8 +9456,6 @@ window.ART = {
     const cl = root.querySelector("#mp-clock");
     cl.hidden = !S.deadline;
     if (S.deadline) tickClock();
-    const chatEl = root.querySelector("#mp-chat"), chatHtml = S.chat.map((m) => `<div><b>${esc(m.name)}:</b> ${esc(m.text)}</div>`).join("") || `<span class="muted small">Chưa có tin nhắn.</span>`;
-    if (chatEl && cache["mp-chat"] !== chatHtml) { patch("mp-chat", chatHtml); chatEl.scrollTop = chatEl.scrollHeight; }
     if (S.phase === "lobby") { patch("mp-main", lobbyHtml()); return; }
     const p = P(me);
     if (!p) return;
@@ -9266,6 +9479,9 @@ window.ART = {
   };
   const ACT = {
     exit: () => close(),
+    talk: () => { if (ui.talk) { ui.talk = false; draw(); } else openTalk(); },
+    dm: (v) => openTalk(v || ""),
+    quick: (v) => sayIt(v),
     create: () => connect("create"), join: () => connect("join"), solo: () => connect("solo"),
     resume: () => { try { enterRoom(JSON.parse(store.get(KEY))); } catch (e) { store.set(KEY, null); draw(); } },
     copy: async () => {
@@ -9282,7 +9498,8 @@ window.ART = {
     go: (v) => choose({ a: "go", at: v, grab: ui.grab }, "step"),
     rest: () => choose({ a: "rest" }), fix: () => choose({ a: "fix" }, "hammer"), build: () => choose({ a: "build" }, "hammer"),
     sleep: () => choose({ a: "sleep" }), guard: () => choose({ a: "guard" }, "door"),
-    target: (v) => { ui.target = v; draw(); },
+    target: (v) => { ui.target = v; ui.arm = false; draw(); },
+    assault: () => { if (!ui.arm) { ui.arm = true; sfx("heartbeat"); draw(); return; } ui.arm = false; choose({ a: "assault", to: ui.target }, "hurt"); },
     knock: () => choose({ a: "knock", to: ui.target }, "knock"), rob: () => choose({ a: "knock", to: ui.target, rob: true }, "knock"), raid: () => choose({ a: "raid", to: ui.target }, "step"),
     peek: (v) => send({ t: "peek", from: v }),
     door: (v) => { const [id, o] = v.split("|"); ui.doors[id] = o === "1"; if (S.knocks.filter((k) => k.to === me).length === 1) ACT.answer(); else draw(); },
@@ -9298,20 +9515,22 @@ window.ART = {
     onExit = exit; ui = fresh(); cache = {};
     if (code) ui.code = code;
     root = document.createElement("div"); root.id = "mp";
+    view = document.createElement("div"); talk = document.createElement("div"); talk.id = "mp-talk"; talk.hidden = true;
+    root.append(view, talk); resetTalk();
     document.body.appendChild(root);
     document.getElementById("app").hidden = true;
     root.addEventListener("click", (e) => { const b = e.target.closest("[data-mp]"); if (b && !b.disabled && ACT[b.dataset.mp]) { if (Date.now() < (ui.lock || 0) && b.closest("#mp-main")) return; sfx("click"); ACT[b.dataset.mp](b.dataset.v); } });
     root.addEventListener("input", (e) => { if (e.target.id === "mp-name") ui.name = e.target.value; if (e.target.id === "mp-code") ui.code = e.target.value; });
-    root.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "mp-code") connect("join"); });
-    root.addEventListener("change", (e) => { const k = { "mp-to": "target", "mp-give": "give", "mp-want": "want" }[e.target.id]; if (k) { ui[k] = e.target.value; draw(); } });
-    root.addEventListener("submit", (e) => { e.preventDefault(); const f = root.querySelector("#mp-text"); if (f.value.trim()) { send({ t: "chat", text: f.value }); f.value = ""; } });
+    root.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "mp-code") connect("join"); if (e.key === "Escape" && ui.talk) ACT.talk(); });
+    root.addEventListener("change", (e) => { const k = { "mp-to": "target", "mp-give": "give", "mp-want": "want" }[e.target.id]; if (k) { ui[k] = e.target.value; if (k === "target") ui.arm = false; draw(); } });
+    root.addEventListener("submit", (e) => { e.preventDefault(); const f = talk.querySelector("#mp-text"); sayIt(f.value); f.value = ""; ui.drafts[ui.ch] = ""; });
     clock = setInterval(tickClock, 500);
     draw();
   }
   function close() {
-    clearTimeout(poll); clearInterval(clock);
+    clearTimeout(poll); clearTimeout(toastT); clearInterval(clock);
     net = null; S = null;
-    root.remove(); root = null;
+    root.remove(); root = view = talk = null;
     document.getElementById("app").hidden = false;
     if (onExit) onExit();
   }
